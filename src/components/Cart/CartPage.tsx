@@ -1,0 +1,241 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCart } from "@/hooks/useCart";
+import type { CartItem } from "@/redux/features/cart-slice";
+import { formatPrice } from "@/utils/formatePrice";
+import { getPromotionDiscount } from "@/lib/commerce";
+
+const paymentMethods = [
+  { src: "/images/payment/payment-01.svg", alt: "Visa", width: 66 },
+  { src: "/images/payment/payment-03.svg", alt: "Mastercard", width: 36 },
+  { src: "/images/payment/payment-02.svg", alt: "PayPal", width: 24 },
+  { src: "/images/payment/payment-04.svg", alt: "Apple Pay", width: 54 },
+  { src: "/images/payment/payment-05.svg", alt: "Google Pay", width: 58 },
+];
+
+function RemoveIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+      <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.25" />
+    </svg>
+  );
+}
+
+// Kids sizes mapping for display
+const KIDS_SIZE_LABELS: Record<string, string> = {
+  "16": "16 (3/4 ANNI)",
+  "18": "18 (4/5 ANNI)",
+  "20": "20 (5/6 ANNI)",
+  "22": "22 (6/7 ANNI)",
+  "24": "24 (7/8 ANNI)",
+  "26": "26 (8/9 ANNI)",
+  "28": "28 (10/13 ANNI)",
+};
+
+function CartRow({ item }: { item: CartItem }) {
+  const { removeItem, incrementItem, decrementItem } = useCart();
+  const canIncrement =
+    typeof item.availableQuantity !== "number" ||
+    item.quantity < item.availableQuantity;
+  const image = item.image || item.imgs?.previews?.[0] || "/images/no-image.svg";
+
+  // Format size display (show kids label if applicable)
+  const formattedSize = item.size && KIDS_SIZE_LABELS[item.size] ? KIDS_SIZE_LABELS[item.size] : item.size;
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 border-b border-gray-3 py-5 lg:grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] lg:items-center lg:py-5">
+      <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => removeItem(item.id)}
+          aria-label={`Remove ${item.name} from cart`}
+          className="shrink-0 text-gray-6 transition-colors hover:text-coral"
+        >
+          <RemoveIcon />
+        </button>
+
+        <Link
+          href={item.slug ? `/products/${item.slug}` : "/shop"}
+          className="relative h-20 w-[68px] shrink-0 overflow-hidden bg-gray-1 sm:h-[92px] sm:w-20"
+        >
+          <Image src={image} alt={item.name} fill sizes="96px" className="object-contain p-1.5" />
+        </Link>
+
+        <div className="min-w-0">
+          <Link
+            href={item.slug ? `/products/${item.slug}` : "/shop"}
+            className="line-clamp-2 text-[15px] font-medium text-charcoal transition-colors hover:text-coral sm:text-base"
+          >
+            {item.name || item.title}
+            {formattedSize ? ` - ${formattedSize}` : ""}
+          </Link>
+          {item.color && (
+            <p className="mt-1.5 text-xs text-gray-5">
+              Color: <span className="text-gray-6">{item.color}</span>
+            </p>
+          )}
+          {formattedSize && (
+            <p className="mt-0.5 text-xs text-gray-5">
+              Taglia: <span className="text-gray-6">{formattedSize}</span>
+            </p>
+          )}
+          {/* Customization (name/number) */}
+          {item.attribute?.name && (
+            <p className="mt-0.5 text-xs text-gray-5">
+              Nome: <span className="text-gray-6 font-medium">{item.attribute.name}</span>
+            </p>
+          )}
+          {item.attribute?.number && (
+            <p className="mt-0.5 text-xs text-gray-5">
+              Numero: <span className="text-gray-6 font-medium">{item.attribute.number}</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <p className="text-right text-[15px] text-charcoal lg:text-left lg:text-base">
+        {formatPrice(item.price)}
+      </p>
+
+      <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
+        <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
+          Quantity
+        </span>
+        <div className="grid h-16 w-[104px] grid-cols-[1fr_34px] border border-gray-3 bg-white">
+          <span className="row-span-2 flex items-center justify-center text-base text-gray-6">
+            {item.quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => incrementItem(item.id)}
+            disabled={!canIncrement}
+            aria-label={`Increase ${item.name} quantity`}
+            className="flex items-center justify-center border-l border-b border-gray-3 text-xl font-light text-charcoal hover:bg-gray-1 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={() => decrementItem(item.id)}
+            disabled={item.quantity <= 1}
+            aria-label={`Decrease ${item.name} quantity`}
+            className="flex items-center justify-center border-l border-gray-3 text-xl font-light text-charcoal hover:bg-gray-1 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            −
+          </button>
+        </div>
+      </div>
+
+      <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:block lg:pl-0 lg:text-right">
+        <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
+          Subtotal
+        </span>
+        <p className="text-base font-semibold text-coral">
+          {formatPrice(item.price * item.quantity)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function EmptyCart() {
+  return (
+    <div className="border border-gray-3 px-6 py-16 text-center">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-coral/10 text-coral">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-8 w-8">
+          <path d="M3 4h2l2.2 10.1a2 2 0 002 1.6h7.6a2 2 0 002-1.6L20 8H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="10" cy="20" r="1" fill="currentColor" />
+          <circle cx="17" cy="20" r="1" fill="currentColor" />
+        </svg>
+      </div>
+      <h2 className="font-display text-2xl font-semibold text-charcoal">Your cart is empty</h2>
+      <p className="mx-auto mt-2 max-w-sm text-gray-6">Add a few favorites and they will appear here.</p>
+      <Link href="/shop" className="mt-7 inline-flex bg-coral px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-coral-dark">
+        Continue shopping
+      </Link>
+    </div>
+  );
+}
+
+export default function CartPage() {
+  const { cartDetails, totalPrice, cartCount } = useCart();
+  const items = Object.values(cartDetails ?? {});
+  const discount = getPromotionDiscount(items);
+  const total = Math.max(0, totalPrice - discount);
+
+  return (
+    <main className="bg-white py-10 sm:py-12 lg:py-14">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
+        {cartCount === 0 ? (
+          <EmptyCart />
+        ) : (
+          <>
+            <div className="grid gap-8 xl:grid-cols-[minmax(0,2.05fr)_minmax(370px,1fr)] xl:gap-10">
+              <section aria-labelledby="cart-items-heading">
+                <h1 id="cart-items-heading" className="sr-only">Shopping cart</h1>
+                <div className="hidden grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] border-b border-gray-3 pb-3.5 lg:grid">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Product</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Price</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Quantity</span>
+                  <span className="text-right text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Subtotal</span>
+                </div>
+
+                <div>
+                  {items.map((item) => <CartRow key={item.id} item={item} />)}
+                </div>
+
+                <div className="mt-8 flex justify-end">
+                  <button disabled className="border border-gray-3 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-gray-4 disabled:cursor-not-allowed">
+                    Update cart
+                  </button>
+                </div>
+              </section>
+
+              <aside className="self-start border-[3px] border-gray-3 p-6 sm:p-8" aria-labelledby="cart-total-heading">
+                <h2 id="cart-total-heading" className="font-display text-lg font-semibold uppercase tracking-[0.14em] text-charcoal sm:text-xl">
+                  Cart total
+                </h2>
+
+                <dl className="mt-7">
+                  <div className="flex items-center justify-between gap-5 border-b border-gray-3 pb-6">
+                    <dt className="text-base font-semibold text-charcoal">Subtotal</dt>
+                    <dd className="text-base font-semibold text-charcoal">{formatPrice(totalPrice)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
+                    <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
+                      <span aria-hidden="true">🎁</span> Discount
+                    </dt>
+                    <dd className="text-base text-charcoal">−{formatPrice(discount)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-5 py-6">
+                    <dt className="font-display text-xl font-semibold text-charcoal">Total</dt>
+                    <dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd>
+                  </div>
+                </dl>
+
+                <Link href="/checkout" className="flex w-full items-center justify-center bg-coral px-5 py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-coral-dark">
+                  Proceed to checkout
+                </Link>
+              </aside>
+            </div>
+
+            <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-14">
+              <p className="font-display text-lg font-bold uppercase leading-tight text-charcoal underline decoration-2 underline-offset-4 sm:text-2xl">
+                You&apos;ll see the discount on the next page <span aria-hidden="true">→</span>
+              </p>
+              <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-3.5 border-t border-gray-3 pt-5">
+                {paymentMethods.map((method) => (
+                  <div key={method.alt} className="flex h-9 min-w-14 items-center justify-center rounded border border-gray-3 bg-white px-2">
+                    <Image src={method.src} alt={method.alt} width={method.width} height={22} className="max-h-5 w-auto" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

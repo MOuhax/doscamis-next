@@ -1,0 +1,296 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// NextAuth Models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("user")
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique
+  checkoutToken   String        @unique
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod
+  currency        String        @default("USD")
+  subtotal        Decimal       @db.Decimal(10, 2)
+  discount        Decimal       @default(0) @db.Decimal(10, 2)
+  shipping        Decimal       @default(0) @db.Decimal(10, 2)
+  total           Decimal       @db.Decimal(10, 2)
+  email           String
+  firstName       String
+  lastName        String
+  phone           String
+  address         String
+  apartment       String?
+  city            String
+  country         String
+  postcode        String
+  notes           String?       @db.Text
+  stockReleasedAt DateTime?
+  userId          String?
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name         String
+  slug         String?
+  sku          String?
+  image        String?
+  size         String?
+  color        String?
+  customName   String?
+  customNumber String?
+  unitPrice    Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  lineTotal    Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// E-commerce Models
+model Category {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  image       String?
+  img         String?
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id                    String                  @id @default(cuid())
+  title                 String
+  slug                  String                  @unique
+  shortDescription      String
+  description           String?                 @db.Text
+  body                  String?                 @db.Text
+  price                 Decimal                 @db.Decimal(10, 2)
+  discountedPrice       Decimal?                @db.Decimal(10, 2)
+  quantity              Int                     @default(0)
+  sku                   String?
+  tags                  String[]
+  offers                String[]
+  categoryId            Int?
+  category              Category?               @relation(fields: [categoryId], references: [id])
+  productVariants       ProductVariant[]
+  productImages         ProductImage[] // Gallery images (front, back, etc.)
+  reviews               Review[]
+  orderItems            OrderItem[]
+  additionalInformation AdditionalInformation[]
+  customAttributes      CustomAttribute[]
+  heroBanners           HeroBanner[]
+  heroSliders           HeroSlider[]
+  countdowns            Countdown[]
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  color     String
+  size      String
+  image     String? // Optional - sizes don't need individual images
+  isDefault Boolean  @default(false)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Product Gallery Images (front, back, details, etc.)
+model ProductImage {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int      @default(0) // 0 = front image (primary)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, order])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  comment     String   @db.Text
+  ratings     Int
+  isApproved  Boolean  @default(false)
+  productSlug String
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AdditionalInformation {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CustomAttribute {
+  id              String           @id @default(cuid())
+  attributeName   String
+  productId       String
+  product         Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeValues AttributeValue[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model AttributeValue {
+  id                String          @id @default(cuid())
+  title             String
+  customAttributeId String
+  customAttribute   CustomAttribute @relation(fields: [customAttributeId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+// CMS Models
+model HeroBanner {
+  id        Int      @id @default(autoincrement())
+  image     String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HeroSlider {
+  id        Int      @id @default(autoincrement())
+  image     String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Countdown {
+  id             Int      @id @default(autoincrement())
+  title          String
+  subtitle       String?
+  endDate        DateTime
+  image          String?
+  countdownImage String?
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Settings Models
+model SeoSetting {
+  id              Int      @id @default(autoincrement())
+  siteName        String?
+  siteTitle       String?
+  siteDescription String?  @db.Text
+  metadescription String?  @db.Text
+  siteKeywords    String?
+  metaKeywords    String?
+  ogImage         String?
+  metaImage       String?
+  favicon         String?
+  gtmId           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model HeaderSetting {
+  id         Int      @id @default(autoincrement())
+  headerLogo String?
+  emailLogo  String?
+  headerText String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
