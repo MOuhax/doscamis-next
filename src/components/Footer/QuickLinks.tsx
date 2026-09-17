@@ -37,7 +37,7 @@ export default function QuickLinks() {
         {quickLinks.map((link) => (
           <li key={link.id}>
             <Link
-              className="text-base duration-200 ease-out hover:text-blue"
+              className="text-base duration-200 ease-out hover:text-[#e11d48]"
               href={link.href}
             >
               {link.label}

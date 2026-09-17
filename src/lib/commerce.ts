@@ -1,8 +1,5 @@
 import type { CartItem } from "@/redux/features/cart-slice";
 
-export const STANDARD_SHIPPING = 7.95;
-export const FREE_SHIPPING_THRESHOLD = 100;
-
 export function getPromotionDiscount(items: CartItem[]) {
   const unitPrices = items.flatMap((item) =>
     Array.from({ length: item.quantity }, () => item.price)
@@ -15,9 +12,6 @@ export function getPromotionDiscount(items: CartItem[]) {
     .reduce((sum, price) => sum + price, 0);
 }
 
-export function getShippingTotal(subtotalAfterDiscount: number) {
-  return subtotalAfterDiscount >= FREE_SHIPPING_THRESHOLD
-    ? 0
-    : STANDARD_SHIPPING;
+export function getShippingTotal(_subtotalAfterDiscount: number) {
+  return 0;
 }
-

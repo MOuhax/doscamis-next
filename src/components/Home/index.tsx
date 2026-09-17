@@ -31,7 +31,7 @@ export default async function Home() {
   const lastCollections = collections.slice(5);
 
   return (
-    <main className="bg-white pt-[90px] text-black">
+    <main className="bg-white pt-[70px] font-product text-[#1D2939]">
       <section className="mx-auto w-full max-w-[1080px]">
         <Link href="/shop" aria-label="Scopri la promozione prendi 3 paghi 2">
           <Image
@@ -47,7 +47,7 @@ export default async function Home() {
 
       <OfferCountdown />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-8 xl:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-8 xl:px-6">
         {firstCollections.map((collection) => (
           <ProductCollection key={collection.title} collection={collection} />
         ))}
@@ -76,14 +76,25 @@ export default async function Home() {
 
       <TrustpilotSection />
 
-      <section className="border-t border-[#e5e5e5] py-12" aria-labelledby="instagram-reviews-title">
+      <section className="border-t border-[#e5e7eb] py-10 font-product" aria-labelledby="instagram-reviews-title">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-6">
-          <h2 id="instagram-reviews-title" className="mb-8 text-center text-sm font-extrabold uppercase tracking-[0.15em]">
-            Recensioni Instagram
-          </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {/* Section header with lines */}
+          <div className="mb-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-[#e5e7eb]" />
+            <h2 id="instagram-reviews-title" className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+              Recensioni Instagram
+            </h2>
+            <div className="h-px flex-1 bg-[#e5e7eb]" />
+          </div>
+          <div
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-2.5 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
+            aria-label="Recensioni Instagram scorrevoli"
+          >
             {reviewScreenshots.map((src, index) => (
-              <div key={src} className="relative aspect-[0.51] overflow-hidden border border-[#dedede] bg-[#f5f5f5]">
+              <div
+                key={src}
+                className="relative aspect-[0.51] w-[72%] shrink-0 snap-start overflow-hidden bg-[#f5f5f5] sm:w-auto"
+              >
                 <Image
                   src={src}
                   alt={`Recensione Instagram cliente ${index + 1}`}
@@ -127,26 +138,31 @@ type Collection = Awaited<ReturnType<typeof getHomepageCollections>>[number];
 
 function ProductCollection({ collection }: { collection: Collection }) {
   return (
-    <section className="border-b border-[#dedede] py-9 last:border-b-0" aria-labelledby={`collection-${collection.slug}`}>
-      <h2 id={`collection-${collection.slug}`} className="mb-6 text-center text-sm font-extrabold uppercase tracking-[0.12em]">
-        {collection.title}
-      </h2>
+    <section className="border-b border-[#e5e7eb] py-8 font-product last:border-b-0" aria-labelledby={`collection-${collection.slug}`}>
+      {/* Section header with lines */}
+      <div className="mb-6 flex items-center gap-4">
+        <div className="h-px flex-1 bg-[#e5e7eb]" />
+        <h2 id={`collection-${collection.slug}`} className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+          {collection.title}
+        </h2>
+        <div className="h-px flex-1 bg-[#e5e7eb]" />
+      </div>
       <div
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6 lg:gap-x-4"
+        className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
         aria-label={`${collection.title} prodotti`}
       >
         {collection.products.map((product) => (
-          <div key={product.id} className="w-[46%] shrink-0 snap-start sm:w-auto">
+          <div key={product.id} className="w-[44%] shrink-0 snap-start sm:w-auto">
             <HomeProductCard product={product} />
           </div>
         ))}
       </div>
-      <div className="mt-8 flex justify-center">
+      <div className="mt-6 flex justify-center">
         <Link
           href={`/categories/${collection.slug}`}
-          className="bg-[#000] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-coral-dark disabled:cursor-not-allowed disabled:bg-gray-4"
+          className="rounded bg-[#1D2939] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#e11d48]"
         >
-          VISUALIZZA TUTTO
+          Visualizza tutto
         </Link>
       </div>
     </section>
@@ -173,27 +189,27 @@ function CampaignBanner({ src, alt, width, height }: { src: string; alt: string;
 
 function TrustpilotSection() {
   return (
-    <section className="border-y border-[#dedede] bg-white py-14" aria-labelledby="trustpilot-title">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+    <section className="border-y border-[#e5e7eb] bg-white py-10 font-product" aria-labelledby="trustpilot-title">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-8">
         <div className="text-center">
-          <p className="text-lg">2tskits è valutata</p>
-          <h2 id="trustpilot-title" className="mt-1 text-4xl font-extrabold">Eccellente</h2>
-          <p className="mt-2 text-sm text-[#555]">Basata su 547 recensioni</p>
-          <div className="mt-4 flex justify-center gap-1" aria-label="5 stelle su Trustpilot">
+          <p className="text-[13px] text-[#475467]">2tskits è valutata</p>
+          <h2 id="trustpilot-title" className="mt-1 text-[28px] font-bold text-[#1D2939] sm:text-[32px]">Eccellente</h2>
+          <p className="mt-1.5 text-[12px] text-[#98a2b3]">Basata su 547 recensioni</p>
+          <div className="mt-3 flex justify-center gap-0.5" aria-label="5 stelle su Trustpilot">
             {[1, 2, 3, 4, 5].map((star) => (
-              <span key={star} className="flex h-9 w-9 items-center justify-center bg-[#00b67a] text-2xl text-white">★</span>
+              <span key={star} className="flex h-7 w-7 items-center justify-center bg-[#00b67a] text-[16px] text-white">★</span>
             ))}
           </div>
-          <p className="mt-2 font-semibold"><span className="text-[#00b67a]">★</span> Trustpilot</p>
+          <p className="mt-2 text-[13px] font-semibold text-[#1D2939]"><span className="text-[#00b67a]">★</span> Trustpilot</p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
           {trustpilotReviews.map((review) => (
-            <article key={review.name} className="border-t border-[#dedede] pt-5">
-              <div className="text-sm tracking-wider text-[#00b67a]">★★★★★</div>
-              <h3 className="mt-3 text-sm font-extrabold">{review.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#555]">{review.text}</p>
-              <p className="mt-4 text-xs font-semibold text-[#777]">{review.name}</p>
+            <article key={review.name} className="border-t border-[#e5e7eb] pt-4">
+              <div className="text-[12px] tracking-wide text-[#00b67a]">★★★★★</div>
+              <h3 className="mt-2 text-[13px] font-bold text-[#1D2939]">{review.title}</h3>
+              <p className="mt-1.5 text-[12px] leading-[1.6] text-[#475467]">{review.text}</p>
+              <p className="mt-3 text-[11px] font-semibold text-[#98a2b3]">{review.name}</p>
             </article>
           ))}
         </div>

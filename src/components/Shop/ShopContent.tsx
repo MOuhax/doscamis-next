@@ -19,12 +19,11 @@ type Category = {
 type Props = {
   initialProducts: Product[];
   categories: Category[];
+  allTags: string[];
   searchParams: {
     category?: string;
     sort?: string;
     page?: string;
-    minPrice?: string;
-    maxPrice?: string;
   };
 };
 
@@ -33,16 +32,14 @@ const PRODUCTS_PER_LOAD = 12;
 export default function ShopContent({
   initialProducts,
   categories,
+  allTags,
   searchParams,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>(
     searchParams.category || ""
   );
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<string>(searchParams.sort || "newest");
-  const [priceRange, setPriceRange] = useState<[number, number]>([
-    Number(searchParams.minPrice) || 0,
-    Number(searchParams.maxPrice) || 10000,
-  ]);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
   const [isLoading, setIsLoading] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -58,11 +55,12 @@ export default function ShopContent({
       );
     }
 
-    // Filter by price range
-    result = result.filter((product) => {
-      const price = product.discountedPrice || product.price;
-      return price >= priceRange[0] && price <= priceRange[1];
-    });
+    // Filter by tags (product must have ALL selected tags)
+    if (selectedTags.length > 0) {
+      result = result.filter((product) =>
+        selectedTags.every((tag) => product.tags?.includes(tag))
+      );
+    }
 
     // Sort products
     // Note: Products were migrated with inverted timestamps (new season products have earlier dates)
@@ -100,7 +98,7 @@ export default function ShopContent({
     }
 
     return result;
-  }, [initialProducts, selectedCategory, sortBy, priceRange]);
+  }, [initialProducts, selectedCategory, selectedTags, sortBy]);
 
   // Get visible products (infinite scroll)
   const visibleProducts = filteredProducts.slice(0, visibleCount);
@@ -142,8 +140,10 @@ export default function ShopContent({
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
 
-  const handlePriceRangeChange = (range: [number, number]) => {
-    setPriceRange(range);
+  const handleTagToggle = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
 
@@ -154,7 +154,7 @@ export default function ShopContent({
 
   const clearFilters = () => {
     setSelectedCategory("");
-    setPriceRange([0, 10000]);
+    setSelectedTags([]);
     setSortBy("newest");
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
@@ -167,8 +167,9 @@ export default function ShopContent({
           categories={categories}
           selectedCategory={selectedCategory}
           onCategoryChange={handleCategoryChange}
-          priceRange={priceRange}
-          onPriceRangeChange={handlePriceRangeChange}
+          allTags={allTags}
+          selectedTags={selectedTags}
+          onTagToggle={handleTagToggle}
           onClearFilters={clearFilters}
         />
       </div>
@@ -185,18 +186,18 @@ export default function ShopContent({
         {/* Products Grid */}
         {visibleProducts.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {visibleProducts.map((product) => (
                 <ProductItem key={product.id} item={product} />
               ))}
             </div>
 
             {/* Load more trigger & loading indicator */}
-            <div ref={loadMoreRef} className="flex justify-center py-8">
+            <div ref={loadMoreRef} className="flex justify-center py-6">
               {isLoading && (
-                <div className="flex items-center gap-3 text-gray-500">
+                <div className="flex items-center gap-2 text-[#98a2b3]">
                   <svg
-                    className="w-6 h-6 animate-spin"
+                    className="h-5 w-5 animate-spin"
                     fill="none"
                     viewBox="0 0 24 24"
                   >
@@ -214,20 +215,20 @@ export default function ShopContent({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  <span>Caricamento...</span>
+                  <span className="text-[13px]">Caricamento...</span>
                 </div>
               )}
               {!hasMore && visibleProducts.length > PRODUCTS_PER_LOAD && (
-                <p className="text-gray-400 text-sm">
+                <p className="text-[12px] text-[#98a2b3]">
                   Hai visto tutti i {filteredProducts.length} prodotti
                 </p>
               )}
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex flex-col items-center justify-center py-12 text-center">
             <svg
-              className="w-16 h-16 mb-4 text-gray-300"
+              className="mb-4 h-12 w-12 text-[#d0d5dd]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -239,17 +240,17 @@ export default function ShopContent({
                 d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
               />
             </svg>
-            <h3 className="mb-2 text-lg font-semibold text-dark">
-              No products found
+            <h3 className="mb-1.5 text-[15px] font-bold text-[#1D2939]">
+              Nessun prodotto trovato
             </h3>
-            <p className="mb-4 text-gray-500">
-              Try adjusting your filters or browse all products
+            <p className="mb-4 text-[13px] text-[#475467]">
+              Prova a modificare i filtri o sfoglia tutti i prodotti
             </p>
             <button
               onClick={clearFilters}
-              className="px-6 py-2 text-white transition-colors rounded-lg bg-blue hover:bg-blue-dark"
+              className="rounded bg-[#1D2939] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#e11d48]"
             >
-              Clear Filters
+              Cancella filtri
             </button>
           </div>
         )}

@@ -43,22 +43,22 @@ export default function OfferCountdown() {
   }, []);
 
   return (
-    <section className="py-6 text-center" aria-labelledby="offer-countdown-title">
-      <p id="offer-countdown-title" className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-black">
+    <section className="py-5 text-center font-product" aria-labelledby="offer-countdown-title">
+      <p id="offer-countdown-title" className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1D2939]">
         Scadenza sconti tra
       </p>
-      <div className="flex justify-center gap-2 sm:gap-3">
+      <div className="flex justify-center gap-1.5 sm:gap-2">
         {(
           [
-            [remaining.days, "Days"],
-            [remaining.hours, "Hours"],
-            [remaining.minutes, "Minutes"],
-            [remaining.seconds, "Seconds"],
+            [remaining.days, "Giorni"],
+            [remaining.hours, "Ore"],
+            [remaining.minutes, "Min"],
+            [remaining.seconds, "Sec"],
           ] as const
         ).map(([value, label]) => (
-          <div key={label} className="w-[70px] rounded-md bg-black px-2 py-2 text-white sm:w-[82px]">
-            <span className="block text-2xl font-bold tabular-nums">{String(value).padStart(2, "0")}</span>
-            <span className="block text-[9px] font-semibold uppercase tracking-wider text-white/75">{label}</span>
+          <div key={label} className="w-[62px] rounded bg-[#1D2939] px-2 py-2 text-white sm:w-[72px]">
+            <span className="block text-[20px] font-bold tabular-nums leading-tight sm:text-[22px]">{String(value).padStart(2, "0")}</span>
+            <span className="block text-[8px] font-semibold uppercase tracking-[0.08em] text-white/70">{label}</span>
           </div>
         ))}
       </div>

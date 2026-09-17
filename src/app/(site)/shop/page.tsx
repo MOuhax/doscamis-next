@@ -14,8 +14,6 @@ type SearchParams = {
   category?: string;
   sort?: string;
   page?: string;
-  minPrice?: string;
-  maxPrice?: string;
 };
 
 export default async function ShopPage({
@@ -28,6 +26,7 @@ export default async function ShopPage({
   // Fetch products directly (bypassing cache)
   // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
   const rawProducts = await prisma.product.findMany({
+    where: { isActive: true },
     orderBy: { updatedAt: "asc" },
     select: {
       id: true,
@@ -38,6 +37,7 @@ export default async function ShopPage({
       slug: true,
       quantity: true,
       updatedAt: true,
+      tags: true,
       category: {
         select: {
           title: true,
@@ -77,7 +77,13 @@ export default async function ShopPage({
     reviews: _count.reviews,
     price: Number(item.price),
     discountedPrice: item.discountedPrice ? Number(item.discountedPrice) : null,
+    tags: item.tags ?? [],
   }));
+
+  // Extract all unique tags from products for filtering
+  const allTags = Array.from(
+    new Set(products.flatMap((p) => p.tags))
+  ).sort();
 
   // Fetch categories directly
   const categories = await prisma.category.findMany({
@@ -85,11 +91,12 @@ export default async function ShopPage({
   });
 
   return (
-    <section className="py-8 lg:py-12">
-      <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
+    <section className="py-6 font-product lg:py-10">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <ShopContent
           initialProducts={products}
           categories={categories}
+          allTags={allTags}
           searchParams={params}
         />
       </div>

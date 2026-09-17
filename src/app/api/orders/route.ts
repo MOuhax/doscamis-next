@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prismaDB";
 
 type IncomingItem = {
   id?: unknown;
+  productId?: unknown;
+  slug?: unknown;
   quantity?: unknown;
   size?: unknown;
   color?: unknown;
@@ -58,18 +60,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ orderNumber: existingOrder.orderNumber, total: Number(existingOrder.total) });
     }
 
-    const quantities = new Map<string, number>();
-    for (const item of rawItems) {
-      const productId = text(item.id, 64);
+    const parsedItems = rawItems.map((item) => {
+      const cartItemId = text(item.id, 200);
+      const productId = text(item.productId, 64);
+      const slug = text(item.slug, 200);
       const quantity = Number(item.quantity);
-      if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-        return NextResponse.json({ error: "One or more cart items are invalid." }, { status: 400 });
-      }
-      quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);
+      return { raw: item, cartItemId, productId, slug, quantity };
+    });
+
+    if (parsedItems.some(({ cartItemId, quantity }) =>
+      !cartItemId || !Number.isInteger(quantity) || quantity < 1 || quantity > 20
+    )) {
+      return NextResponse.json({ error: "One or more cart items are invalid." }, { status: 400 });
     }
 
+    const lookupIds = [...new Set(parsedItems.map((item) => item.productId || item.cartItemId))];
+    const lookupSlugs = [...new Set(parsedItems.map((item) => item.slug).filter(Boolean))];
+
     const products = await prisma.product.findMany({
-      where: { id: { in: [...quantities.keys()] } },
+      where: {
+        isActive: true,
+        OR: [
+          { id: { in: lookupIds } },
+          { slug: { in: lookupSlugs } },
+        ],
+      },
       select: {
         id: true,
         title: true,
@@ -83,13 +98,24 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (products.length !== quantities.size) {
+    const resolvedProducts = parsedItems.map((item) =>
+      products.find((product) => product.id === (item.productId || item.cartItemId)) ??
+      products.find((product) => item.slug && product.slug === item.slug)
+    );
+
+    if (resolvedProducts.some((product) => !product)) {
       return NextResponse.json({ error: "A product in your cart is no longer available." }, { status: 409 });
     }
 
-    const pricedItems = rawItems.map((rawItem) => {
-      const product = products.find((entry) => entry.id === String(rawItem.id))!;
-      const quantity = Number(rawItem.quantity);
+    const quantities = new Map<string, number>();
+    resolvedProducts.forEach((product, index) => {
+      const productId = product!.id;
+      quantities.set(productId, (quantities.get(productId) ?? 0) + parsedItems[index].quantity);
+    });
+
+    const pricedItems = parsedItems.map((item, index) => {
+      const product = resolvedProducts[index]!;
+      const quantity = item.quantity;
       if (quantity > product.quantity) {
         throw new Error(`Only ${product.quantity} of ${product.title} are currently available.`);
       }
@@ -100,10 +126,10 @@ export async function POST(request: NextRequest) {
         slug: product.slug,
         sku: product.sku,
         image: product.productImages[0]?.url ?? product.productVariants[0]?.image,
-        size: text(rawItem.size, 40) || null,
-        color: text(rawItem.color, 40) || null,
-        customName: text(rawItem.attribute?.name, 80) || null,
-        customNumber: text(rawItem.attribute?.number, 20) || null,
+        size: text(item.raw.size, 40) || null,
+        color: text(item.raw.color, 40) || null,
+        customName: text(item.raw.attribute?.name, 80) || null,
+        customNumber: text(item.raw.attribute?.number, 20) || null,
         unitPrice,
         quantity,
         lineTotal: unitPrice * quantity,
@@ -125,7 +151,7 @@ export async function POST(request: NextRequest) {
     const order = await prisma.$transaction(async (tx) => {
       for (const [productId, requestedQuantity] of [...quantities.entries()].sort(([a], [b]) => a.localeCompare(b))) {
         const updated = await tx.product.updateMany({
-          where: { id: productId, quantity: { gte: requestedQuantity } },
+          where: { id: productId, isActive: true, quantity: { gte: requestedQuantity } },
           data: { quantity: { decrement: requestedQuantity } },
         });
         if (updated.count !== 1) {

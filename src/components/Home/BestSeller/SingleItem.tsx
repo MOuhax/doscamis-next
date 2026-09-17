@@ -35,6 +35,7 @@ const SingleItem = ({ item }: { item: Product }) => {
 
   const cartItem = {
     id: item.id,
+    productId: item.id,
     name: item.title,
     price: item.discountedPrice ? item.discountedPrice : item.price,
     currency: "eur",

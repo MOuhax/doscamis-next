@@ -12,6 +12,7 @@ const config = {
     fontFamily: {
       body: ["DM Sans", "sans-serif"],
       display: ["Inter", "system-ui", "sans-serif"],
+      product: ["Montserrat", "sans-serif"],
     },
     container: {
       center: true,

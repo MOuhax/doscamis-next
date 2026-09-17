@@ -11,7 +11,10 @@
     "import-demo-data": "node scripts/import-demo-data.js",
     "db:push": "prisma db push --config prisma/prisma.config.ts",
     "db:studio": "prisma studio --config prisma/prisma.config.ts",
-    "import:woo": "npx ts-node --transpile-only scripts/import-woocommerce.ts"
+    "import:woo": "npx ts-node --transpile-only scripts/import-woocommerce.ts",
+    "seed:serie-a": "npx ts-node --transpile-only scripts/seed-serie-a-2026-27.ts",
+    "algolia:reindex": "npx ts-node --transpile-only --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' scripts/reindex-algolia.ts",
+    "migrate:serie-a-images": "npx ts-node --transpile-only scripts/migrate-serie-a-to-cloudinary.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

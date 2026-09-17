@@ -23,8 +23,8 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
   };
 
   return (
-    <nav>
-      <ul className="flex items-center gap-6">
+    <nav className="w-full">
+      <ul className="flex flex-wrap items-center justify-center gap-x-8">
         {menuData.map((menuItem, i) => (
           <li
             key={i}
@@ -35,13 +35,13 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
             {menuItem.submenu ? (
               <>
                 <button
-                  className={`flex items-center gap-1 hover:text-blue font-medium ${stickyMenu ? "py-4" : "py-6"} relative text-sm font-medium ${menuItem.submenu?.some(subItem => pathname === subItem.path) ? "text-blue" : "text-dark"}`}
+                  className={`flex items-center gap-1 hover:underline hover:underline-offset-4 font-medium py-3 relative text-sm tracking-wide uppercase ${menuItem.submenu?.some(subItem => pathname === subItem.path) ? "text-dark underline underline-offset-4" : "text-dark"}`}
                 >
                   {menuItem.title}
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -57,7 +57,7 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
 
                 {/* Dropdown Menu */}
                 <div
-                  className={`absolute left-0 border border-gray-2 top-full bg-white shadow-lg rounded-lg p-2 min-w-[220px] z-50 transform transition-all duration-200 ${activeDropdown === i
+                  className={`absolute left-1/2 -translate-x-1/2 border border-gray-200 top-full bg-white shadow-lg rounded-lg p-2 min-w-[180px] z-50 transform transition-all duration-200 ${activeDropdown === i
                       ? "opacity-100 translate-y-0 visible"
                       : "opacity-0 translate-y-2 invisible"
                     }`}
@@ -66,7 +66,7 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
                     <Link
                       key={j}
                       href={subItem.path || "#"}
-                      className={`block px-4 py-2 text-sm font-medium rounded-lg hover:text-blue hover:bg-gray-2 ${subItem.path && pathname.split('?')[0] === subItem.path.split('?')[0] ? "text-blue" : "text-dark"}`}
+                      className={`block px-4 py-2.5 text-sm font-medium rounded-lg hover:text-dark hover:bg-gray-100 uppercase tracking-wide ${subItem.path && pathname.split('?')[0] === subItem.path.split('?')[0] ? "text-dark" : "text-gray-600"}`}
                     >
                       {subItem.title}
                     </Link>
@@ -76,7 +76,7 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
             ) : (
               <Link
                 href={menuItem.path || "#"}
-                className={`hover:text-blue font-medium ${stickyMenu ? "py-4" : "py-6"} block relative text-sm ${menuItem.path && pathname.split('?')[0] === menuItem.path.split('?')[0] ? "text-blue" : "text-dark"}`}
+                className={`hover:underline hover:underline-offset-4 font-medium py-3 block relative text-sm tracking-wide uppercase ${menuItem.path && pathname.split('?')[0] === menuItem.path.split('?')[0] ? "text-dark underline underline-offset-4" : "text-dark"}`}
               >
                 {menuItem.title}
               </Link>

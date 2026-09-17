@@ -7,6 +7,7 @@ import { unstable_cache } from "next/cache";
 export const getProductsIdAndTitle = unstable_cache(
   async () => {
     return await prisma.product.findMany({
+      where: { isActive: true },
       orderBy: { updatedAt: "desc" },
       select: {
         id: true,
@@ -22,6 +23,7 @@ export const getProductsIdAndTitle = unstable_cache(
 export const getNewArrivalsProduct = unstable_cache(
   async () => {
     const products = await prisma.product.findMany({
+      where: { isActive: true },
       orderBy: { updatedAt: "asc" },
       select: {
         id: true,
@@ -76,6 +78,7 @@ export const getNewArrivalsProduct = unstable_cache(
 export const getBestSellingProducts = unstable_cache(
   async () => {
     const products = await prisma.product.findMany({
+      where: { isActive: true },
       select: {
         id: true,
         title: true,
@@ -134,6 +137,7 @@ export const getBestSellingProducts = unstable_cache(
 export const getLatestProducts = unstable_cache(
   async () => {
     const products = await prisma.product.findMany({
+      where: { isActive: true },
       select: {
         id: true,
         title: true,
@@ -194,6 +198,7 @@ export const getAllProducts = unstable_cache(
     orderBy: { updatedAt?: Prisma.SortOrder } | { reviews: { _count: Prisma.SortOrder } } = { updatedAt: 'desc' }
   ) => {
     const products = await prisma.product.findMany({
+      where: { isActive: true },
       orderBy,
       select: {
         id: true,
@@ -245,8 +250,8 @@ export const getAllProducts = unstable_cache(
 
 // GET PRODUCT BY SLUG
 export const getProductBySlug = async (slug: string) => {
-  const product = await prisma.product.findUnique({
-    where: { slug },
+  const product = await prisma.product.findFirst({
+    where: { slug, isActive: true },
     select: {
       id: true,
       title: true,
@@ -423,6 +428,7 @@ export const getRelatedProducts = unstable_cache(
         },
       },
       where: {
+        isActive: true,
         id: {
           not: currentProductId, // Exclude the current product
         },
@@ -490,6 +496,7 @@ export const getHomepageCollections = unstable_cache(
       homepageCollectionDefinitions.map(async (definition) => {
         const products = await prisma.product.findMany({
           where: {
+            isActive: true,
             category: {
               title: {
                 equals: definition.category,

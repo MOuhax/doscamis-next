@@ -1,0 +1,103 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const ACCESS_TOKEN = process.env.META_CONVERSIONS_API_TOKEN;
+const API_VERSION = "v21.0"; // Latest stable version
+
+type ConversionEvent = {
+  event_name: string;
+  event_time: number;
+  event_id: string;
+  event_source_url: string;
+  action_source: "website";
+  user_data: {
+    client_ip_address?: string;
+    client_user_agent?: string;
+    fbc?: string;
+    fbp?: string;
+  };
+  custom_data?: Record<string, unknown>;
+};
+
+export async function POST(request: NextRequest) {
+  // Validate configuration
+  if (!PIXEL_ID || !ACCESS_TOKEN) {
+    return NextResponse.json(
+      { error: "Meta Pixel not configured" },
+      { status: 500 }
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const { event_name, event_id, event_source_url, custom_data, fbc, fbp } = body;
+
+    // Validate required fields
+    if (!event_name || !event_id) {
+      return NextResponse.json(
+        { error: "Missing required fields: event_name, event_id" },
+        { status: 400 }
+      );
+    }
+
+    // Extract user data from request headers
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const clientIp = forwardedFor?.split(",")[0]?.trim()
+      || request.headers.get("x-real-ip")
+      || undefined;
+    const userAgent = request.headers.get("user-agent") || undefined;
+
+    // Build event payload
+    const eventData: ConversionEvent = {
+      event_name,
+      event_time: Math.floor(Date.now() / 1000),
+      event_id,
+      event_source_url: event_source_url || request.headers.get("referer") || "",
+      action_source: "website",
+      user_data: {
+        ...(clientIp && { client_ip_address: clientIp }),
+        ...(userAgent && { client_user_agent: userAgent }),
+        ...(fbc && { fbc }),
+        ...(fbp && { fbp }),
+      },
+      ...(custom_data && { custom_data }),
+    };
+
+    // Send to Meta Conversions API
+    const response = await fetch(
+      `https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          data: [eventData],
+          access_token: ACCESS_TOKEN,
+        }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error("[Meta CAPI] Error:", result);
+      return NextResponse.json(
+        { error: "Failed to send event", details: result },
+        { status: response.status }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      events_received: result.events_received,
+      fbtrace_id: result.fbtrace_id,
+    });
+  } catch (error) {
+    console.error("[Meta CAPI] Exception:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}

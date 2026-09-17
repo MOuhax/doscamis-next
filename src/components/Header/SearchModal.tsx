@@ -1,0 +1,225 @@
+"use client";
+
+import algoliasearch, { type SearchIndex } from "algoliasearch";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { AlgoliaProductRecord } from "@/lib/algolia";
+import { formatPrice } from "@/utils/formatePrice";
+import { CloseIcon, SearchIcon } from "./icons";
+
+type SearchModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<AlgoliaProductRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const index = useMemo<SearchIndex | null>(() => {
+    const appId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID;
+    const searchKey = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY;
+    const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
+    if (!appId || !searchKey || !indexName) return null;
+    return algoliasearch(appId, searchKey).initIndex(indexName);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.setTimeout(() => inputRef.current?.focus(), 50);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    const normalizedQuery = query.trim();
+    if (!isOpen || normalizedQuery.length < 2) {
+      setHits([]);
+      setIsLoading(false);
+      setError("");
+      return;
+    }
+    if (!index) {
+      setError("Search is being configured. Please try again soon.");
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoading(true);
+    setError("");
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await index.search<AlgoliaProductRecord>(
+          normalizedQuery,
+          {
+            hitsPerPage: 8,
+            attributesToRetrieve: [
+              "objectID",
+              "title",
+              "slug",
+              "shortDescription",
+              "category",
+              "price",
+              "discountedPrice",
+              "quantity",
+              "image",
+            ],
+          },
+        );
+        if (!cancelled) setHits(response.hits);
+      } catch (searchError) {
+        console.error("Algolia search failed", searchError);
+        if (!cancelled) setError("Search is temporarily unavailable.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [index, isOpen, query]);
+
+  if (!isOpen) return null;
+
+  const hasQuery = query.trim().length >= 2;
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] bg-ink/55 px-3 pt-16 backdrop-blur-sm sm:px-6 sm:pt-24"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search products"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-center gap-3 border-b border-gray-3 px-4 py-3 sm:px-5">
+          <span className="shrink-0 text-slate" aria-hidden="true">
+            <SearchIcon />
+          </span>
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search kits, clubs, leagues…"
+            className="w-full border-0 bg-transparent p-0 text-base text-ink placeholder:text-gray-5 focus:ring-0 sm:text-lg"
+            aria-label="Search products"
+            autoComplete="off"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-slate transition hover:bg-gray-2 hover:text-ink"
+            aria-label="Close search"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+
+        <div className="max-h-[min(65vh,580px)] overflow-y-auto p-3 sm:p-4">
+          {!hasQuery && (
+            <p className="py-10 text-center text-sm text-slate">
+              Type at least 2 characters to search the catalog.
+            </p>
+          )}
+          {isLoading && (
+            <p className="py-10 text-center text-sm text-slate" role="status">
+              Searching…
+            </p>
+          )}
+          {!isLoading && error && (
+            <p className="py-10 text-center text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          )}
+          {!isLoading && !error && hasQuery && hits.length === 0 && (
+            <p className="py-10 text-center text-sm text-slate">
+              No products found for “{query.trim()}”.
+            </p>
+          )}
+
+          {!isLoading && !error && hits.length > 0 && (
+            <ul className="space-y-1">
+              {hits.map((hit) => {
+                const currentPrice = hit.discountedPrice ?? hit.price;
+                return (
+                  <li key={hit.objectID}>
+                    <Link
+                      href={`/products/${hit.slug}`}
+                      onClick={onClose}
+                      className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-gray-1 sm:gap-4 sm:p-3"
+                    >
+                      <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-1">
+                        <Image
+                          src={hit.image || "/images/no-image.svg"}
+                          alt=""
+                          fill
+                          sizes="64px"
+                          className="object-contain p-1"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        {hit.category && (
+                          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-5">
+                            {hit.category}
+                          </p>
+                        )}
+                        <h2 className="truncate text-sm font-bold text-ink transition group-hover:text-coral-dark sm:text-base">
+                          {hit.title}
+                        </h2>
+                        <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">
+                          {hit.shortDescription}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-bold text-coral-dark">
+                          {formatPrice(currentPrice)}
+                        </p>
+                        {hit.discountedPrice !== null &&
+                          hit.discountedPrice < hit.price && (
+                            <p className="text-xs text-gray-5 line-through">
+                              {formatPrice(hit.price)}
+                            </p>
+                          )}
+                        {hit.quantity < 1 && (
+                          <p className="mt-1 text-[10px] font-bold uppercase text-slate">
+                            Sold out
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="border-t border-gray-3 px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-5">
+          Search by Algolia
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -60,7 +60,8 @@ STRIPE_SECRET_KEY="your_stripe_secret_key"
 NEXT_PUBLIC_SUCCESS_URL="http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}"
 NEXT_PUBLIC_CANCEL_URL="http://localhost:3000"
 NEXT_PUBLIC_ALGOLIA_PROJECT_ID="your_algolia_project_id"
-NEXT_PUBLIC_ALGOLIA_WRITE_API_KEY="your_algolia_write_api_key"
+NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY="your_algolia_search_only_api_key"
+ALGOLIA_WRITE_API_KEY="your_server_only_algolia_write_api_key"
 NEXT_PUBLIC_ALGOLIA_INDEX="your_algolia_index"
 EMAIL_SERVER_HOST="smtp.resend.com"
 EMAIL_SERVER_PORT=465
@@ -68,6 +69,16 @@ EMAIL_SERVER_USER="resend"
 EMAIL_SERVER_PASSWORD="your_resend_api_key"
 EMAIL_FROM="your_email"
 ADMIN_EMAILS="admin@example.com"
+SHOPIFY_STORE_URL="https://2tskitsofficial.store"
+SHOPIFY_WEBHOOK_SECRET="your_shopify_webhook_secret"
+SHOPIFY_WEBHOOK_SECRET_ALTERNATE=""
+SHOPIFY_PRICE_VARIANT_MAP='{"34.99":"46894961131773","39.99":"46894955430141","44.99":"47252443595005","59.99":"47252443529469","69":"47252443627773","69.99":"46996713341181","89.99":"47252443660541","119.99":"47252443562237","0.55":"47252443693309"}'
+SHOPIFY_REQUIRE_EMAIL_MATCH="true"
+SHOPIFY_REQUIRE_TOTAL_MATCH="true"
+SHOPIFY_TOTAL_TOLERANCE="0.01"
+SHOPIFY_MATCH_WINDOW_MINUTES="60"
+CART_RECOVERY_DELAY_MINUTES="10"
+CRON_SECRET="use-a-random-string-at-least-16-characters"
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloudinary_cloud_name"
 CLOUDINARY_API_KEY="your_cloudinary_api_key"
 CLOUDINARY_API_SECRET="your_cloudinary_api_secret"
@@ -77,6 +88,26 @@ FORMBOLD_FORM_ID="your_formbold_form_id"
 ```
 
 `ADMIN_EMAILS` accepts a comma-separated list. Those addresses can request a passwordless sign-in link at `/admin/login` and access the order dashboard at `/admin/dashboard`. The email server variables must be configured for delivery.
+
+### Shopify checkout and cart recovery
+
+The local checkout creates a pending order with the buyer's email and cart, then redirects to a prefilled Shopify checkout. Run `npm run db:push` after changing the order schema.
+
+Create Shopify webhooks for `orders/create` and `orders/paid` pointing to:
+
+```text
+https://your-site.example/api/shopify/webhook
+```
+
+The webhook verifies `X-Shopify-Hmac-Sha256`, matches the pending order by its `woo_order_id` checkout attribute, and falls back to email, IP, and total within `SHOPIFY_MATCH_WINDOW_MINUTES`. It accepts `orders/paid`, plus paid or authorized `orders/create` events, and copies Shopify customer, delivery, and payment metadata onto the local order. Paid notifications are idempotent and are sent only after payment is verified.
+
+To send the optional one-time abandoned-cart reminder, schedule an authenticated GET request to `/api/shopify/recover-carts` every 5–10 minutes with this header:
+
+```text
+Authorization: Bearer <CRON_SECRET>
+```
+
+On Vercel Pro or Enterprise this can be configured as a cron path with a `*/5 * * * *` schedule. Vercel Hobby only supports daily cron execution, so use an external scheduler if a 5–10 minute reminder is required. The endpoint only emails customers who explicitly selected the reminder checkbox and skips checkouts already marked paid.
 
 > ⚠️ **Important:** Replace the placeholder values with your actual API keys and credentials. Never commit your `.env` file to version control to protect sensitive data.
 

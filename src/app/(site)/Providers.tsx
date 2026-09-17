@@ -1,4 +1,5 @@
 "use client";
+import { Suspense } from "react";
 import { ModalProvider } from "../context/QuickViewModalContext";
 import { ReduxProvider } from "@/redux/provider";
 import QuickViewModal from "@/components/Common/QuickViewModal";
@@ -8,11 +9,15 @@ import PreviewSliderModal from "@/components/Common/PreviewSlider";
 import CartProvider from "@/components/Providers/CartProvider";
 import CartHydration from "@/components/Providers/CartHydration";
 import WishlistHydration from "@/components/Providers/WishlistHydration";
+import MetaPixelProvider from "@/components/Providers/MetaPixelProvider";
 
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <ReduxProvider>
+      <Suspense fallback={null}>
+        <MetaPixelProvider />
+      </Suspense>
       <CartHydration />
       <WishlistHydration />
       <CartProvider>

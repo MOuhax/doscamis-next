@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { useCart } from "@/hooks/useCart";
 import ReviewStar from "../Shop/ReviewStar";
+import { trackEvent } from "@/lib/meta-pixel";
 
 const QuickViewModal = () => {
   const { isModalOpen, closeModal } = useModalContext();
@@ -58,10 +59,12 @@ const QuickViewModal = () => {
   const handleAddToCart = () => {
     // Use gallery image first, fall back to variant image
     const cartImage = galleryImages[0] || defaultVariant?.image || "";
+    const currentPrice = product.discountedPrice ? product.discountedPrice : product.price;
     const cartItem = {
       id: product.id,
+      productId: product.id,
       name: product.title,
-      price: product.discountedPrice ? product.discountedPrice : product.price,
+      price: currentPrice,
       currency: "eur",
       image: cartImage,
       price_id: null,
@@ -73,6 +76,17 @@ const QuickViewModal = () => {
     if (product.quantity > 0) {
       // @ts-ignore
       addItem(cartItem);
+
+      // Track AddToCart event for Meta Pixel (client + server)
+      trackEvent("AddToCart", {
+        content_ids: [product.id],
+        content_name: product.title,
+        content_type: "product",
+        value: currentPrice * quantity,
+        currency: "EUR",
+        quantity,
+      });
+
       toast.success("Product added to cart!");
       closeModal();
     } else {

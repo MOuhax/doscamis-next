@@ -3,8 +3,9 @@
 import { useCart } from "@/hooks/useCart";
 import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
+import { trackEvent } from "@/lib/meta-pixel";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Thumbs, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -107,12 +108,23 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
   const [quantity, setQuantity] = useState(1);
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
-  const [selectedSize, setSelectedSize] = useState(isKidsProduct ? "20" : "M");
+  const [selectedSize, setSelectedSize] = useState("");
   const { addItem, handleCartClick } = useCart();
 
   const currentPrice = product.discountedPrice ?? product.price;
   const comparisonPrice = product.discountedPrice ? product.price : Math.max(60, product.price);
   const canAddToCart = product.quantity > 0;
+
+  // Track ViewContent event for Meta Pixel (client + server)
+  useEffect(() => {
+    trackEvent("ViewContent", {
+      content_ids: [product.id],
+      content_name: product.title,
+      content_type: "product",
+      value: currentPrice,
+      currency: "EUR",
+    });
+  }, [product.id, product.title, currentPrice]);
 
   // Sort gallery images by order (0 = front, 1 = back, etc.)
   const galleryImages = product.productImages?.length
@@ -142,7 +154,12 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
 
   const addToCart = () => {
     if (!canAddToCart) {
-      toast.error("This product is out of stock.");
+      toast.error("Prodotto esaurito.");
+      return;
+    }
+
+    if (!selectedSize) {
+      toast.error("Seleziona una taglia.");
       return;
     }
 
@@ -156,6 +173,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
 
     addItem({
       id: uniqueId,
+      productId: product.id,
       name: product.title,
       price: currentPrice,
       quantity,
@@ -170,6 +188,17 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
         ...(customNumber.trim() && { number: customNumber.trim() }),
       },
     });
+
+    // Track AddToCart event for Meta Pixel (client + server)
+    trackEvent("AddToCart", {
+      content_ids: [product.id],
+      content_name: product.title,
+      content_type: "product",
+      value: currentPrice * quantity,
+      currency: "EUR",
+      quantity,
+    });
+
     toast.success(`${quantity} ${quantity === 1 ? "articolo aggiunto" : "articoli aggiunti"} al carrello.`);
     handleCartClick();
   };
@@ -180,15 +209,15 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-7 lg:px-9">
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
-            <div className="relative">
+            <div className="relative font-product">
               {/* Buy 2 Get 3 badge - top left */}
-              <span className="absolute left-1 top-1 z-10 rounded-md bg-[#000] px-2 py-1 text-xs uppercase text-white sm:left-1 sm:top-1 sm:text-sm">
+              <span className="absolute left-2 top-2 z-20 rounded bg-[#000] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
                 Buy 2 Get 3
               </span>
 
               {/* Discount badge - top right */}
               {comparisonPrice > currentPrice && (
-                <span className="absolute right-1 top-1 z-10 rounded-md bg-[#ff6b6e] px-2 py-1 text-xs uppercase text-white sm:right-1 sm:top-1 sm:text-sm">
+                <span className="absolute right-2 top-2 z-20 rounded bg-[#e11d48] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
                   In sconto
                 </span>
               )}
@@ -262,49 +291,51 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
             </div>
 
             {/* Product Info */}
-            <div className="pt-0 lg:pt-0.5">
-              <div className="flex flex-wrap items-center gap-3 text-sm text-charcoal sm:text-base">
-                <span className="flex gap-1" aria-label="5 stelle su 5">
+            <div className="pt-0 font-product lg:pt-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
+                <span className="flex gap-0.5" aria-label="5 stelle su 5">
                   {[0, 1, 2, 3, 4].map((star) => (
-                    <span key={star} className="flex size-6 items-center justify-center bg-[#00b67a] text-base leading-none text-white">
+                    <span key={star} className="flex size-5 items-center justify-center bg-[#00b67a] text-[11px] leading-none text-white">
                       ★
                     </span>
                   ))}
                 </span>
-                <span>Oltre <strong className="font-extrabold">10 000</strong> clienti soddisfatti</span>
+                <span className="leading-tight">Oltre <strong className="font-bold">10 000</strong> clienti soddisfatti</span>
               </div>
 
-              <h1 className="mt-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-[#282425] sm:text-3xl xl:text-[38px]">
+              <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#1D2939] sm:text-[26px] lg:text-[28px]">
                 {product.title}
               </h1>
 
-              <div className="mt-4 flex items-center gap-4 text-xl sm:text-2xl">
+              <div className="mt-3 flex items-baseline gap-3">
                 {comparisonPrice > currentPrice && (
-                  <span className="text-black line-through decoration-2">{formatPrice(comparisonPrice)}</span>
+                  <span className="text-[18px] text-black/70 line-through sm:text-[20px]">{formatPrice(comparisonPrice)}</span>
                 )}
-                <span className="font-medium text-[#ed234d]">{formatPrice(currentPrice)}</span>
+                <span className="text-[22px] font-medium text-[#e11d48] sm:text-[24px]">{formatPrice(currentPrice)}</span>
               </div>
 
-              <ul className="mt-6 space-y-3 text-base text-charcoal sm:text-lg">
-                <li className="flex items-center gap-3"><span aria-hidden="true">✅</span> Spedizione gratis</li>
-                <li className="flex items-center gap-3"><span aria-hidden="true">✅</span> Reso gratuito entro 30 gg</li>
+              <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Spedizione gratis</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso gratuito entro 30 gg</li>
               </ul>
 
-              <div className="mt-6 rounded-2xl border border-[#9ee8bf] bg-[#edf9f2] px-5 py-5 text-[#09ad59] sm:px-6">
-                <p className="text-base font-extrabold uppercase">Prendi 3 paga 2</p>
-                <p className="mt-2 text-sm uppercase sm:text-base">Acquista 3 articoli ne paghi solo 2</p>
+              <div className="mt-5 rounded-lg border border-[#9ee8bf] bg-[#edf9f2] px-4 py-4 text-[#09ad59]">
+                <p className="text-[14px] font-bold uppercase leading-[1.2] tracking-[0.04em]">Prendi 3 paga 2</p>
+                <p className="mt-1.5 text-[13px] uppercase tracking-[0.02em]">Acquista 3 articoli ne paghi solo 2</p>
               </div>
 
               {/* Size Selection */}
-              <div className="mt-8">
-                <p className="text-base font-extrabold uppercase tracking-[0.08em] text-[#393536]">
-                  {isKidsProduct ? "Taglia Bambino" : "Size"} : <span className="font-semibold">
-                    {isKidsProduct
-                      ? KIDS_SIZES.find(s => s.value === selectedSize)?.label || selectedSize
-                      : selectedSize}
+              <div className="mt-6">
+                <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
+                  {isKidsProduct ? "Taglia Bambino" : "Size"}: <span className="font-medium">
+                    {selectedSize
+                      ? (isKidsProduct
+                          ? KIDS_SIZES.find(s => s.value === selectedSize)?.label || selectedSize
+                          : selectedSize)
+                      : "Seleziona"}
                   </span>
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   {isKidsProduct ? (
                     // Kids sizes with age labels
                     KIDS_SIZES.map((sizeObj) => {
@@ -315,10 +346,10 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                           type="button"
                           onClick={() => setSelectedSize(sizeObj.value)}
                           aria-pressed={isSelected}
-                          className={`rounded-md border bg-white px-4 py-2.5 text-base transition ${
+                          className={`rounded border bg-white px-3 py-2 text-[13px] font-medium transition ${
                             isSelected
-                              ? "border-black text-black ring-2 ring-black"
-                              : "border-[#b9b9b9] text-charcoal hover:border-black"
+                              ? "border-black text-black"
+                              : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
                           }`}
                         >
                           {sizeObj.label}
@@ -335,10 +366,10 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                           type="button"
                           onClick={() => setSelectedSize(size)}
                           aria-pressed={isSelected}
-                          className={`min-w-13 rounded-md border bg-white px-4 py-2.5 text-lg transition ${
+                          className={`min-w-11 rounded border bg-white px-3 py-2 text-[14px] font-medium transition ${
                             isSelected
-                              ? "border-black text-black ring-2 ring-black"
-                              : "border-[#b9b9b9] text-charcoal hover:border-black"
+                              ? "border-black text-black"
+                              : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
                           }`}
                         >
                           {size}
@@ -350,18 +381,18 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
               </div>
 
               {/* Customization */}
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <label className="text-base font-medium text-charcoal">
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <label className="text-[13px] font-medium text-[#1D2939]">
                   Nome
                   <input
                     type="text"
                     value={customName}
                     onChange={(event) => setCustomName(event.target.value)}
                     placeholder="Enter Nome"
-                    className="mt-2 h-13 w-full rounded-xl border-[#d7d7d7] px-4 text-base placeholder:text-[#999] focus:border-black focus:ring-black"
+                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
                   />
                 </label>
-                <label className="text-base font-medium text-charcoal">
+                <label className="text-[13px] font-medium text-[#1D2939]">
                   Numero
                   <input
                     type="text"
@@ -369,20 +400,20 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     value={customNumber}
                     onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
                     placeholder="Enter Numero"
-                    className="mt-2 h-13 w-full rounded-xl border-[#d7d7d7] px-4 text-base placeholder:text-[#999] focus:border-black focus:ring-black"
+                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
                   />
                 </label>
               </div>
 
               {/* Quantity & Add to Cart */}
-              <div className="mt-8 flex gap-3">
-                <div className="grid h-14 w-24 shrink-0 grid-cols-[1fr_34px] overflow-hidden border border-gray-3 bg-white">
-                  <span className="row-span-2 flex items-center justify-center text-lg text-slate">{quantity}</span>
+              <div className="mt-6 flex gap-2">
+                <div className="grid h-11 w-20 shrink-0 grid-cols-[1fr_28px] overflow-hidden rounded border border-[#d0d5dd] bg-white">
+                  <span className="row-span-2 flex items-center justify-center text-[14px] font-medium text-[#1D2939]">{quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.min(product.quantity, value + 1))}
                     disabled={!canAddToCart || quantity >= product.quantity}
-                    className="border-b border-l border-gray-3 text-xl hover:bg-gray-1 disabled:opacity-40"
+                    className="border-b border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
                     aria-label="Aumenta quantità"
                   >
                     +
@@ -391,7 +422,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     type="button"
                     onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                     disabled={quantity === 1}
-                    className="border-l border-gray-3 text-xl hover:bg-gray-1 disabled:opacity-40"
+                    className="border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
                     aria-label="Riduci quantità"
                   >
                     −
@@ -401,35 +432,35 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                   type="button"
                   onClick={addToCart}
                   disabled={!canAddToCart}
-                  className="h-14 flex-1 bg-[#ff6b6e] px-4 text-sm font-extrabold uppercase tracking-[0.2em] text-white transition hover:bg-[#ed565a] disabled:cursor-not-allowed disabled:bg-gray-4 sm:text-base"
+                  className="h-11 flex-1 rounded bg-[#e11d48] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
                 >
                   {canAddToCart ? "Aggiungi al carrello" : "Esaurito"}
                 </button>
               </div>
 
               <div
-                className="mt-7 flex items-center justify-center gap-2 text-center text-base font-medium uppercase text-[#393536] hover:text-black sm:text-lg"
+                className="mt-5 flex items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] hover:text-[#1D2939]"
               >
                 <span aria-hidden="true">📋</span> Guida alle taglie adulto e bambino
               </div>
 
               {/* Payments */}
-              <div className="mt-2 py-2">
+              <div className="mt-4 py-2">
                 <Image
                   src="/2tskits official payments.png"
                   alt="Metodi di pagamento accettati: Visa, Mastercard, American Express, JCB, Discover, Diners Club e UnionPay"
                   width={808}
                   height={137}
                   sizes="(max-width: 1023px) 100vw, 50vw"
-                  className="mx-auto h-auto w-full max-w-[620px]"
+                  className="mx-auto h-auto w-full max-w-[520px]"
                 />
               </div>
 
               {/* Product detail accordions */}
-              <div className="mt-2">
-                <details className="group border border-b-0 border-gray-2 bg-white">
-                  <summary className="flex min-h-16 list-none items-center gap-4 px-5 text-base font-medium uppercase text-[#393536] marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+              <div className="mt-3">
+                <details className="group border border-b-0 border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 6h11v10H3zM14 9h3l4 4v3h-7z" />
                       <circle cx="7" cy="18" r="2" />
                       <circle cx="17" cy="18" r="2" />
@@ -437,31 +468,31 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     <span className="flex-1">Spedizione</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-gray-2 px-5 py-4 text-sm leading-6 text-slate">
+                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     Spedizione gratuita con codice di tracciamento inviato dopo la conferma dell&apos;ordine.
                   </div>
                 </details>
 
-                <details className="group border border-b-0 border-gray-2 bg-white">
-                  <summary className="flex min-h-16 list-none items-center gap-4 px-5 text-base font-medium uppercase text-[#393536] marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+                <details className="group border border-b-0 border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="m7 7-4 4 4 4M3 11h14M17 17l4-4-4-4M21 13H7" />
                     </svg>
                     <span className="flex-1">Resi e cambi</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-gray-2 px-5 py-4 text-sm leading-6 text-slate">
+                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     Puoi richiedere gratuitamente un reso o un cambio entro 30 giorni dalla consegna.
                   </div>
                 </details>
 
-                <details className="group border border-gray-2 bg-white">
-                  <summary className="flex min-h-16 list-none items-center gap-4 px-5 text-base font-medium uppercase text-[#393536] marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
-                    <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center text-2xl font-semibold">€</span>
+                <details className="group border border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                    <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center text-[18px] font-semibold">€</span>
                     <span className="flex-1">Pagamenti</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-gray-2 px-5 py-4 text-sm leading-6 text-slate">
+                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     Pagamenti sicuri con tutte le principali carte mostrate qui sopra.
                   </div>
                 </details>
@@ -479,8 +510,8 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
         .product-gallery-main .swiper-button-next {
           color: #282425;
           background: rgba(255, 255, 255, 0.9);
-          width: 24px;
-          height: 24px;
+          width: 40px;
+          height: 40px;
           border-radius: 50%;
         }
         .product-gallery-main .swiper-button-prev:after,

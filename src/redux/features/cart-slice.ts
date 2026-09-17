@@ -9,6 +9,7 @@ type InitialState = {
 
 export type CartItem = {
   id: string | number;
+  productId?: string;
   name: string;
   price: number;
   quantity: number;

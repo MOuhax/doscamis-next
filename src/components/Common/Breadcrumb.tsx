@@ -37,7 +37,7 @@ const Breadcrumb = ({
     items || generateBreadcrumbsFromPath(pathname, homeLabel, homeHref);
 
   return (
-    <div className="overflow-hidden pt-28">
+    <div className="overflow-hidden pt-[70px]">
       <div className=" bg-gray-2">
         <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
           <div className="flex items-center justify-start gap-3 py-2">
@@ -50,7 +50,7 @@ const Breadcrumb = ({
                     <li key={index} className="flex items-center">
                       {isLast ? (
                         <span
-                          className="font-medium text-custom-sm text-blue"
+                          className="font-medium text-custom-sm text-[#1D2939]"
                           aria-current="page"
                         >
                           {item.label}
@@ -59,7 +59,7 @@ const Breadcrumb = ({
                         <>
                           <Link
                             href={item.href}
-                            className="text-gray-600 transition-colors text-custom-sm hover:text-blue"
+                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#1D2939]"
                           >
                             {item.label}
                           </Link>
@@ -116,7 +116,7 @@ export const AdminBreadcrumb = ({
                     <li key={index} className="flex items-center">
                       {isLast ? (
                         <span
-                          className="font-medium text-custom-sm text-blue"
+                          className="font-medium text-custom-sm text-[#1D2939]"
                           aria-current="page"
                         >
                           {item.label}
@@ -125,7 +125,7 @@ export const AdminBreadcrumb = ({
                         <>
                           <Link
                             href={item.href}
-                            className="text-gray-600 transition-colors text-custom-sm hover:text-blue"
+                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#1D2939]"
                           >
                             {item.label}
                           </Link>

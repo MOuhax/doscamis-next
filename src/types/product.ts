@@ -15,6 +15,7 @@ export type Product = {
   updatedAt: Date;
   reviews: number;
   shortDescription: string;
+  tags?: string[];
   category?: {
     title: string;
     slug?: string;

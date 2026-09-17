@@ -1,0 +1,212 @@
+import { after, NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prismaDB";
+import { envFlag, verifyShopifyWebhook } from "@/lib/shopify";
+import { sendShopifyPaidEmails } from "@/lib/shopifyEmail";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type ShopifyAddress = {
+  first_name?: string | null;
+  last_name?: string | null;
+  company?: string | null;
+  address1?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  zip?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  country_code?: string | null;
+  province?: string | null;
+  province_code?: string | null;
+};
+
+type ShopifyOrder = {
+  id?: number | string;
+  name?: string;
+  order_number?: number | string;
+  confirmation_number?: string;
+  email?: string | null;
+  contact_email?: string | null;
+  customer?: { email?: string | null } | null;
+  financial_status?: string | null;
+  fulfillment_status?: string | null;
+  total_price?: string;
+  current_total_price?: string;
+  currency?: string;
+  processed_at?: string;
+  order_status_url?: string;
+  cart_token?: string;
+  checkout_token?: string;
+  token?: string;
+  browser_ip?: string | null;
+  client_details?: { browser_ip?: string | null } | null;
+  billing_address?: ShopifyAddress | null;
+  shipping_address?: ShopifyAddress | null;
+  payment_gateway_names?: string[];
+  note_attributes?: Array<{ name?: string; value?: string | number }>;
+};
+
+const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const amountMatches = (a: number, b: number, tolerance: number) => Math.abs(Number(a.toFixed(2)) - Number(b.toFixed(2))) <= tolerance;
+
+function getLocalOrderId(order: ShopifyOrder) {
+  const attribute = order.note_attributes?.find(({ name }) =>
+    name?.trim().toLowerCase() === "woo_order_id" || name?.trim().toLowerCase() === "checkout_attempt_id"
+  );
+  return attribute?.value ? String(attribute.value).trim() : null;
+}
+
+function orderEmail(order: ShopifyOrder) {
+  return clean(order.email, 254) || clean(order.customer?.email, 254) || clean(order.contact_email, 254);
+}
+
+function orderIp(order: ShopifyOrder) {
+  return clean(order.client_details?.browser_ip, 80) || clean(order.browser_ip, 80);
+}
+
+function addressData(order: ShopifyOrder, email: string) {
+  const billing = order.billing_address ?? {};
+  const shipping = order.shipping_address ?? {};
+  const delivery = Object.keys(shipping).length ? shipping : billing;
+  return {
+    email: email.toLowerCase(),
+    firstName: clean(billing.first_name || delivery.first_name, 80),
+    lastName: clean(billing.last_name || delivery.last_name, 80),
+    phone: clean(billing.phone || delivery.phone, 40),
+    address: clean(delivery.address1, 200),
+    apartment: clean(delivery.address2, 100) || null,
+    city: clean(delivery.city, 100),
+    country: clean(delivery.country_code || delivery.country, 100),
+    postcode: clean(delivery.zip, 30),
+  };
+}
+
+export async function POST(request: NextRequest) {
+  const rawBody = await request.text();
+  if (!verifyShopifyWebhook(rawBody, request.headers.get("x-shopify-hmac-sha256"))) {
+    return NextResponse.json({ error: "Invalid Shopify signature." }, { status: 401 });
+  }
+
+  let payload: ShopifyOrder;
+  try {
+    payload = JSON.parse(rawBody) as ShopifyOrder;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
+  const topic = request.headers.get("x-shopify-topic")?.toLowerCase() ?? "";
+  const email = orderEmail(payload).toLowerCase();
+  const ip = orderIp(payload);
+  if (!email && !ip) return NextResponse.json({ error: "Missing email/IP." }, { status: 422 });
+
+  const incomingShopifyOrderId = payload.id === undefined ? null : String(payload.id);
+  if (incomingShopifyOrderId) {
+    const alreadyProcessed = await prisma.order.findFirst({
+      where: { paymentMethod: "SHOPIFY", shopifyOrderId: incomingShopifyOrderId },
+      select: { id: true, status: true },
+    });
+    if (alreadyProcessed) {
+      return NextResponse.json({ ok: true, orderId: alreadyProcessed.id, status: alreadyProcessed.status, duplicate: true });
+    }
+  }
+
+  const localOrderId = getLocalOrderId(payload);
+  const shopifyTotal = Number(payload.total_price ?? payload.current_total_price);
+  const tolerance = Math.max(0, Number(process.env.SHOPIFY_TOTAL_TOLERANCE || 0.01));
+  const windowMinutes = Math.max(5, Number(process.env.SHOPIFY_MATCH_WINDOW_MINUTES || 60));
+  const cutoff = new Date(Date.now() - windowMinutes * 60_000);
+
+  let order = localOrderId ? await prisma.order.findUnique({ where: { id: localOrderId }, include: { items: true } }) : null;
+  if (order?.paymentMethod === "SHOPIFY" && order.status !== "PENDING") {
+    return NextResponse.json({ ok: true, orderId: order.id, status: order.status, duplicate: true });
+  }
+  if (order?.paymentMethod !== "SHOPIFY" || (order && order.createdAt < cutoff)) order = null;
+
+  if (!order) {
+    const candidates = await prisma.order.findMany({
+      where: {
+        paymentMethod: "SHOPIFY",
+        status: "PENDING",
+        createdAt: { gte: cutoff },
+        OR: [
+          ...(email ? [{ email }] : []),
+          ...(ip ? [{ customerIp: ip }] : []),
+        ],
+      },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    });
+    order = candidates.sort((a, b) => {
+      const score = (candidate: typeof a) =>
+        (Number.isFinite(shopifyTotal) && amountMatches(Number(candidate.total), shopifyTotal, tolerance) ? 2 : 0) +
+        (ip && candidate.customerIp === ip ? 1 : 0);
+      return score(b) - score(a);
+    })[0] ?? null;
+  }
+
+  if (!order) return NextResponse.json({ error: "No matching pending order." }, { status: 404 });
+
+  const totalMatched = Number.isFinite(shopifyTotal) && amountMatches(Number(order.total), shopifyTotal, tolerance);
+  const shouldMarkPaid = topic === "orders/paid" ||
+    (topic === "orders/create" && ["paid", "authorized"].includes(payload.financial_status ?? ""));
+  const emailMatched = Boolean(email) && order.email.toLowerCase() === email;
+  const passesChecks = (!envFlag("SHOPIFY_REQUIRE_TOTAL_MATCH", true) || totalMatched) &&
+    (!envFlag("SHOPIFY_REQUIRE_EMAIL_MATCH", true) || emailMatched);
+
+  const shopifyOrderId = incomingShopifyOrderId;
+  const paidAt = payload.processed_at && !Number.isNaN(Date.parse(payload.processed_at)) ? new Date(payload.processed_at) : new Date();
+  const syncedAddress = addressData(payload, email || order.email);
+  const metadata: Prisma.OrderUpdateInput = {
+    ...syncedAddress,
+    shopifyOrderId,
+    shopifyOrderName: clean(payload.name, 100) || null,
+    shopifyConfirmationNumber: clean(payload.confirmation_number, 100) || null,
+    shopifyOrderStatusUrl: clean(payload.order_status_url, 2000) || null,
+    shopifyFinancialStatus: clean(payload.financial_status, 50) || null,
+    shopifyFulfillmentStatus: clean(payload.fulfillment_status, 50) || null,
+    shopifyCartToken: clean(payload.cart_token, 255) || null,
+    shopifyCheckoutToken: clean(payload.checkout_token, 255) || null,
+    shopifyOrderToken: clean(payload.token, 255) || null,
+    shopifyPaymentGateways: payload.payment_gateway_names?.map((name) => clean(name, 80)).filter(Boolean).join(", ") || null,
+    shopifyPayload: payload as Prisma.InputJsonValue,
+    totalMatched,
+  };
+
+  if (!shouldMarkPaid || !passesChecks) {
+    await prisma.order.update({ where: { id: order.id }, data: metadata });
+    return NextResponse.json({
+      ok: true,
+      orderId: order.id,
+      status: order.status,
+      markedPaid: false,
+      reason: !shouldMarkPaid ? "not-paid" : !emailMatched ? "email-mismatch" : "total-mismatch",
+    });
+  }
+
+  const updated = await prisma.order.update({
+    where: { id: order.id },
+    data: { ...metadata, status: "PROCESSING", paidAt },
+    include: { items: true },
+  });
+  after(() => sendShopifyPaidEmails({
+    email: updated.email,
+    currency: updated.currency,
+    total: updated.total,
+    cart: updated.items.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: Number(item.unitPrice),
+      size: item.size,
+      color: item.color,
+      customName: item.customName,
+      customNumber: item.customNumber,
+    })),
+    shopifyCheckoutUrl: updated.shopifyCheckoutUrl ?? "",
+    shopifyOrderName: updated.shopifyOrderName,
+  }));
+
+  return NextResponse.json({ ok: true, orderId: updated.id, status: updated.status, markedPaid: true });
+}

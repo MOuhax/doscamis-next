@@ -105,7 +105,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                       <div>
                         <button
                           onClick={() => toggleSubmenu(i)}
-                          className="flex items-center justify-between w-full px-4 py-3 text-sm text-gray-800 rounded-lg hover:text-blue text-dark hover:bg-gray-2"
+                          className="flex items-center justify-between w-full px-4 py-3 text-sm text-gray-800 rounded-lg hover:text-[#e11d48] text-dark hover:bg-gray-2"
                         >
                           <span className="font-medium">{menuItem.title}</span>
                           <svg
@@ -137,7 +137,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                               <Link
                                 key={j}
                                 href={subItem.path || "#"}
-                                className="block px-4 py-3 text-sm rounded-lg hover:bg-gray-2 text-dark border-gray-3 hover:text-blue "
+                                className="block px-4 py-3 text-sm rounded-lg hover:bg-gray-2 text-dark border-gray-3 hover:text-[#e11d48] "
                                 onClick={onClose}
                               >
                                 {subItem.title}
@@ -149,7 +149,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                     ) : (
                       <Link
                         href={menuItem.path || "#"}
-                        className="block px-4 py-3 text-sm font-medium rounded-lg hover:text-blue text-dark hover:bg-gray-2"
+                        className="block px-4 py-3 text-sm font-medium rounded-lg hover:text-[#e11d48] text-dark hover:bg-gray-2"
                         onClick={onClose}
                       >
                         {menuItem.title}
@@ -166,14 +166,14 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
             <div className="flex items-center gap-3">
               <Link
                 href="/my-account?view=login"
-                className="flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
+                className="flex items-center text-sm font-medium text-[#1D2939] hover:text-[#e11d48]"
                 onClick={onClose}
               >
                 Sign In
               </Link>
               <Link
                 href="/my-account?view=register"
-                className="flex items-center text-sm font-medium text-blue-600 hover:text-blue-800"
+                className="flex items-center text-sm font-medium text-[#1D2939] hover:text-[#e11d48]"
                 onClick={onClose}
               >
                 Create an account

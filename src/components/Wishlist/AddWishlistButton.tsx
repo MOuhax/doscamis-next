@@ -31,12 +31,12 @@ const WishlistButton = ({ item, handleItemToWishList }: IProps) => {
       <button
         onClick={handleItemToWishList}
         aria-label="button for favorite select"
-        className="flex items-center justify-center duration-200 h-[38px] w-[38px] ease-out bg-white border rounded-lg border-gray-3   text-dark hover:text-blue"
+        className="flex h-8 w-8 items-center justify-center text-[#1D2939] transition-colors duration-200 hover:text-[#e11d48]"
       >
         {isAlreadyWishListed ? (
           <HeartSolid />
         ) : (
-          <HeartIcon width={16} height={16} />
+          <HeartIcon width={18} height={18} />
         )}
       </button>
     </Tooltip>

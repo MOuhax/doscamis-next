@@ -14,6 +14,7 @@ async function getCategory(slug: string) {
     where: { slug },
     include: {
       products: {
+        where: { isActive: true },
         // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
         orderBy: { updatedAt: "asc" },
         select: {

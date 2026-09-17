@@ -6,6 +6,7 @@ import { useCart } from "@/hooks/useCart";
 import { menuData } from "./menuData";
 import MobileMenu from "./MobileMenu";
 import DesktopMenu from "./DesktopMenu";
+import SearchModal from "./SearchModal";
 import {
   SearchIcon,
   UserIcon,
@@ -52,7 +53,7 @@ const MainHeader = ({ headerData }: IProps) => {
   // Close mobile menu when screen size changes to desktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1280) {
+      if (window.innerWidth >= 1024) {
         setNavigationOpen(false);
       }
     };
@@ -72,34 +73,31 @@ const MainHeader = ({ headerData }: IProps) => {
        
 
         {/* Main Header */}
-        <div className="px-4 mx-auto max-w-7xl sm:px-6 xl:px-0">
-          <div className="flex items-center justify-between py-0 xl:py-0">
+        <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-0">
+          <div className="flex items-center justify-between gap-4">
             {/* Logo */}
-            <div>
-              <Link className="block py-2 shrink-0" href="/">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/LOGO2TSKITS.webp"
-                    alt="2TSKits"
-                    width={56}
-                    height={56}
-                    className="h-12 w-12 object-contain xl:h-14 xl:w-14"
-                    priority
-                  />
-                 
-                </div>
+            <div className="shrink-0">
+              <Link className="block py-2" href="/">
+                <Image
+                  src="/LOGO2TSKITS.webp"
+                  alt="2TSKits"
+                  width={56}
+                  height={56}
+                  className="h-12 w-12 object-contain"
+                  priority
+                />
               </Link>
             </div>
 
-            {/* Desktop Menu - Hidden on mobile */}
-            <div className="hidden xl:block">
+            {/* Desktop Menu - Center */}
+            <div className="hidden lg:flex flex-1 justify-center">
               <DesktopMenu menuData={menuData} stickyMenu={stickyMenu} />
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <button
-                className="transition hover:text-blue focus:outline-none"
+                className="transition hover:text-[#e11d48] focus:outline-none"
                 onClick={() => setSearchModalOpen(true)}
                 aria-label="Search"
               >
@@ -108,7 +106,7 @@ const MainHeader = ({ headerData }: IProps) => {
 
               <Link
                 href="/my-account"
-                className="transition hover:text-blue focus:outline-none"
+                className="transition hover:text-[#e11d48] focus:outline-none"
                 aria-label="Account"
               >
                 <UserIcon />
@@ -116,7 +114,7 @@ const MainHeader = ({ headerData }: IProps) => {
 
               <Link
                 href="/wishlist"
-                className="relative text-gray-700 transition hover:text-blue focus:outline-none"
+                className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
                 aria-label="Wishlist"
               >
                 <HeartIcon />
@@ -126,7 +124,7 @@ const MainHeader = ({ headerData }: IProps) => {
               </Link>
 
               <button
-                className="relative text-gray-700 transition hover:text-blue focus:outline-none"
+                className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
                 onClick={handleOpenCartModal}
                 aria-label="Cart"
               >
@@ -138,7 +136,7 @@ const MainHeader = ({ headerData }: IProps) => {
 
               {/* Mobile Menu Toggle */}
               <button
-                className="transition xl:hidden focus:outline-none"
+                className="transition lg:hidden focus:outline-none"
                 onClick={() => setNavigationOpen(!navigationOpen)}
                 aria-label={navigationOpen ? "Close menu" : "Open menu"}
               >
@@ -155,6 +153,10 @@ const MainHeader = ({ headerData }: IProps) => {
         isOpen={navigationOpen}
         onClose={() => setNavigationOpen(false)}
         menuData={menuData}
+      />
+      <SearchModal
+        isOpen={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
       />
     </>
   );

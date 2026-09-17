@@ -71,6 +71,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
 
     addItem({
       id: item.id,
+      productId: item.id,
       name: item.title,
       price: item.price,
       quantity: 1,
@@ -180,6 +181,7 @@ export default function WishlistPage() {
     availableItems.forEach((item) =>
       addItem({
         id: item.id,
+        productId: item.id,
         name: item.title,
         price: item.price,
         quantity: 1,

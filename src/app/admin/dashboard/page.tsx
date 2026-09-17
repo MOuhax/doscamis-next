@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { OrderStatus } from "@prisma/client";
-import AdminSignOut from "@/components/Admin/AdminSignOut";
+import AdminHeader from "@/components/Admin/AdminHeader";
 import OrderStatusSelect from "@/components/Admin/OrderStatusSelect";
 import { isAdminEmail } from "@/lib/admin";
 import { authOptions } from "@/lib/auth";
@@ -39,14 +39,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <main className="min-h-screen bg-gray-1 text-charcoal">
-      <header className="border-b border-gray-3 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-8">
-          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-coral">2TSKits Admin</p><h1 className="mt-1 font-display text-2xl font-bold">Orders</h1></div>
-          <div className="text-right"><p className="mb-1 text-xs text-gray-5">{session?.user?.email}</p><AdminSignOut /></div>
-        </div>
-      </header>
+      <AdminHeader email={session?.user?.email} />
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+        <h1 className="mb-6 font-display text-3xl font-bold">Orders</h1>
         <section className="grid gap-4 sm:grid-cols-3">
           <div className="bg-white p-5 shadow-1"><p className="text-xs uppercase tracking-wider text-gray-5">All orders</p><p className="mt-2 text-3xl font-bold">{orderCount}</p></div>
           <div className="bg-white p-5 shadow-1"><p className="text-xs uppercase tracking-wider text-gray-5">Awaiting action</p><p className="mt-2 text-3xl font-bold text-coral">{pendingCount}</p></div>
@@ -73,8 +69,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               </div>
 
               <div className="mt-5 grid gap-5 border-t border-gray-3 pt-5 md:grid-cols-3">
-                <div><p className="text-xs font-bold uppercase tracking-wider text-gray-5">Customer</p><p className="mt-2 font-semibold">{order.firstName} {order.lastName}</p><a href={`mailto:${order.email}`} className="mt-1 block text-sm text-gray-6 underline">{order.email}</a><a href={`tel:${order.phone}`} className="mt-1 block text-sm text-gray-6">{order.phone}</a></div>
-                <div><p className="text-xs font-bold uppercase tracking-wider text-gray-5">Delivery</p><p className="mt-2 text-sm leading-6">{order.address}{order.apartment ? `, ${order.apartment}` : ""}<br />{order.postcode} {order.city}<br />{order.country}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-wider text-gray-5">Customer</p><p className="mt-2 font-semibold">{`${order.firstName} ${order.lastName}`.trim() || "Awaiting Shopify checkout"}</p><a href={`mailto:${order.email}`} className="mt-1 block text-sm text-gray-6 underline">{order.email}</a>{order.phone && <a href={`tel:${order.phone}`} className="mt-1 block text-sm text-gray-6">{order.phone}</a>}</div>
+                <div><p className="text-xs font-bold uppercase tracking-wider text-gray-5">Delivery</p>{order.address ? <p className="mt-2 text-sm leading-6">{order.address}{order.apartment ? `, ${order.apartment}` : ""}<br />{order.postcode} {order.city}<br />{order.country}</p> : <p className="mt-2 text-sm text-gray-5">Collected by Shopify after payment.</p>}</div>
                 <div><p className="text-xs font-bold uppercase tracking-wider text-gray-5">Totals</p><dl className="mt-2 space-y-1 text-sm"><div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(Number(order.subtotal))}</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>−{formatPrice(Number(order.discount))}</dd></div><div className="flex justify-between"><dt>Shipping</dt><dd>{formatPrice(Number(order.shipping))}</dd></div></dl></div>
               </div>
 

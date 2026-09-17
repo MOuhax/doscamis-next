@@ -60,37 +60,58 @@ enum OrderStatus {
 enum PaymentMethod {
   CASH
   BANK
+  SHOPIFY
 }
 
 model Order {
-  id              String        @id @default(cuid())
-  orderNumber     String        @unique
-  checkoutToken   String        @unique
-  status          OrderStatus   @default(PENDING)
-  paymentMethod   PaymentMethod
-  currency        String        @default("USD")
-  subtotal        Decimal       @db.Decimal(10, 2)
-  discount        Decimal       @default(0) @db.Decimal(10, 2)
-  shipping        Decimal       @default(0) @db.Decimal(10, 2)
-  total           Decimal       @db.Decimal(10, 2)
-  email           String
-  firstName       String
-  lastName        String
-  phone           String
-  address         String
-  apartment       String?
-  city            String
-  country         String
-  postcode        String
-  notes           String?       @db.Text
-  stockReleasedAt DateTime?
-  userId          String?
-  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items           OrderItem[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                        String        @id @default(cuid())
+  orderNumber               String        @unique
+  checkoutToken             String        @unique
+  status                    OrderStatus   @default(PENDING)
+  paymentMethod             PaymentMethod
+  currency                  String        @default("USD")
+  subtotal                  Decimal       @db.Decimal(10, 2)
+  discount                  Decimal       @default(0) @db.Decimal(10, 2)
+  shipping                  Decimal       @default(0) @db.Decimal(10, 2)
+  total                     Decimal       @db.Decimal(10, 2)
+  email                     String
+  firstName                 String
+  lastName                  String
+  phone                     String
+  address                   String
+  apartment                 String?
+  city                      String
+  country                   String
+  postcode                  String
+  notes                     String?       @db.Text
+  recoveryConsent           Boolean       @default(false)
+  termsAcceptedAt           DateTime?
+  shopifyCheckoutUrl        String?       @db.Text
+  shopifyOrderId            String?
+  shopifyOrderName          String?
+  shopifyConfirmationNumber String?
+  shopifyOrderStatusUrl     String?       @db.Text
+  shopifyFinancialStatus    String?
+  shopifyFulfillmentStatus  String?
+  shopifyCartToken          String?
+  shopifyCheckoutToken      String?
+  shopifyOrderToken         String?
+  shopifyPaymentGateways    String?
+  shopifyPayload            Json?
+  customerIp                String?
+  totalMatched              Boolean?
+  paidAt                    DateTime?
+  recoverySentAt            DateTime?
+  stockReleasedAt           DateTime?
+  userId                    String?
+  user                      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items                     OrderItem[]
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
 
   @@index([status, createdAt])
+  @@index([shopifyOrderId])
+  @@index([paymentMethod, status, recoverySentAt, createdAt])
   @@index([email])
   @@index([createdAt])
   @@index([userId])
@@ -144,6 +165,7 @@ model Product {
   id                    String                  @id @default(cuid())
   title                 String
   slug                  String                  @unique
+  isActive              Boolean                 @default(true)
   shortDescription      String
   description           String?                 @db.Text
   body                  String?                 @db.Text

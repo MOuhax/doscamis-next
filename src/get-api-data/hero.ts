@@ -6,6 +6,7 @@ import { unstable_cache } from "next/cache";
 export const getHeroBanners = unstable_cache(
   async () => {
     const heroBanners = await prisma.heroBanner.findMany({
+      where: { product: { isActive: true } },
       orderBy: { updatedAt: "desc" },
       include: {
         product: {
@@ -35,6 +36,7 @@ export const getHeroBanners = unstable_cache(
 export const getHeroSliders = unstable_cache(
   async () => {
     const heroSliders = await prisma.heroSlider.findMany({
+      where: { product: { isActive: true } },
       orderBy: { updatedAt: "desc" },
       include: {
         product: {

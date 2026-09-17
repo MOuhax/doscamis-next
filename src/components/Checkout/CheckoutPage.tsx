@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
@@ -18,39 +17,12 @@ const paymentMethods = [
   { src: "/images/payment/payment-04.svg", alt: "Apple Pay" },
 ];
 
-type CheckoutForm = {
-  email: string;
-  firstName: string;
-  lastName: string;
-  address: string;
-  apartment: string;
-  city: string;
-  country: string;
-  postcode: string;
-  phone: string;
-  notes: string;
-};
-
-const initialForm: CheckoutForm = {
-  email: "",
-  firstName: "",
-  lastName: "",
-  address: "",
-  apartment: "",
-  city: "",
-  country: "Morocco",
-  postcode: "",
-  phone: "",
-  notes: "",
-};
-
 export default function CheckoutPage() {
-  const router = useRouter();
-  const { cartDetails, totalPrice, cartCount, clearCart } = useCart();
+  const { cartDetails, totalPrice, cartCount } = useCart();
   const items = useMemo(() => Object.values(cartDetails ?? {}), [cartDetails]);
-  const [form, setForm] = useState(initialForm);
-  const [payment, setPayment] = useState("cash");
+  const [email, setEmail] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [recoveryConsent, setRecoveryConsent] = useState(false);
   const [error, setError] = useState("");
   const [placingOrder, setPlacingOrder] = useState(false);
   const checkoutToken = useRef<string | null>(null);
@@ -59,10 +31,6 @@ export default function CheckoutPage() {
   const discountedSubtotal = Math.max(0, totalPrice - discount);
   const shipping = getShippingTotal(discountedSubtotal);
   const total = discountedSubtotal + shipping;
-
-  function updateField(name: keyof CheckoutForm, value: string) {
-    setForm((current) => ({ ...current, [name]: value }));
-  }
 
   async function placeOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,31 +48,22 @@ export default function CheckoutPage() {
     try {
       setPlacingOrder(true);
       checkoutToken.current ??= crypto.randomUUID();
-      const response = await fetch("/api/orders", {
+      const response = await fetch("/api/shopify/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, payment, items, checkoutToken: checkoutToken.current }),
+        body: JSON.stringify({
+          email,
+          items,
+          checkoutToken: checkoutToken.current,
+          acceptedTerms,
+          recoveryConsent,
+        }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "We could not place your order.");
-
-      try {
-        localStorage.setItem("2tskits-last-order", JSON.stringify({
-          orderNumber: result.orderNumber,
-          createdAt: new Date().toISOString(),
-          customer: `${form.firstName} ${form.lastName}`.trim(),
-          email: form.email,
-          payment,
-          total: result.total,
-          items,
-        }));
-      } catch {
-        // The database is the source of truth; this cache only supports the confirmation page.
-      }
-      clearCart();
-      router.push(`/order-received?order=${encodeURIComponent(result.orderNumber)}&total=${encodeURIComponent(Number(result.total).toFixed(2))}`);
+      if (!response.ok) throw new Error(result.error || "We could not start Shopify checkout.");
+      window.location.assign(result.checkoutUrl);
     } catch (orderError) {
-      setError(orderError instanceof Error ? orderError.message : "We could not place your order. Please try again.");
+      setError(orderError instanceof Error ? orderError.message : "We could not start Shopify checkout. Please try again.");
       setPlacingOrder(false);
     }
   }
@@ -131,43 +90,17 @@ export default function CheckoutPage() {
           <div className="mb-8 flex items-end justify-between gap-4 border-b border-gray-3 pb-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">Secure checkout</p>
-              <h1 id="billing-title" className="mt-2 font-display text-3xl font-bold text-charcoal">Billing & delivery</h1>
+              <h1 id="billing-title" className="mt-2 font-display text-3xl font-bold text-charcoal">Your email</h1>
             </div>
             <Link href="/cart" className="text-sm font-semibold text-charcoal underline underline-offset-4">Edit cart</Link>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className="text-sm font-medium text-charcoal sm:col-span-2">Email address *
-              <input className={fieldClass} type="email" autoComplete="email" required value={form.email} onChange={(e) => updateField("email", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal">First name *
-              <input className={fieldClass} autoComplete="given-name" required value={form.firstName} onChange={(e) => updateField("firstName", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal">Last name *
-              <input className={fieldClass} autoComplete="family-name" required value={form.lastName} onChange={(e) => updateField("lastName", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal sm:col-span-2">Street address *
-              <input className={fieldClass} autoComplete="street-address" required placeholder="House number and street name" value={form.address} onChange={(e) => updateField("address", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal sm:col-span-2">Apartment, suite, etc. (optional)
-              <input className={fieldClass} value={form.apartment} onChange={(e) => updateField("apartment", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal">City *
-              <input className={fieldClass} autoComplete="address-level2" required value={form.city} onChange={(e) => updateField("city", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal">Country / Region *
-              <select className={fieldClass} value={form.country} onChange={(e) => updateField("country", e.target.value)}>
-                <option>Morocco</option><option>France</option><option>Spain</option><option>United Kingdom</option><option>United States</option><option>Other</option>
-              </select>
-            </label>
-            <label className="text-sm font-medium text-charcoal">Postcode *
-              <input className={fieldClass} autoComplete="postal-code" required value={form.postcode} onChange={(e) => updateField("postcode", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal">Phone *
-              <input className={fieldClass} type="tel" autoComplete="tel" required value={form.phone} onChange={(e) => updateField("phone", e.target.value)} />
-            </label>
-            <label className="text-sm font-medium text-charcoal sm:col-span-2">Order notes (optional)
-              <textarea className="mt-2 min-h-28 w-full rounded-none border border-gray-3 px-4 py-3 text-sm outline-none focus:border-coral focus:ring-1 focus:ring-coral" placeholder="Delivery instructions or notes about your order" value={form.notes} onChange={(e) => updateField("notes", e.target.value)} />
+          <div>
+            <p className="mb-6 max-w-xl text-sm leading-6 text-gray-6">
+              Enter your email here. Shopify will securely collect your delivery and payment details on the next step.
+            </p>
+            <label className="text-sm font-medium text-charcoal">Email address *
+              <input className={fieldClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
           </div>
         </section>
@@ -200,28 +133,20 @@ export default function CheckoutPage() {
             <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Total</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
           </dl>
 
-          <fieldset className="border-t border-gray-3 pt-6">
-            <legend className="mb-4 text-sm font-bold uppercase tracking-[0.12em] text-charcoal">Payment</legend>
-            <label className="flex cursor-pointer gap-3 border border-gray-3 p-4">
-              <input type="radio" name="payment" value="cash" checked={payment === "cash"} onChange={(e) => setPayment(e.target.value)} className="mt-0.5 text-coral focus:ring-coral" />
-              <span><span className="block text-sm font-semibold text-charcoal">Cash on delivery</span><span className="mt-1 block text-xs leading-5 text-gray-6">Pay when your order arrives.</span></span>
-            </label>
-            <label className="mt-3 flex cursor-pointer gap-3 border border-gray-3 p-4">
-              <input type="radio" name="payment" value="bank" checked={payment === "bank"} onChange={(e) => setPayment(e.target.value)} className="mt-0.5 text-coral focus:ring-coral" />
-              <span><span className="block text-sm font-semibold text-charcoal">Direct bank transfer</span><span className="mt-1 block text-xs leading-5 text-gray-6">Instructions will be provided after checkout.</span></span>
-            </label>
-          </fieldset>
-
-          <label className="mt-6 flex items-start gap-3 text-xs leading-5 text-gray-6">
+          <label className="mt-6 flex items-start gap-3 border-t border-gray-3 pt-6 text-xs leading-5 text-gray-6">
             <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 rounded-sm text-coral focus:ring-coral" />
             <span>I have read and agree to the <Link href="/terms-conditions" className="font-semibold text-charcoal underline">terms and conditions</Link>.</span>
           </label>
+          <label className="mt-4 flex items-start gap-3 text-xs leading-5 text-gray-6">
+            <input type="checkbox" checked={recoveryConsent} onChange={(event) => setRecoveryConsent(event.target.checked)} className="mt-1 rounded-sm text-coral focus:ring-coral" />
+            <span>Email me one reminder if I do not finish this checkout.</span>
+          </label>
           {error && <p role="alert" className="mt-4 bg-red-50 px-4 py-3 text-sm text-red-500">{error}</p>}
-          <button type="submit" disabled={placingOrder} className="mt-6 w-full bg-coral px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60">{placingOrder ? "Placing order…" : "Place order"}</button>
+          <button type="submit" disabled={placingOrder} className="mt-6 w-full bg-coral px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60">{placingOrder ? "Opening Shopify…" : "Continue to secure payment"}</button>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {paymentMethods.map((method) => <div key={method.alt} className="flex h-8 w-12 items-center justify-center border border-gray-3 px-1.5"><Image src={method.src} alt={method.alt} width={42} height={18} className="max-h-4 w-auto" /></div>)}
           </div>
-          <p className="mt-4 text-center text-xs text-gray-5">🔒 Your checkout details are encrypted and protected.</p>
+          <p className="mt-4 text-center text-xs text-gray-5">🔒 Shipping and payment are completed securely on Shopify.</p>
         </aside>
       </form>
     </main>

@@ -2,7 +2,6 @@
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import { AppDispatch } from "@/redux/store";
 import { Product } from "@/types/product";
-import { calculateDiscountPercentage } from "@/utils/calculateDiscountPercentage";
 import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,13 +9,12 @@ import { useDispatch } from "react-redux";
 import WishlistButton from "../Wishlist/AddWishlistButton";
 
 type Props = {
-  bgClr?: string;
   item: Product;
 };
 
 const PLACEHOLDER_IMAGE = "/images/no-image.svg";
 
-const ProductItem = ({ item, bgClr = "[#FFF]" }: Props) => {
+const ProductItem = ({ item }: Props) => {
   // Find default variant, or fall back to first variant with an image
   const defaultVariant = item?.productVariants?.find(
     (variant) => variant.isDefault
@@ -31,6 +29,9 @@ const ProductItem = ({ item, bgClr = "[#FFF]" }: Props) => {
   const hoverImage = item?.productImages?.[1]?.url;
   const dispatch = useDispatch<AppDispatch>();
 
+  const currentPrice = item.discountedPrice ?? item.price;
+  const hasDiscount = item.discountedPrice && item.discountedPrice < item.price;
+
   const handleItemToWishList = () => {
     dispatch(
       addItemToWishlist({
@@ -38,7 +39,7 @@ const ProductItem = ({ item, bgClr = "[#FFF]" }: Props) => {
         title: item.title,
         slug: item.slug,
         image: productImage,
-        price: item.discountedPrice ? item.discountedPrice : item.price,
+        price: currentPrice,
         quantity: item.quantity,
         color: defaultVariant?.color || "",
       })
@@ -46,56 +47,50 @@ const ProductItem = ({ item, bgClr = "[#FFF]" }: Props) => {
   };
 
   return (
-    <div className="group">
-      <div
-        className={`relative  overflow-hidden border border-gray-3 flex items-center justify-center rounded-xl bg-${bgClr} mb-4`}
-      >
+    <article className="group font-product">
+      <div className="relative overflow-hidden border border-[#e5e7eb]">
         <Link
           href={`/products/${item.slug}`}
-          className="block w-full"
+          className="relative flex aspect-[4/5] items-center justify-center"
         >
           <Image
             src={productImage}
             alt={item.title || "product-image"}
-            width={250}
-            height={250}
-            className={`mx-auto aspect-square h-auto w-full max-w-[240px] object-contain transition-all duration-300 ${
-              hoverImage ? "group-hover:scale-[1.02] group-hover:opacity-0" : "group-hover:scale-[1.04]"
+            fill
+            sizes="(max-width: 639px) 45vw, (max-width: 1023px) 28vw, 22vw"
+            className={`object-contain p-2 transition-all duration-300 ${
+              hoverImage ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"
             }`}
           />
           {hoverImage && (
             <Image
               src={hoverImage}
               alt=""
-              width={250}
-              height={250}
-              className="pointer-events-none absolute inset-0 m-auto aspect-square h-auto w-full max-w-[240px] object-contain opacity-0 transition-all duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
+              fill
+              sizes="(max-width: 639px) 45vw, (max-width: 1023px) 28vw, 22vw"
+              className="pointer-events-none object-contain p-2 opacity-0 transition-all duration-300 group-hover:opacity-100"
             />
           )}
         </Link>
-        {/* BUY 2 GET 3 badge - top left */}
-        <div className="absolute top-1 left-1">
-          <span className="px-2 py-1  text-xs font-md text-white bg-[#000] rounded-medium uppercase">
-            Buy 2 Get 3
+
+        {/* Buy 2 Get 3 badge - top left */}
+        <span className="absolute left-1.5 top-1.5 z-10 bg-[#000] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-white">
+          Buy 2 Get 3
+        </span>
+
+        {/* Stock/Discount badge - top right */}
+        {item.quantity < 1 ? (
+          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#1D2939] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            Esaurito
           </span>
-        </div>
+        ) : hasDiscount ? (
+          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#e11d48] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            Sconto
+          </span>
+        ) : null}
 
-        {/* Discount/Stock badge - top right */}
-        <div className="absolute top-2 right-2">
-          {item.quantity < 1 ? (
-            <span className="px-2 py-1 text-xs font-medium text-white bg-red-500 rounded-full">
-              Out of Stock
-            </span>
-          ) : item?.discountedPrice && item?.discountedPrice > 0 ? (
-            <span className="px-2 py-1 text-xs font-medium text-white rounded-full bg-blue">
-              {calculateDiscountPercentage(item.discountedPrice, item.price)}%
-              OFF
-            </span>
-          ) : null}
-        </div>
-
-        {/* Wishlist button on hover */}
-        <div className="absolute right-2 bottom-2 translate-y-full opacity-0 ease-linear duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+        {/* Wishlist button */}
+        <div className="absolute bottom-1.5 right-1.5">
           <WishlistButton
             item={item}
             handleItemToWishList={handleItemToWishList}
@@ -103,26 +98,24 @@ const ProductItem = ({ item, bgClr = "[#FFF]" }: Props) => {
         </div>
       </div>
 
-      <h3 className="font-semibold text-dark ease-out text-base duration-200 hover:text-blue mb-1.5 line-clamp-1">
-        <Link
-          href={`/products/${item.slug}`}
-        >
-          {" "}
-          {item.title}{" "}
-        </Link>
-      </h3>
-
-      <span className="flex items-center gap-2 text-base font-medium">
-        {item.discountedPrice && (
-          <span className="line-through text-dark-4">
-            {formatPrice(item.price)}
+      <div className="mt-2.5">
+        <h3 className="line-clamp-2 text-[13px] font-bold leading-[1.4] text-[#1D2939]">
+          <Link href={`/products/${item.slug}`} className="hover:text-[#e11d48]">
+            {item.title}
+          </Link>
+        </h3>
+        <div className="mt-1.5 flex items-baseline gap-2">
+          <span className="text-[14px] font-semibold text-[#e11d48]">
+            {formatPrice(currentPrice)}
           </span>
-        )}
-        <span className="text-dark">
-          {formatPrice(item.discountedPrice || item.price)}
-        </span>
-      </span>
-    </div>
+          {hasDiscount && (
+            <span className="text-[12px] text-[#98a2b3] line-through">
+              {formatPrice(item.price)}
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
   );
 };
 

@@ -20,7 +20,7 @@ export default async function SiteLayout({
       <>
         <Providers>
           <NextTopLoader
-            color="#3C50E0"
+            color="#1D2939"
             crawlSpeed={300}
             showSpinner={false}
             shadow="none"
