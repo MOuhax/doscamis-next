@@ -1,0 +1,27 @@
+name: Cart recovery emails
+
+on:
+  schedule:
+    # Every 15 minutes — triggers the 3-step abandoned-cart series.
+    # (Vercel Hobby only allows daily crons, so this runs here instead.)
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  trigger-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger recover-carts endpoint
+        run: |
+          HTTP_CODE=$(curl -s -o /tmp/recovery.json -w "%{http_code}" \
+            --max-time 60 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://2tskitsofficial.com/api/shopify/recover-carts)
+          echo "HTTP $HTTP_CODE"
+          cat /tmp/recovery.json
+          echo
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Recovery endpoint returned $HTTP_CODE"
+            exit 1
+          fi
