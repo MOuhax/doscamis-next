@@ -16,17 +16,17 @@ const footerGroups = [
     links: [
       { label: "FAQ", href: "#" },
       { label: "Contatti", href: "/contact" },
-      { label: "CHI SIAMO", href: "#" },
-      { label: "Payment", href: "#" },
+      { label: "Chi Siamo", href: "#" },
+      { label: "Pagamenti", href: "#" },
     ],
   },
   {
     title: "LEGALE",
     links: [
-      { label: "POLITICA DI SPEDIZIONE", href: "#" },
-      { label: "changeset", href: "#" },
+      { label: "Politica di Spedizione", href: "#" },
+      { label: "Resi e Rimborsi", href: "#" },
       { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "GDPR Compliance", href: "#" },
+      { label: "Conformità GDPR", href: "#" },
     ],
   },
 ];
@@ -112,7 +112,7 @@ const Footer = () => {
                 type="submit"
                 className="h-13 w-full rounded-[8px] bg-white text-sm font-medium uppercase tracking-[0.18em] text-[#000000] transition-colors hover:bg-[#e5e5e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Subscribe
+                Iscriviti
               </button>
             </form>
           </section>
@@ -142,7 +142,7 @@ const Footer = () => {
 
             <section className="sm:mx-auto sm:min-w-[220px]">
               <h2 className="mb-7 text-xl font-extrabold tracking-[-0.02em]">
-                SOCIALS
+                SEGUICI
               </h2>
               <ul className="flex flex-col gap-4">
                 <li>

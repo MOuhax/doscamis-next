@@ -99,7 +99,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <button
                 className="transition hover:text-[#e11d48] focus:outline-none"
                 onClick={() => setSearchModalOpen(true)}
-                aria-label="Search"
+                aria-label="Cerca"
               >
                 <SearchIcon />
               </button>
@@ -115,7 +115,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <Link
                 href="/wishlist"
                 className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
-                aria-label="Wishlist"
+                aria-label="Lista desideri"
               >
                 <HeartIcon />
                 <span className="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-white bg-red-600 text-[10px] font-normal rounded-full inline-flex items-center justify-center">
@@ -126,7 +126,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <button
                 className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
                 onClick={handleOpenCartModal}
-                aria-label="Cart"
+                aria-label="Carrello"
               >
                 <CartIcon />
                 <span className="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-white bg-red-600 text-[10px] font-normal rounded-full inline-flex items-center justify-center">
@@ -138,7 +138,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <button
                 className="transition lg:hidden focus:outline-none"
                 onClick={() => setNavigationOpen(!navigationOpen)}
-                aria-label={navigationOpen ? "Close menu" : "Open menu"}
+                aria-label={navigationOpen ? "Chiudi menu" : "Apri menu"}
               >
                 {navigationOpen ? <CloseIcon /> : <MenuIcon />}
               </button>

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import ContactPage from "@/components/Contact/ContactPage";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contattaci",
   description:
-    "Contact the 2TSKits team for help with an order, delivery, returns, or product questions.",
+    "Contatta il team 2TSKits per assistenza su ordini, consegne, resi o domande sui prodotti.",
 };
 
 export default function Page() {

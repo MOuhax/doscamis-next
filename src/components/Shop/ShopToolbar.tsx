@@ -7,11 +7,11 @@ type Props = {
 };
 
 const sortOptions = [
-  { value: "newest", label: "Newest First" },
-  { value: "oldest", label: "Oldest First" },
-  { value: "price-low", label: "Price: Low to High" },
-  { value: "price-high", label: "Price: High to Low" },
-  { value: "popular", label: "Most Popular" },
+  { value: "newest", label: "Più recenti" },
+  { value: "oldest", label: "Meno recenti" },
+  { value: "price-low", label: "Prezzo: dal più basso" },
+  { value: "price-high", label: "Prezzo: dal più alto" },
+  { value: "popular", label: "Più popolari" },
 ];
 
 export default function ShopToolbar({
@@ -23,15 +23,14 @@ export default function ShopToolbar({
     <div className="flex flex-col gap-4 p-4 mb-6 bg-white border rounded-xl border-gray-3 sm:flex-row sm:items-center sm:justify-between">
       {/* Product Count */}
       <p className="text-sm text-gray-600">
-        Showing{" "}
         <span className="font-semibold text-dark">{totalProducts}</span>{" "}
-        products
+        prodotti
       </p>
 
       {/* Sort Dropdown */}
       <div className="flex items-center gap-2">
         <label htmlFor="sort" className="text-sm text-gray-600 whitespace-nowrap">
-          Sort by:
+          Ordina per:
         </label>
         <select
           id="sort"

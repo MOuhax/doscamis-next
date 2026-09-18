@@ -75,7 +75,7 @@ const ProductItem = ({ item }: Props) => {
 
         {/* Buy 2 Get 3 badge - top left */}
         <span className="absolute left-1.5 top-1.5 z-10 bg-[#000] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-white">
-          Buy 2 Get 3
+          Prendi 3 Paghi 2
         </span>
 
         {/* Stock/Discount badge - top right */}

@@ -21,8 +21,6 @@ export default function CheckoutPage() {
   const { cartDetails, totalPrice, cartCount } = useCart();
   const items = useMemo(() => Object.values(cartDetails ?? {}), [cartDetails]);
   const [email, setEmail] = useState("");
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [recoveryConsent, setRecoveryConsent] = useState(false);
   const [error, setError] = useState("");
   const [placingOrder, setPlacingOrder] = useState(false);
   const checkoutToken = useRef<string | null>(null);
@@ -37,11 +35,7 @@ export default function CheckoutPage() {
     setError("");
 
     if (!cartCount) {
-      setError("Your cart is empty. Add a product before checking out.");
-      return;
-    }
-    if (!acceptedTerms) {
-      setError("Please accept the terms and conditions to place your order.");
+      setError("Il tuo carrello è vuoto. Aggiungi un prodotto prima di procedere.");
       return;
     }
 
@@ -55,15 +49,13 @@ export default function CheckoutPage() {
           email,
           items,
           checkoutToken: checkoutToken.current,
-          acceptedTerms,
-          recoveryConsent,
         }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "We could not start Shopify checkout.");
+      if (!response.ok) throw new Error(result.error || "Non siamo riusciti ad avviare il checkout.");
       window.location.assign(result.checkoutUrl);
     } catch (orderError) {
-      setError(orderError instanceof Error ? orderError.message : "We could not start Shopify checkout. Please try again.");
+      setError(orderError instanceof Error ? orderError.message : "Non siamo riusciti ad avviare il checkout. Riprova.");
       setPlacingOrder(false);
     }
   }
@@ -73,10 +65,10 @@ export default function CheckoutPage() {
       <main className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-2xl px-4 text-center sm:px-8">
           <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-coral/10 text-3xl text-coral">✓</div>
-          <h1 className="mt-6 font-display text-3xl font-bold text-charcoal">Your cart is empty</h1>
-          <p className="mt-3 text-gray-6">You need at least one item before you can continue to checkout.</p>
+          <h1 className="mt-6 font-display text-3xl font-bold text-charcoal">Il tuo carrello è vuoto</h1>
+          <p className="mt-3 text-gray-6">Devi avere almeno un articolo per procedere al checkout.</p>
           <Link href="/shop" className="mt-7 inline-flex bg-coral px-9 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-coral-dark">
-            Return to shop
+            Torna al negozio
           </Link>
         </div>
       </main>
@@ -89,24 +81,24 @@ export default function CheckoutPage() {
         <section className="bg-white p-6 sm:p-9" aria-labelledby="billing-title">
           <div className="mb-8 flex items-end justify-between gap-4 border-b border-gray-3 pb-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">Secure checkout</p>
-              <h1 id="billing-title" className="mt-2 font-display text-3xl font-bold text-charcoal">Your email</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">Checkout sicuro</p>
+              <h1 id="billing-title" className="mt-2 font-display text-3xl font-bold text-charcoal">La tua email</h1>
             </div>
-            <Link href="/cart" className="text-sm font-semibold text-charcoal underline underline-offset-4">Edit cart</Link>
+            <Link href="/cart" className="text-sm font-semibold text-charcoal underline underline-offset-4">Modifica carrello</Link>
           </div>
 
           <div>
             <p className="mb-6 max-w-xl text-sm leading-6 text-gray-6">
-              Enter your email here. Shopify will securely collect your delivery and payment details on the next step.
+              Inserisci la tua email qui. Shopify raccoglierà in modo sicuro i tuoi dati di spedizione e pagamento nel prossimo passaggio.
             </p>
-            <label className="text-sm font-medium text-charcoal">Email address *
+            <label className="text-sm font-medium text-charcoal">Indirizzo email *
               <input className={fieldClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
           </div>
         </section>
 
         <aside className="self-start bg-white p-6 sm:p-8 lg:sticky lg:top-32" aria-labelledby="order-title">
-          <h2 id="order-title" className="font-display text-xl font-bold uppercase tracking-[0.12em] text-charcoal">Your order</h2>
+          <h2 id="order-title" className="font-display text-xl font-bold uppercase tracking-[0.12em] text-charcoal">Il tuo ordine</h2>
           <div className="mt-6 divide-y divide-gray-3 border-y border-gray-3">
             {items.map((item) => {
               const image = item.image || item.imgs?.previews?.[0] || "/images/no-image.svg";
@@ -127,26 +119,21 @@ export default function CheckoutPage() {
           </div>
 
           <dl className="space-y-4 py-6 text-sm">
-            <div className="flex justify-between"><dt className="text-gray-6">Subtotal</dt><dd className="font-semibold text-charcoal">{formatPrice(totalPrice)}</dd></div>
-            {discount > 0 && <div className="flex justify-between text-green"><dt>Buy 3 promotion</dt><dd>−{formatPrice(discount)}</dd></div>}
-            <div className="flex justify-between"><dt className="text-gray-6">Shipping</dt><dd className="font-semibold text-charcoal">{shipping === 0 ? "Free" : formatPrice(shipping)}</dd></div>
-            <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Total</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-6">Subtotale</dt><dd className="font-semibold text-charcoal">{formatPrice(totalPrice)}</dd></div>
+            {discount > 0 && <div className="flex justify-between text-green"><dt>Promozione 3x2</dt><dd>−{formatPrice(discount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-gray-6">Spedizione</dt><dd className="font-semibold text-charcoal">{shipping === 0 ? "Gratis" : formatPrice(shipping)}</dd></div>
+            <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Totale</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
           </dl>
 
-          <label className="mt-6 flex items-start gap-3 border-t border-gray-3 pt-6 text-xs leading-5 text-gray-6">
-            <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-1 rounded-sm text-coral focus:ring-coral" />
-            <span>I have read and agree to the <Link href="/terms-conditions" className="font-semibold text-charcoal underline">terms and conditions</Link>.</span>
-          </label>
-          <label className="mt-4 flex items-start gap-3 text-xs leading-5 text-gray-6">
-            <input type="checkbox" checked={recoveryConsent} onChange={(event) => setRecoveryConsent(event.target.checked)} className="mt-1 rounded-sm text-coral focus:ring-coral" />
-            <span>Email me one reminder if I do not finish this checkout.</span>
-          </label>
+          <p className="mt-6 border-t border-gray-3 pt-6 text-xs leading-5 text-gray-6">
+            Continuando, accetti i nostri <Link href="/terms-conditions" className="font-semibold text-charcoal underline">termini e condizioni</Link>.
+          </p>
           {error && <p role="alert" className="mt-4 bg-red-50 px-4 py-3 text-sm text-red-500">{error}</p>}
-          <button type="submit" disabled={placingOrder} className="mt-6 w-full bg-coral px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60">{placingOrder ? "Opening Shopify…" : "Continue to secure payment"}</button>
+          <button type="submit" disabled={placingOrder} className="mt-6 w-full bg-coral px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60">{placingOrder ? "Apertura Shopify…" : "Continua al pagamento sicuro"}</button>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {paymentMethods.map((method) => <div key={method.alt} className="flex h-8 w-12 items-center justify-center border border-gray-3 px-1.5"><Image src={method.src} alt={method.alt} width={42} height={18} className="max-h-4 w-auto" /></div>)}
           </div>
-          <p className="mt-4 text-center text-xs text-gray-5">🔒 Shipping and payment are completed securely on Shopify.</p>
+          <p className="mt-4 text-center text-xs text-gray-5">🔒 Spedizione e pagamento vengono completati in modo sicuro su Shopify.</p>
         </aside>
       </form>
     </main>

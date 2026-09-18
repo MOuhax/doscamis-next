@@ -65,9 +65,9 @@ const SingleItem = ({ item }: { item: Product }) => {
     if (item.quantity > 0) {
       // @ts-ignore
       addItem(cartItem);
-      toast.success("Product added to cart!");
+      toast.success("Prodotto aggiunto al carrello!");
     } else {
-      toast.error("This product is out of stock!");
+      toast.error("Prodotto esaurito!");
     }
   };
 
@@ -119,7 +119,7 @@ const SingleItem = ({ item }: { item: Product }) => {
         <div className="absolute right-0 bottom-0  w-full flex flex-col gap-2 p-5.5 ease-linear duration-300 group-hover:translate-x-0 translate-x-full">
           <ActionBtn
             handleClick={handleQuickViewUpdate}
-            text="Quick View"
+            text="Anteprima"
             icon={"quick-view"}
           />
 
@@ -130,7 +130,7 @@ const SingleItem = ({ item }: { item: Product }) => {
               handleClick={() => {
                 handleAddToCart();
               }}
-              text="Add to cart"
+              text="Aggiungi al carrello"
               icon="cart"
               isDisabled={item.quantity < 1 ? true : false}
             />
@@ -138,7 +138,7 @@ const SingleItem = ({ item }: { item: Product }) => {
 
           <ActionBtn
             handleClick={handleItemToWishList}
-            text="Add to Wishlist"
+            text="Aggiungi alla wishlist"
             icon="wishlist"
             addedToWishlist={isAlradyWishListed}
           />

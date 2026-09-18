@@ -115,14 +115,14 @@ export default function CategoryContent({ products }: Props) {
           <div>
             <p className="text-sm font-medium text-slate">
               <span className="text-ink">{filteredProducts.length}</span>{" "}
-              {filteredProducts.length === 1 ? "product" : "products"}
+              {filteredProducts.length === 1 ? "prodotto" : "prodotti"}
             </p>
-            <p className="mt-1 text-xs text-gray-5">Filter and sort this collection</p>
+            <p className="mt-1 text-xs text-gray-5">Filtra e ordina questa collezione</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:flex xl:items-end">
             <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate">
-              Availability
+              Disponibilità
               <select
                 value={availability}
                 onChange={(event) =>
@@ -130,14 +130,14 @@ export default function CategoryContent({ products }: Props) {
                 }
                 className="min-w-44 rounded-lg border-gray-3 bg-white py-2.5 pl-3 pr-9 text-sm font-medium normal-case tracking-normal text-ink focus:border-electric focus:ring-electric"
               >
-                <option value="all">All products</option>
-                <option value="in-stock">In stock</option>
-                <option value="out-of-stock">Out of stock</option>
+                <option value="all">Tutti i prodotti</option>
+                <option value="in-stock">Disponibile</option>
+                <option value="out-of-stock">Esaurito</option>
               </select>
             </label>
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate">
-              Price up to
+              Prezzo fino a
               <select
                 value={maxPrice}
                 onChange={(event) =>
@@ -145,7 +145,7 @@ export default function CategoryContent({ products }: Props) {
                 }
                 className="min-w-40 rounded-lg border-gray-3 bg-white py-2.5 pl-3 pr-9 text-sm font-medium normal-case tracking-normal text-ink focus:border-electric focus:ring-electric"
               >
-                <option value={highestPrice}>Any price</option>
+                <option value={highestPrice}>Qualsiasi prezzo</option>
                 {[25, 50, 100, 250, 500]
                   .filter((price) => price < highestPrice)
                   .map((price) => (
@@ -157,7 +157,7 @@ export default function CategoryContent({ products }: Props) {
             </label>
 
             <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate sm:col-span-2 xl:col-span-1">
-              Sort by
+              Ordina per
               <select
                 value={sortBy}
                 onChange={(event) =>
@@ -165,11 +165,11 @@ export default function CategoryContent({ products }: Props) {
                 }
                 className="min-w-48 rounded-lg border-gray-3 bg-white py-2.5 pl-3 pr-9 text-sm font-medium normal-case tracking-normal text-ink focus:border-electric focus:ring-electric"
               >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
-                <option value="popular">Most popular</option>
+                <option value="newest">Più recenti</option>
+                <option value="oldest">Meno recenti</option>
+                <option value="price-low">Prezzo: dal più basso</option>
+                <option value="price-high">Prezzo: dal più alto</option>
+                <option value="popular">Più popolari</option>
               </select>
             </label>
 
@@ -179,7 +179,7 @@ export default function CategoryContent({ products }: Props) {
                 onClick={resetFilters}
                 className="h-[42px] rounded-lg border border-gray-3 px-4 text-sm font-semibold text-slate transition-colors hover:border-ink hover:text-ink sm:col-span-2 xl:col-span-1"
               >
-                Clear filters
+                Cancella filtri
               </button>
             )}
           </div>
@@ -229,16 +229,16 @@ export default function CategoryContent({ products }: Props) {
         </>
       ) : (
         <div className="rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-20 text-center">
-          <h2 className="text-xl font-semibold text-ink">No matching products</h2>
+          <h2 className="text-xl font-semibold text-ink">Nessun prodotto trovato</h2>
           <p className="mt-2 text-sm text-slate">
-            Try changing the availability or price filter.
+            Prova a modificare i filtri di disponibilità o prezzo.
           </p>
           <button
             type="button"
             onClick={resetFilters}
             className="mt-6 rounded-lg bg-electric px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-dark"
           >
-            Clear filters
+            Cancella filtri
           </button>
         </div>
       )}

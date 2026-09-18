@@ -3,27 +3,27 @@ import Link from "next/link";
 const accountLinks = [
   {
     id: 1,
-    label: "Login / Register",
+    label: "Accedi / Registrati",
     href: "/my-account",
   },
   {
     id: 2,
-    label: "Cart",
+    label: "Carrello",
     href: "/cart",
   },
   {
     id: 3,
-    label: "Wishlist",
+    label: "Lista Desideri",
     href: "/wishlist",
   },
   {
     id: 4,
-    label: "Shop",
+    label: "Negozio",
     href: "/shop",
   },
   {
     id: 5,
-    label: "Track order",
+    label: "Traccia Ordine",
     href: "/order-tracking",
   },
 ];

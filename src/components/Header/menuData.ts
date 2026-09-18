@@ -2,6 +2,10 @@ import type { MenuItem } from "./types";
 
 export const menuData: MenuItem[] = [
   {
+    title: "SHOP",
+    path: "/shop",
+  },
+  {
     title: "SERIE A",
     path: "/categories/serie-a",
   },

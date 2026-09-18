@@ -26,6 +26,7 @@ const config = {
       current: "currentColor",
       transparent: "transparent",
       white: "#FFFFFF",
+      black: "#000000",
       body: "#6C6F93",
       // 2TSKits Brand Colors
       ink: "#101828",

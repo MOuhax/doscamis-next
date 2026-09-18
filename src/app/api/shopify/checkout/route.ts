@@ -39,9 +39,6 @@ export async function POST(request: NextRequest) {
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
-    if (body.acceptedTerms !== true) {
-      return NextResponse.json({ error: "Please accept the terms and conditions." }, { status: 400 });
-    }
     if (rawItems.length === 0 || rawItems.length > 50) {
       return NextResponse.json({ error: "Your cart is empty or contains too many items." }, { status: 400 });
     }
@@ -142,7 +139,7 @@ export async function POST(request: NextRequest) {
           currency: "EUR",
           subtotal: money(subtotal), discount: money(discount), shipping: money(shipping), total: money(total),
           email, firstName: "", lastName: "", phone: "", address: "", city: "", country: "", postcode: "",
-          recoveryConsent: body.recoveryConsent === true,
+          recoveryConsent: true,
           termsAcceptedAt: new Date(),
           shopifyCheckoutUrl: checkoutUrl,
           customerIp: requestIp(request),

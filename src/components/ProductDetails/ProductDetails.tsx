@@ -10,6 +10,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Thumbs, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import ProductTrustSection from "./ProductTrustSection";
+import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -109,6 +110,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
   const { addItem, handleCartClick } = useCart();
 
   const currentPrice = product.discountedPrice ?? product.price;
@@ -212,7 +214,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
             <div className="relative font-product">
               {/* Buy 2 Get 3 badge - top left */}
               <span className="absolute left-2 top-2 z-20 rounded bg-[#000] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                Buy 2 Get 3
+                Prendi 3 Paghi 2
               </span>
 
               {/* Discount badge - top right */}
@@ -327,7 +329,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
               {/* Size Selection */}
               <div className="mt-6">
                 <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
-                  {isKidsProduct ? "Taglia Bambino" : "Size"}: <span className="font-medium">
+                  {isKidsProduct ? "Taglia Bambino" : "Taglia"}: <span className="font-medium">
                     {selectedSize
                       ? (isKidsProduct
                           ? KIDS_SIZES.find(s => s.value === selectedSize)?.label || selectedSize
@@ -388,7 +390,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     type="text"
                     value={customName}
                     onChange={(event) => setCustomName(event.target.value)}
-                    placeholder="Enter Nome"
+                    placeholder="Inserisci nome"
                     className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
                   />
                 </label>
@@ -399,7 +401,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     inputMode="numeric"
                     value={customNumber}
                     onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
-                    placeholder="Enter Numero"
+                    placeholder="Inserisci numero"
                     className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
                   />
                 </label>
@@ -438,11 +440,13 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                 </button>
               </div>
 
-              <div
-                className="mt-5 flex items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] hover:text-[#1D2939]"
+              <button
+                type="button"
+                onClick={() => setShowSizeGuide(true)}
+                className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#1D2939]"
               >
                 <span aria-hidden="true">📋</span> Guida alle taglie adulto e bambino
-              </div>
+              </button>
 
               {/* Payments */}
               <div className="mt-4 py-2">
@@ -503,6 +507,13 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
       </section>
 
       <ProductTrustSection />
+
+      {/* Size Guide Popup */}
+      <SizeGuidePopup
+        isOpen={showSizeGuide}
+        onClose={() => setShowSizeGuide(false)}
+        defaultTab={isKidsProduct ? "kids" : "adult"}
+      />
 
       {/* Gallery Styles */}
       <style jsx global>{`

@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
-import toast from "react-hot-toast";
-import { useCart } from "@/hooks/useCart";
 import {
   removeAllItemsFromWishlist,
   removeItemFromWishlist,
@@ -38,18 +36,18 @@ function RemoveIcon() {
 function EmptyWishlist() {
   return (
     <section className="border border-gray-3 px-6 py-16 text-center sm:py-20">
-      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-coral/10 text-coral">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#e11d48]/10 text-[#e11d48]">
         <HeartIcon />
       </div>
-      <h1 className="font-display text-2xl font-semibold text-charcoal">Your wishlist is empty</h1>
-      <p className="mx-auto mt-2 max-w-md text-gray-6">
-        Save the products you love and come back to them whenever you&apos;re ready.
+      <h1 className="font-display text-2xl font-semibold text-[#1D2939]">La tua wishlist è vuota</h1>
+      <p className="mx-auto mt-2 max-w-md text-[#667085]">
+        Salva i prodotti che ti piacciono e torna a vederli quando vuoi.
       </p>
       <Link
         href="/shop"
-        className="mt-7 inline-flex bg-coral px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-coral-dark"
+        className="mt-7 inline-flex bg-[#1D2939] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#e11d48]"
       >
-        Explore products
+        Esplora prodotti
       </Link>
     </section>
   );
@@ -57,32 +55,7 @@ function EmptyWishlist() {
 
 function WishlistRow({ item }: { item: WishlistItem }) {
   const dispatch = useDispatch<AppDispatch>();
-  const { addItem, cartDetails } = useCart();
-  const isInCart = Object.values(cartDetails ?? {}).some(
-    (cartItem) => String(cartItem.id) === item.id
-  );
   const isAvailable = item.quantity > 0;
-
-  const handleAddToCart = () => {
-    if (!isAvailable) {
-      toast.error("This product is out of stock.");
-      return;
-    }
-
-    addItem({
-      id: item.id,
-      productId: item.id,
-      name: item.title,
-      price: item.price,
-      quantity: 1,
-      currency: "eur",
-      image: item.image || "/images/no-image.svg",
-      slug: item.slug,
-      availableQuantity: item.quantity,
-      color: item.color,
-    });
-    toast.success("Product added to cart!");
-  };
 
   return (
     <article className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 border-b border-gray-3 py-5 lg:grid-cols-[minmax(360px,1.8fr)_0.55fr_0.58fr_0.85fr] lg:items-center">
@@ -90,8 +63,8 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         <button
           type="button"
           onClick={() => dispatch(removeItemFromWishlist(item.id))}
-          aria-label={`Remove ${item.title} from wishlist`}
-          className="shrink-0 text-gray-6 transition-colors hover:text-coral"
+          aria-label={`Rimuovi ${item.title} dalla wishlist`}
+          className="shrink-0 text-gray-6 transition-colors hover:text-[#e11d48]"
         >
           <RemoveIcon />
         </button>
@@ -112,54 +85,47 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         <div className="min-w-0">
           <Link
             href={`/products/${item.slug}`}
-            className="line-clamp-2 text-[15px] font-medium text-charcoal transition-colors hover:text-coral sm:text-base"
+            className="line-clamp-2 text-[15px] font-medium text-[#1D2939] transition-colors hover:text-[#e11d48] sm:text-base"
           >
             {item.title}
           </Link>
           {item.color && (
-            <p className="mt-1.5 text-xs text-gray-5">
-              Color: <span className="text-gray-6">{item.color}</span>
+            <p className="mt-1.5 text-xs text-[#667085]">
+              Colore: <span className="text-[#475467]">{item.color}</span>
             </p>
           )}
         </div>
       </div>
 
-      <p className="text-right text-[15px] font-medium text-charcoal lg:text-left lg:text-base">
+      <p className="text-right text-[15px] font-medium text-[#1D2939] lg:text-left lg:text-base">
         {formatPrice(item.price)}
       </p>
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
-        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
-          Status
+        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#667085] lg:hidden">
+          Stato
         </span>
         <span
           className={`inline-flex items-center gap-2 text-sm font-medium ${
-            isAvailable ? "text-success-500" : "text-red-500"
+            isAvailable ? "text-green-600" : "text-red-500"
           }`}
         >
-          <span className={`h-2 w-2 rounded-full ${isAvailable ? "bg-success-500" : "bg-red-500"}`} />
-          {isAvailable ? "In stock" : "Out of stock"}
+          <span className={`h-2 w-2 rounded-full ${isAvailable ? "bg-green-600" : "bg-red-500"}`} />
+          {isAvailable ? "Disponibile" : "Esaurito"}
         </span>
       </div>
 
       <div className="col-span-2 pl-10 sm:pl-11 lg:col-span-1 lg:pl-0 lg:text-right">
-        {isInCart ? (
-          <Link
-            href="/cart"
-            className="inline-flex w-full items-center justify-center border border-coral px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-coral transition-colors hover:bg-coral hover:text-white sm:w-auto"
-          >
-            View in cart
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!isAvailable}
-            className="inline-flex w-full items-center justify-center bg-coral px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-coral-dark disabled:cursor-not-allowed disabled:bg-gray-4 sm:w-auto"
-          >
-            Add to cart
-          </button>
-        )}
+        <Link
+          href={`/products/${item.slug}`}
+          className={`inline-flex w-full items-center justify-center px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:w-auto ${
+            isAvailable
+              ? "bg-[#1D2939] text-white hover:bg-[#e11d48]"
+              : "cursor-not-allowed bg-gray-300 text-gray-500"
+          }`}
+        >
+          Seleziona Taglia
+        </Link>
       </div>
     </article>
   );
@@ -168,34 +134,6 @@ function WishlistRow({ item }: { item: WishlistItem }) {
 export default function WishlistPage() {
   const dispatch = useDispatch<AppDispatch>();
   const items = useAppSelector((state) => state.wishlistReducer.items);
-  const { addItem, cartDetails } = useCart();
-  const availableItems = items.filter(
-    (item) =>
-      item.quantity > 0 &&
-      !Object.values(cartDetails ?? {}).some(
-        (cartItem) => String(cartItem.id) === item.id
-      )
-  );
-
-  const handleAddAllToCart = () => {
-    availableItems.forEach((item) =>
-      addItem({
-        id: item.id,
-        productId: item.id,
-        name: item.title,
-        price: item.price,
-        quantity: 1,
-        currency: "eur",
-        image: item.image || "/images/no-image.svg",
-        slug: item.slug,
-        availableQuantity: item.quantity,
-        color: item.color,
-      })
-    );
-    toast.success(
-      `${availableItems.length} ${availableItems.length === 1 ? "product" : "products"} added to cart!`
-    );
-  };
 
   return (
     <main className="bg-white py-10 sm:py-12 lg:py-14">
@@ -206,12 +144,12 @@ export default function WishlistPage() {
           <section aria-labelledby="wishlist-heading">
             <div className="mb-8 flex flex-col gap-5 border-b border-gray-3 pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-coral">Saved for later</p>
-                <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-charcoal sm:text-4xl">
-                  My wishlist
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d48]">Salvati per dopo</p>
+                <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-[#1D2939] sm:text-4xl">
+                  La mia wishlist
                 </h1>
-                <p className="mt-2 text-sm text-gray-6">
-                  {items.length} {items.length === 1 ? "product" : "products"} saved
+                <p className="mt-2 text-sm text-[#667085]">
+                  {items.length} {items.length === 1 ? "prodotto salvato" : "prodotti salvati"}
                 </p>
               </div>
 
@@ -219,26 +157,18 @@ export default function WishlistPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(removeAllItemsFromWishlist())}
-                  className="border border-gray-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-gray-6 transition-colors hover:border-charcoal hover:text-charcoal"
+                  className="border border-gray-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#667085] transition-colors hover:border-[#1D2939] hover:text-[#1D2939]"
                 >
-                  Clear wishlist
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAddAllToCart}
-                  disabled={availableItems.length === 0}
-                  className="bg-coral px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-coral-dark disabled:cursor-not-allowed disabled:bg-gray-4"
-                >
-                  Add all to cart
+                  Svuota wishlist
                 </button>
               </div>
             </div>
 
             <div className="hidden grid-cols-[minmax(360px,1.8fr)_0.55fr_0.58fr_0.85fr] border-b border-gray-3 pb-3.5 lg:grid">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Product</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Price</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Status</span>
-              <span className="sr-only">Action</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Prodotto</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Prezzo</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Stato</span>
+              <span className="sr-only">Azione</span>
             </div>
 
             <div>{items.map((item) => <WishlistRow key={item.id} item={item} />)}</div>
@@ -246,9 +176,9 @@ export default function WishlistPage() {
             <div className="mt-8 flex justify-center sm:justify-start">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-charcoal transition-colors hover:text-coral"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D2939] transition-colors hover:text-[#e11d48]"
               >
-                <span aria-hidden="true">←</span> Continue shopping
+                <span aria-hidden="true">←</span> Continua lo shopping
               </Link>
             </div>
           </section>

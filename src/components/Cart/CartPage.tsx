@@ -73,7 +73,7 @@ function CartRow({ item }: { item: CartItem }) {
           </Link>
           {item.color && (
             <p className="mt-1.5 text-xs text-gray-5">
-              Color: <span className="text-gray-6">{item.color}</span>
+              Colore: <span className="text-gray-6">{item.color}</span>
             </p>
           )}
           {formattedSize && (
@@ -101,7 +101,7 @@ function CartRow({ item }: { item: CartItem }) {
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
         <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
-          Quantity
+          Quantità
         </span>
         <div className="grid h-16 w-[104px] grid-cols-[1fr_34px] border border-gray-3 bg-white">
           <span className="row-span-2 flex items-center justify-center text-base text-gray-6">
@@ -130,7 +130,7 @@ function CartRow({ item }: { item: CartItem }) {
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:block lg:pl-0 lg:text-right">
         <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
-          Subtotal
+          Subtotale
         </span>
         <p className="text-base font-semibold text-coral">
           {formatPrice(item.price * item.quantity)}
@@ -150,10 +150,10 @@ function EmptyCart() {
           <circle cx="17" cy="20" r="1" fill="currentColor" />
         </svg>
       </div>
-      <h2 className="font-display text-2xl font-semibold text-charcoal">Your cart is empty</h2>
-      <p className="mx-auto mt-2 max-w-sm text-gray-6">Add a few favorites and they will appear here.</p>
+      <h2 className="font-display text-2xl font-semibold text-charcoal">Il tuo carrello è vuoto</h2>
+      <p className="mx-auto mt-2 max-w-sm text-gray-6">Aggiungi i tuoi preferiti e appariranno qui.</p>
       <Link href="/shop" className="mt-7 inline-flex bg-coral px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-coral-dark">
-        Continue shopping
+        Continua lo shopping
       </Link>
     </div>
   );
@@ -174,12 +174,12 @@ export default function CartPage() {
           <>
             <div className="grid gap-8 xl:grid-cols-[minmax(0,2.05fr)_minmax(370px,1fr)] xl:gap-10">
               <section aria-labelledby="cart-items-heading">
-                <h1 id="cart-items-heading" className="sr-only">Shopping cart</h1>
+                <h1 id="cart-items-heading" className="sr-only">Carrello</h1>
                 <div className="hidden grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] border-b border-gray-3 pb-3.5 lg:grid">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Product</span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Price</span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Quantity</span>
-                  <span className="text-right text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Subtotal</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Prodotto</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Prezzo</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Quantità</span>
+                  <span className="text-right text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Subtotale</span>
                 </div>
 
                 <div>
@@ -188,42 +188,42 @@ export default function CartPage() {
 
                 <div className="mt-8 flex justify-end">
                   <button disabled className="border border-gray-3 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-gray-4 disabled:cursor-not-allowed">
-                    Update cart
+                    Aggiorna carrello
                   </button>
                 </div>
               </section>
 
               <aside className="self-start border-[3px] border-gray-3 p-6 sm:p-8" aria-labelledby="cart-total-heading">
                 <h2 id="cart-total-heading" className="font-display text-lg font-semibold uppercase tracking-[0.14em] text-charcoal sm:text-xl">
-                  Cart total
+                  Totale carrello
                 </h2>
 
                 <dl className="mt-7">
                   <div className="flex items-center justify-between gap-5 border-b border-gray-3 pb-6">
-                    <dt className="text-base font-semibold text-charcoal">Subtotal</dt>
+                    <dt className="text-base font-semibold text-charcoal">Subtotale</dt>
                     <dd className="text-base font-semibold text-charcoal">{formatPrice(totalPrice)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
                     <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
-                      <span aria-hidden="true">🎁</span> Discount
+                      <span aria-hidden="true">🎁</span> Sconto
                     </dt>
                     <dd className="text-base text-charcoal">−{formatPrice(discount)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-5 py-6">
-                    <dt className="font-display text-xl font-semibold text-charcoal">Total</dt>
+                    <dt className="font-display text-xl font-semibold text-charcoal">Totale</dt>
                     <dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd>
                   </div>
                 </dl>
 
                 <Link href="/checkout" className="flex w-full items-center justify-center bg-coral px-5 py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-coral-dark">
-                  Proceed to checkout
+                  Procedi al checkout
                 </Link>
               </aside>
             </div>
 
             <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-14">
               <p className="font-display text-lg font-bold uppercase leading-tight text-charcoal underline decoration-2 underline-offset-4 sm:text-2xl">
-                You&apos;ll see the discount on the next page <span aria-hidden="true">→</span>
+                Vedrai lo sconto nella prossima pagina <span aria-hidden="true">→</span>
               </p>
               <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-3.5 border-t border-gray-3 pt-5">
                 {paymentMethods.map((method) => (

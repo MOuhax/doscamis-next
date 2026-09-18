@@ -8,22 +8,22 @@ const quickLinks = [
   },
   {
     id: 2,
-    label: "Refund Policy",
+    label: "Politica di Rimborso",
     href: "/terms-conditions",
   },
   {
     id: 3,
-    label: "Terms of Use",
+    label: "Termini di Utilizzo",
     href: "/terms-condition",
   },
   {
     id: 4,
-    label: "FAQ's",
+    label: "FAQ",
     href: "#",
   },
   {
     id: 5,
-    label: "Contact",
+    label: "Contatti",
     href: "/contact",
   },
 ];
@@ -31,7 +31,7 @@ const quickLinks = [
 export default function QuickLinks() {
   return (
     <div className="w-full sm:w-auto">
-      <h2 className="mb-7.5 text-xl font-semibold text-dark">Quick Link</h2>
+      <h2 className="mb-7.5 text-xl font-semibold text-dark">Link Utili</h2>
 
       <ul className="flex flex-col gap-3">
         {quickLinks.map((link) => (

@@ -83,7 +83,7 @@ const SingleItem = ({ item }: any) => {
           {/* Remove button */}
           <button
             onClick={handleRemoveFromCart}
-            aria-label="Remove item"
+            aria-label="Rimuovi articolo"
             className="flex-shrink-0 p-1 text-slate transition-colors hover:text-coral"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -121,7 +121,7 @@ const SingleItem = ({ item }: any) => {
               onClick={handleDecrement}
               disabled={item.quantity <= 1}
               className="flex items-center justify-center w-8 h-8 text-slate transition-colors hover:bg-gray-1 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Decrease quantity"
+              aria-label="Riduci quantità"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
@@ -136,7 +136,7 @@ const SingleItem = ({ item }: any) => {
               onClick={handleIncrement}
               disabled={item.quantity >= item.availableQuantity}
               className="flex items-center justify-center w-8 h-8 text-slate transition-colors hover:bg-gray-1 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Increase quantity"
+              aria-label="Aumenta quantità"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

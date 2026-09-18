@@ -29,7 +29,7 @@ type EmailOrder = {
 };
 
 const formatMoney = (value: number | { toString(): string }) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value));
+  new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(Number(value));
 
 function getMailer() {
   const host = process.env.EMAIL_SERVER_HOST;
@@ -53,9 +53,9 @@ function getMailer() {
 function itemLines(items: EmailOrderItem[]) {
   return items.map((item) => {
     const options = [
-      item.size && `Size ${item.size}`,
-      item.customName && `Name ${item.customName}`,
-      item.customNumber && `Number ${item.customNumber}`,
+      item.size && `Taglia ${item.size}`,
+      item.customName && `Nome ${item.customName}`,
+      item.customNumber && `Numero ${item.customNumber}`,
     ].filter(Boolean).join(", ");
     return `${item.quantity} × ${item.name}${options ? ` (${options})` : ""} — ${formatMoney(Number(item.unitPrice) * item.quantity)}`;
   });
@@ -70,28 +70,30 @@ export async function sendNewOrderEmails(order: EmailOrder) {
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "";
-  const trackingUrl = siteUrl ? `${siteUrl.replace(/\/$/, "")}/order-tracking` : "the Track order page";
+  const trackingUrl = siteUrl ? `${siteUrl.replace(/\/$/, "")}/order-tracking` : "la pagina Traccia ordine";
   const address = [order.address, order.apartment, `${order.postcode} ${order.city}`, order.country].filter(Boolean).join(", ");
   const lines = itemLines(order.items);
   const customerText = [
-    `Hi ${order.firstName},`,
+    `Ciao ${order.firstName},`,
     "",
-    `We received your order ${order.orderNumber}.`,
+    `Abbiamo ricevuto il tuo ordine ${order.orderNumber}.`,
     "",
     ...lines,
     "",
-    `Total: ${formatMoney(order.total)}`,
-    `Payment: ${order.paymentMethod === "CASH" ? "Cash on delivery" : "Bank transfer"}`,
-    `Delivery: ${address}`,
+    `Totale: ${formatMoney(order.total)}`,
+    `Pagamento: ${order.paymentMethod === "CASH" ? "Contrassegno" : "Bonifico bancario"}`,
+    `Spedizione: ${address}`,
     "",
-    `Track your order at ${trackingUrl} using this email address and your order number.`,
+    `Puoi tracciare il tuo ordine su ${trackingUrl} usando questa email e il numero d'ordine.`,
+    "",
+    "Grazie per aver scelto 2TSKits!",
   ].join("\n");
 
   const recipients = (process.env.ADMIN_EMAILS ?? "").split(",").map((email) => email.trim()).filter(Boolean);
   const sends: Promise<unknown>[] = [mailer.transporter.sendMail({
     from: mailer.from,
     to: order.email,
-    subject: `We received your 2TSKits order ${order.orderNumber}`,
+    subject: `Ordine 2TSKits ricevuto: ${order.orderNumber}`,
     text: customerText,
   })];
 
@@ -100,20 +102,20 @@ export async function sendNewOrderEmails(order: EmailOrder) {
       from: mailer.from,
       to: recipients,
       replyTo: order.email,
-      subject: `[New order] ${order.orderNumber} — ${formatMoney(order.total)}`,
+      subject: `[Nuovo ordine] ${order.orderNumber} — ${formatMoney(order.total)}`,
       text: [
-        `Customer: ${order.firstName} ${order.lastName}`,
+        `Cliente: ${order.firstName} ${order.lastName}`,
         `Email: ${order.email}`,
-        `Phone: ${order.phone}`,
-        `Delivery: ${address}`,
-        `Payment: ${order.paymentMethod}`,
+        `Telefono: ${order.phone}`,
+        `Spedizione: ${address}`,
+        `Pagamento: ${order.paymentMethod}`,
         "",
         ...lines,
         "",
-        `Total: ${formatMoney(order.total)}`,
-        `Notes: ${order.notes || "None"}`,
+        `Totale: ${formatMoney(order.total)}`,
+        `Note: ${order.notes || "Nessuna"}`,
         "",
-        siteUrl ? `Manage this order: ${siteUrl.replace(/\/$/, "")}/admin` : "Open the admin dashboard to manage this order.",
+        siteUrl ? `Gestisci ordine: ${siteUrl.replace(/\/$/, "")}/admin` : "Apri il pannello admin per gestire questo ordine.",
       ].join("\n"),
     }));
   }
@@ -124,17 +126,26 @@ export async function sendNewOrderEmails(order: EmailOrder) {
   });
 }
 
+const statusTranslations: Record<string, string> = {
+  pending: "in attesa",
+  processing: "in lavorazione",
+  shipped: "spedito",
+  delivered: "consegnato",
+  cancelled: "annullato",
+  refunded: "rimborsato",
+};
+
 export async function sendOrderStatusEmail(order: Pick<EmailOrder, "orderNumber" | "status" | "email" | "firstName">) {
   if (process.env.NODE_ENV !== "production" && order.email.endsWith("@example.com")) return;
   const mailer = getMailer();
   if (!mailer) return;
-  const friendlyStatus = order.status.toLowerCase().replaceAll("_", " ");
+  const friendlyStatus = statusTranslations[order.status.toLowerCase()] || order.status.toLowerCase().replaceAll("_", " ");
   try {
     await mailer.transporter.sendMail({
       from: mailer.from,
       to: order.email,
-      subject: `Your order ${order.orderNumber} is now ${friendlyStatus}`,
-      text: [`Hi ${order.firstName},`, "", `Your 2TSKits order ${order.orderNumber} is now ${friendlyStatus}.`, "", "Thank you for shopping with us."].join("\n"),
+      subject: `Il tuo ordine ${order.orderNumber} è ora ${friendlyStatus}`,
+      text: [`Ciao ${order.firstName},`, "", `Il tuo ordine 2TSKits ${order.orderNumber} è ora ${friendlyStatus}.`, "", "Grazie per aver scelto 2TSKits!"].join("\n"),
     });
   } catch (error) {
     console.error("Order status email failed", error);

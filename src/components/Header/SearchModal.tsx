@@ -55,7 +55,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       return;
     }
     if (!index) {
-      setError("Search is being configured. Please try again soon.");
+      setError("La ricerca è in fase di configurazione. Riprova tra poco.");
       return;
     }
 
@@ -85,7 +85,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         if (!cancelled) setHits(response.hits);
       } catch (searchError) {
         console.error("Algolia search failed", searchError);
-        if (!cancelled) setError("Search is temporarily unavailable.");
+        if (!cancelled) setError("La ricerca è temporaneamente non disponibile.");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -106,7 +106,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       className="fixed inset-0 z-[70] bg-ink/55 px-3 pt-16 backdrop-blur-sm sm:px-6 sm:pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Search products"
+      aria-label="Cerca prodotti"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -121,16 +121,16 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search kits, clubs, leagues…"
+            placeholder="Cerca maglie, squadre, campionati…"
             className="w-full border-0 bg-transparent p-0 text-base text-ink placeholder:text-gray-5 focus:ring-0 sm:text-lg"
-            aria-label="Search products"
+            aria-label="Cerca prodotti"
             autoComplete="off"
           />
           <button
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-slate transition hover:bg-gray-2 hover:text-ink"
-            aria-label="Close search"
+            aria-label="Chiudi ricerca"
           >
             <CloseIcon />
           </button>
@@ -139,12 +139,12 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         <div className="max-h-[min(65vh,580px)] overflow-y-auto p-3 sm:p-4">
           {!hasQuery && (
             <p className="py-10 text-center text-sm text-slate">
-              Type at least 2 characters to search the catalog.
+              Digita almeno 2 caratteri per cercare nel catalogo.
             </p>
           )}
           {isLoading && (
             <p className="py-10 text-center text-sm text-slate" role="status">
-              Searching…
+              Ricerca in corso…
             </p>
           )}
           {!isLoading && error && (
@@ -154,7 +154,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           )}
           {!isLoading && !error && hasQuery && hits.length === 0 && (
             <p className="py-10 text-center text-sm text-slate">
-              No products found for “{query.trim()}”.
+              Nessun prodotto trovato per "{query.trim()}".
             </p>
           )}
 
@@ -203,7 +203,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           )}
                         {hit.quantity < 1 && (
                           <p className="mt-1 text-[10px] font-bold uppercase text-slate">
-                            Sold out
+                            Esaurito
                           </p>
                         )}
                       </div>

@@ -70,12 +70,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     select: { title: true, description: true },
   });
 
-  if (!category) return { title: "Category not found" };
+  if (!category) return { title: "Categoria non trovata" };
 
   return {
     title: `${category.title} | 2TSKits`,
     description:
-      category.description || `Shop all products in ${category.title}.`,
+      category.description || `Scopri tutti i prodotti della collezione ${category.title}.`,
   };
 }
 
@@ -103,7 +103,7 @@ export default async function CategoryPage({ params }: Props) {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <header className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-coral">
-            Collection
+            Collezione
           </p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {category.title}

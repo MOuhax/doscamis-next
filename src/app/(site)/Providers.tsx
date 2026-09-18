@@ -10,6 +10,7 @@ import CartProvider from "@/components/Providers/CartProvider";
 import CartHydration from "@/components/Providers/CartHydration";
 import WishlistHydration from "@/components/Providers/WishlistHydration";
 import MetaPixelProvider from "@/components/Providers/MetaPixelProvider";
+import ExitIntentPopup from "@/components/ExitIntent/ExitIntentPopup";
 
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
@@ -27,6 +28,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
             <QuickViewModal />
             <CartSidebarModal />
             <PreviewSliderModal />
+            <ExitIntentPopup />
           </PreviewSliderProvider>
         </ModalProvider>
       </CartProvider>

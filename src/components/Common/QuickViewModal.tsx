@@ -87,10 +87,10 @@ const QuickViewModal = () => {
         quantity,
       });
 
-      toast.success("Product added to cart!");
+      toast.success("Prodotto aggiunto al carrello!");
       closeModal();
     } else {
-      toast.error("This product is out of stock!");
+      toast.error("Prodotto esaurito!");
     }
   };
 
@@ -174,7 +174,7 @@ const QuickViewModal = () => {
                 onClick={() => closeModal()}
                 className="absolute top-0 right-0 flex items-center justify-center duration-150 ease-in rounded-full sm:top-6 sm:right-6 text-body hover:text-dark"
               >
-                <span className="sr-only">Close modal</span>
+                <span className="sr-only">Chiudi</span>
                 <CloseLine />
               </button>
 
@@ -241,7 +241,7 @@ const QuickViewModal = () => {
 
                   <div className="flex flex-wrap items-center gap-5 mb-6">
                     {loading ? (
-                      <p>Loading...</p>
+                      <p>Caricamento...</p>
                     ) : (
                       <div className="flex items-center gap-1.5">
                         {/* <!-- stars --> */}
@@ -249,7 +249,7 @@ const QuickViewModal = () => {
                         <span>
                           <span className="text-dark-2">
                             {" "}
-                            ( {totalRating} reviews )
+                            ( {totalRating} recensioni )
                           </span>
                         </span>
                       </div>
@@ -259,12 +259,12 @@ const QuickViewModal = () => {
                       {product.quantity > 0 ? (
                         <>
                           <CircleCheckIcon className="fill-green" />
-                          <span className="text-dark"> In Stock </span>
+                          <span className="text-dark"> Disponibile </span>
                         </>
                       ) : (
                         <>
                           <CircleCheckIcon className="fill-red" />
-                          <span className="text-body"> Out Of Stock </span>
+                          <span className="text-body"> Esaurito </span>
                         </>
                       )}
                     </div>
@@ -277,7 +277,7 @@ const QuickViewModal = () => {
                   <div className="flex flex-wrap justify-between gap-5 mt-6 mb-7.5">
                     <div>
                       <h4 className="font-medium text-base text-dark-2 mb-3.5">
-                        Price
+                        Prezzo
                       </h4>
 
                       <span className="flex items-center gap-2">
@@ -297,7 +297,7 @@ const QuickViewModal = () => {
 
                     <div>
                       <h4 className="font-medium text-base text-dark-3 mb-3.5">
-                        Quantity
+                        Quantità
                       </h4>
 
                       <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ const QuickViewModal = () => {
                           onClick={() => setQuantity(quantity + 1)}
                           className="flex items-center justify-center w-10 h-10 duration-200 ease-out rounded-lg bg-gray-2 text-dark hover:text-blue"
                         >
-                          <span className="sr-only">Increase quantity</span>
+                          <span className="sr-only">Aumenta quantità</span>
                           <PlusIcon />
                         </button>
 
@@ -323,7 +323,7 @@ const QuickViewModal = () => {
                           className="flex items-center justify-center w-10 h-10 duration-200 ease-out rounded-lg bg-gray-2 text-dark hover:text-blue"
                           disabled={quantity <= 1}
                         >
-                          <span className="sr-only">Decrease quantity</span>
+                          <span className="sr-only">Riduci quantità</span>
                           <MinusIcon />
                         </button>
                       </div>
@@ -336,7 +336,7 @@ const QuickViewModal = () => {
                       onClick={() => handleAddToCart()}
                       className="inline-flex py-3 font-medium text-white duration-200 ease-out rounded-lg bg-blue px-7 hover:bg-blue-dark"
                     >
-                      {product.quantity > 0 ? "Add to Cart" : "Out of Stock"}
+                      {product.quantity > 0 ? "Aggiungi al carrello" : "Esaurito"}
                     </button>
 
                     <button
@@ -346,8 +346,8 @@ const QuickViewModal = () => {
                     >
                       <HeartIcon />
                       {isAlreadyInWishlist
-                        ? "Added to Wishlist"
-                        : "Add to Wishlist"}
+                        ? "Nella wishlist"
+                        : "Aggiungi alla wishlist"}
                     </button>
                   </div>
                 </div>

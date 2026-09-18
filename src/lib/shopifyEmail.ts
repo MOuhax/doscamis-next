@@ -17,6 +17,9 @@ type CheckoutForEmail = {
   cart: unknown;
   shopifyCheckoutUrl: string;
   shopifyOrderName?: string | null;
+  isExitIntent?: boolean;
+  recoveryStep?: number;
+  discountCode?: string | null;
 };
 
 function getMailer() {
@@ -48,16 +51,16 @@ function parseCart(cart: unknown): CheckoutCartItem[] {
 }
 
 function formatMoney(value: number | { toString(): string }, currency: string) {
-  return new Intl.NumberFormat("en", { style: "currency", currency }).format(Number(value));
+  return new Intl.NumberFormat("it-IT", { style: "currency", currency }).format(Number(value));
 }
 
 function itemLines(cart: unknown, currency: string) {
   return parseCart(cart).map((item) => {
     const options = [
-      item.size && `Size ${item.size}`,
-      item.color && `Color ${item.color}`,
-      item.customName && `Name ${item.customName}`,
-      item.customNumber && `Number ${item.customNumber}`,
+      item.size && `Taglia ${item.size}`,
+      item.color && `Colore ${item.color}`,
+      item.customName && `Nome ${item.customName}`,
+      item.customNumber && `Numero ${item.customNumber}`,
     ].filter(Boolean).join(", ");
     return `${item.quantity} × ${item.name}${options ? ` (${options})` : ""} — ${formatMoney(item.unitPrice * item.quantity, currency)}`;
   });
@@ -70,21 +73,23 @@ export async function sendShopifyPaidEmails(checkout: CheckoutForEmail) {
     return false;
   }
 
-  const orderName = checkout.shopifyOrderName || "your Shopify order";
+  const orderName = checkout.shopifyOrderName || "il tuo ordine";
   const lines = itemLines(checkout.cart, checkout.currency);
   const sends: Promise<unknown>[] = [mailer.transporter.sendMail({
     from: mailer.from,
     to: checkout.email,
-    subject: `Payment received for ${orderName}`,
+    subject: `Pagamento ricevuto per ${orderName}`,
     text: [
-      "Thank you — your payment has been confirmed.",
+      "Grazie! Il tuo pagamento è stato confermato.",
       "",
-      `Order: ${orderName}`,
+      `Ordine: ${orderName}`,
       ...lines,
       "",
-      `Total: ${formatMoney(checkout.total, checkout.currency)}`,
+      `Totale: ${formatMoney(checkout.total, checkout.currency)}`,
       "",
-      "We will contact you when your order is on its way.",
+      "Ti contatteremo quando il tuo ordine sarà in viaggio.",
+      "",
+      "Grazie per aver scelto 2TSKits!",
     ].join("\n"),
   })];
 
@@ -119,20 +124,101 @@ export async function sendCheckoutRecoveryEmail(checkout: CheckoutForEmail) {
     return false;
   }
 
+  const isExitIntent = checkout.isExitIntent ?? false;
+  // recoveryStep is 0-based internally, email numbers are 1-based (1, 2, 3)
+  const step = Math.min(2, Math.max(0, checkout.recoveryStep ?? 0));
+  const emailNumber = step + 1;
+  const discountCode = checkout.discountCode?.trim() || null;
+
+  const ctaText = isExitIntent
+    ? "Torna al carrello"
+    : "Completa il pagamento";
+
+  const subjects = [
+    "⚡ Il tuo carrello 2TSKits ti aspetta!",
+    "⏳ Il tuo carrello sta per scadere — ultimi pezzi disponibili",
+    discountCode
+      ? `🎁 -10% per te: ${discountCode} — ultima chiamata per il tuo carrello`
+      : "🎁 -10% per te — ultima chiamata per il tuo carrello",
+  ];
+  const subject = subjects[step];
+
+  const intros: string[][] = [
+    [
+      "Ciao!",
+      "",
+      "Hai lasciato alcuni articoli nel carrello. Non perderli!",
+      "",
+      "🎁 PRENDI 3 PAGA 2 - Offerta ancora valida!",
+    ],
+    [
+      "Ciao, ti scriviamo di nuovo perché il tuo carrello è ancora lì,",
+      "ma le taglie più richieste vanno via in fretta.",
+      "",
+      "Completa ora il tuo ordine prima che qualcuno ti soffi i tuoi pezzi.",
+    ],
+    [
+      "Ultima chiamata per il tuo carrello 2TSKits.",
+      "",
+      discountCode
+        ? `Ecco un extra solo per te: usa il codice ${discountCode} in cassa su Shopify per un -10% supplementare.`
+        : "Ecco un extra solo per te: un -10% supplementare sul tuo carrello.",
+      "",
+      "Dopo questa email il carrello verrà archiviato e il codice scadrà.",
+    ],
+  ];
+
+  const outros: string[][] = [
+    [
+      "✅ Pagamento sicuro",
+      "✅ Reso gratuito 30 giorni",
+      "✅ Spedizione veloce",
+      "",
+      "A presto,",
+      "Il team 2TSKits",
+      "",
+      "P.S. Questa offerta è valida per poco tempo. Non perderla!",
+    ],
+    [
+      "✅ Pagamento sicuro su Shopify",
+      "✅ Reso gratuito 30 giorni",
+      "✅ Spedizione veloce in tutta Italia",
+      "",
+      "A presto,",
+      "Il team 2TSKits",
+    ],
+    [
+      discountCode
+        ? `Come usarlo: apri il link qui sotto, inserisci ${discountCode} nel campo \"Codice sconto\" su Shopify e completa il pagamento.`
+        : "Come usarlo: apri il link qui sotto e completa il pagamento su Shopify.",
+      "",
+      "✅ Pagamento sicuro su Shopify",
+      "✅ Reso gratuito 30 giorni",
+      "",
+      "Il team 2TSKits",
+    ],
+  ];
+
+  const textContent = [
+    ...intros[step],
+    "",
+    ...itemLines(checkout.cart, checkout.currency),
+    "",
+    `Totale carrello: ${formatMoney(checkout.total, checkout.currency)}`,
+    "",
+    `${ctaText}: ${checkout.shopifyCheckoutUrl}`,
+    "",
+    ...outros[step],
+  ];
+
   await mailer.transporter.sendMail({
     from: mailer.from,
     to: checkout.email,
-    subject: "Your 2TSKits cart is waiting",
-    text: [
-      "You left some items in your cart.",
-      "",
-      ...itemLines(checkout.cart, checkout.currency),
-      "",
-      `Cart total: ${formatMoney(checkout.total, checkout.currency)}`,
-      `Finish securely on Shopify: ${checkout.shopifyCheckoutUrl}`,
-      "",
-      "You received this one-time reminder because you requested a checkout reminder.",
-    ].join("\n"),
+    subject,
+    text: textContent.join("\n"),
+    headers: {
+      "X-Recovery-Step": String(emailNumber),
+    },
   });
   return true;
 }

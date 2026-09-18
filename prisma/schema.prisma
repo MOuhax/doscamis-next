@@ -61,6 +61,7 @@ enum PaymentMethod {
   CASH
   BANK
   SHOPIFY
+  EXIT_INTENT
 }
 
 model Order {
@@ -102,6 +103,8 @@ model Order {
   totalMatched              Boolean?
   paidAt                    DateTime?
   recoverySentAt            DateTime?
+  recoveryStep              Int           @default(0)
+  nextRecoveryAt            DateTime?
   stockReleasedAt           DateTime?
   userId                    String?
   user                      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -112,6 +115,7 @@ model Order {
   @@index([status, createdAt])
   @@index([shopifyOrderId])
   @@index([paymentMethod, status, recoverySentAt, createdAt])
+  @@index([paymentMethod, status, recoveryStep, nextRecoveryAt])
   @@index([email])
   @@index([createdAt])
   @@index([userId])
