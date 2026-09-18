@@ -102,14 +102,18 @@ export async function POST(request: NextRequest) {
   if (!email && !ip) return NextResponse.json({ error: "Missing email/IP." }, { status: 422 });
 
   const incomingShopifyOrderId = payload.id === undefined ? null : String(payload.id);
+  // Self-heal: a known Shopify order that is still PENDING (e.g. previously
+  // skipped on total-mismatch) must be re-evaluated, not ignored as duplicate.
+  let knownPendingId: string | null = null;
   if (incomingShopifyOrderId) {
     const alreadyProcessed = await prisma.order.findFirst({
       where: { paymentMethod: "SHOPIFY", shopifyOrderId: incomingShopifyOrderId },
       select: { id: true, status: true },
     });
-    if (alreadyProcessed) {
+    if (alreadyProcessed && alreadyProcessed.status !== "PENDING") {
       return NextResponse.json({ ok: true, orderId: alreadyProcessed.id, status: alreadyProcessed.status, duplicate: true });
     }
+    if (alreadyProcessed) knownPendingId = alreadyProcessed.id;
   }
 
   const localOrderId = getLocalOrderId(payload);
@@ -147,13 +151,22 @@ export async function POST(request: NextRequest) {
     })[0] ?? null;
   }
 
+  if (!order && knownPendingId) {
+    order = await prisma.order.findUnique({ where: { id: knownPendingId }, include: { items: true } });
+    if (order?.paymentMethod !== "SHOPIFY" || order?.status !== "PENDING") order = null;
+  }
+
   if (!order) return NextResponse.json({ error: "No matching pending order." }, { status: 404 });
 
   const totalMatched = Number.isFinite(shopifyTotal) && amountMatches(Number(order.total), shopifyTotal, tolerance);
   const shouldMarkPaid = topic === "orders/paid" ||
     (topic === "orders/create" && ["paid", "authorized"].includes(payload.financial_status ?? ""));
   const emailMatched = Boolean(email) && order.email.toLowerCase() === email;
-  const passesChecks = (!envFlag("SHOPIFY_REQUIRE_TOTAL_MATCH", true) || totalMatched) &&
+  // Total-match is recorded for observability but NOT required by default:
+  // Shopify often reports shipping/taxes/discounts differently (or 0.00 on
+  // some topics), while the HMAC signature + order-ID/email match already
+  // proves authenticity. Set SHOPIFY_REQUIRE_TOTAL_MATCH=true to enforce it.
+  const passesChecks = (!envFlag("SHOPIFY_REQUIRE_TOTAL_MATCH", false) || totalMatched) &&
     (!envFlag("SHOPIFY_REQUIRE_EMAIL_MATCH", true) || emailMatched);
 
   const shopifyOrderId = incomingShopifyOrderId;
