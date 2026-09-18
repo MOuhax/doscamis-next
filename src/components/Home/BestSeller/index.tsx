@@ -19,19 +19,19 @@ const BestSeller = async () => {
         <div className="flex flex-col gap-4 mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider uppercase rounded-full text-ink bg-ink/10">
-              Top Picks
+              I Più Venduti
             </span>
             <h2 className="text-2xl font-bold tracking-tight font-display text-ink xl:text-3xl">
-              Best Sellers
+              I Più Venduti
             </h2>
-            <p className="mt-2 text-slate">Most loved by our customers</p>
+            <p className="mt-2 text-slate">I preferiti dei nostri clienti</p>
           </div>
 
           <Link
             href="/shop-without-sidebar"
             className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold transition-all duration-200 border rounded-full text-ink border-ink/20 hover:bg-ink hover:text-white hover:border-transparent group"
           >
-            View All
+            Vedi tutti
             <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
             </svg>

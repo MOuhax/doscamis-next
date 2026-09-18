@@ -24,7 +24,7 @@ export default function HeroBannerItem({
         <div className="flex-1 min-w-0">
           {/* Label */}
           <span className={`inline-block px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase rounded-full mb-3 ${isFirst ? 'bg-coral/10 text-coral' : 'bg-electric/10 text-electric'}`}>
-            Limited Offer
+            Offerta Limitata
           </span>
 
           <h3 className="mb-2 text-lg font-bold leading-tight transition-colors font-display text-ink group-hover:text-electric line-clamp-2">
@@ -73,7 +73,7 @@ export default function HeroBannerItem({
       <Link
         href={`/products/${bannerItem?.product?.slug}`}
         className="absolute bottom-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-ink/5 text-ink opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-ink hover:text-white"
-        aria-label={`View ${bannerItem.bannerName}`}
+        aria-label={`Vedi ${bannerItem.bannerName}`}
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />

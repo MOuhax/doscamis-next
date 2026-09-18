@@ -63,7 +63,7 @@ const HeroCarousel = ({ sliders }: { sliders: any }) => {
                   href={`/products/${slider?.product?.slug}`}
                   className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold text-white transition-all duration-200 rounded-full bg-ink hover:bg-charcoal hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-ink/20 focus:ring-offset-2"
                 >
-                  Shop Now
+                  Acquista ora
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                   </svg>
@@ -72,7 +72,7 @@ const HeroCarousel = ({ sliders }: { sliders: any }) => {
                   href={`/products/${slider?.product?.slug}`}
                   className="text-sm font-medium transition-colors text-slate hover:text-ink"
                 >
-                  View Details
+                  Vedi dettagli
                 </Link>
               </div>
             </div>

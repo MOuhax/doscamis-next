@@ -29,15 +29,15 @@ const Newsletter = () => {
           <div className="relative flex flex-col items-center gap-8 px-6 py-12 text-center lg:flex-row lg:text-left lg:justify-between lg:px-12 lg:py-16">
             <div className="max-w-lg">
               <span className="inline-block px-4 py-1.5 mb-4 text-xs font-semibold tracking-wider uppercase rounded-full bg-coral/20 text-coral">
-                Stay Updated
+                Resta Aggiornato
               </span>
 
               <h2 className="mb-3 text-2xl font-bold tracking-tight text-white font-display lg:text-3xl">
-                Don't Miss Out on Latest Trends & Offers
+                Non perderti le ultime novità e offerte
               </h2>
 
               <p className="text-white/70">
-                Subscribe to get exclusive deals, new arrivals, and insider-only discounts
+                Iscriviti per ricevere offerte esclusive, novità e sconti riservati
               </p>
             </div>
 

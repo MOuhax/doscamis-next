@@ -5,11 +5,10 @@ export default function BestSellerSectionTitle() {
     <div className="max-w-md mx-auto mb-14">
       <div className="flex flex-col items-center justify-center">
         <h2 className="mb-2 text-xl font-bold xl:text-heading-4 text-dark">
-          Best Selling Products
+          I Più Venduti
         </h2>
         <p className="text-base text-center text-dark-3">
-          These top picks are flying off the shelves! Find out what everyone’s
-          loving right now.
+          I prodotti più amati dai nostri clienti! Scopri cosa sta andando a ruba.
         </p>
       </div>
     </div>

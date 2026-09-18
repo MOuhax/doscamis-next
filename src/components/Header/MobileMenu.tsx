@@ -161,25 +161,6 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
             </nav>
           </div>
 
-          {/* Footer */}
-          <div className="p-4 border-t border-gray-3">
-            <div className="flex items-center gap-3">
-              <Link
-                href="/my-account?view=login"
-                className="flex items-center text-sm font-medium text-[#1D2939] hover:text-[#e11d48]"
-                onClick={onClose}
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/my-account?view=register"
-                className="flex items-center text-sm font-medium text-[#1D2939] hover:text-[#e11d48]"
-                onClick={onClose}
-              >
-                Create an account
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
     </>

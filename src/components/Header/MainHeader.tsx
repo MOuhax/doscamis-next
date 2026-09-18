@@ -9,7 +9,6 @@ import DesktopMenu from "./DesktopMenu";
 import SearchModal from "./SearchModal";
 import {
   SearchIcon,
-  UserIcon,
   HeartIcon,
   CartIcon,
   MenuIcon,
@@ -103,14 +102,6 @@ const MainHeader = ({ headerData }: IProps) => {
               >
                 <SearchIcon />
               </button>
-
-              <Link
-                href="/my-account"
-                className="transition hover:text-[#e11d48] focus:outline-none"
-                aria-label="Account"
-              >
-                <UserIcon />
-              </Link>
 
               <Link
                 href="/wishlist"

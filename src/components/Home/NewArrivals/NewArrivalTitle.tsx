@@ -5,14 +5,14 @@ export default function NewArrivalTitle() {
     <div className="flex items-center justify-between mb-7">
       <div>
         <h2 className="text-xl font-semibold xl:text-heading-5 text-dark">
-          New Arrivals
+          Nuovi Arrivi
         </h2>
       </div>
       <Link
         href="/shop-with-sidebar"
         className="inline-flex font-medium text-custom-sm py-2.5 px-7 rounded-lg border-gray-3 border bg-gray-1 text-dark ease-out duration-200 hover:bg-dark hover:text-white hover:border-transparent"
       >
-        View All
+        Vedi tutti
       </Link>
     </div>
   );

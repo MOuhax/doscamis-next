@@ -26,22 +26,22 @@ const PromoBanner = () => {
             {/* Content */}
             <div className="relative z-10 flex-1 text-center lg:text-left">
               <span className="inline-block px-4 py-1.5 mb-4 text-xs font-semibold tracking-wider uppercase rounded-full bg-coral text-white">
-                Flash Sale
+                Offerta Flash
               </span>
 
               <h2 className="mb-4 text-3xl font-bold tracking-tight text-white font-display lg:text-4xl xl:text-5xl">
-                Up to <span className="text-coral">30%</span> OFF
+                Fino al <span className="text-coral">30%</span> di SCONTO
               </h2>
 
               <p className="max-w-md mb-8 text-lg text-white/70">
-                Premium sports gear at unbeatable prices. Limited time offer on selected items.
+                Kit calcio premium a prezzi imbattibili. Offerta limitata su articoli selezionati.
               </p>
 
               <Link
                 href="/shop-with-sidebar"
                 className="inline-flex items-center gap-2 px-8 py-4 text-sm font-semibold transition-all duration-200 rounded-full bg-coral text-white hover:bg-coral-dark hover:shadow-lg hover:-translate-y-0.5"
               >
-                Shop the Sale
+                Vai alle offerte
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
@@ -67,16 +67,16 @@ const PromoBanner = () => {
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#DBF4F3] to-[#c5ebe9]">
             <div className="relative flex items-center justify-between p-6 lg:p-8">
               <div className="relative z-10">
-                <span className="text-sm font-medium text-teal-dark">Fitness Equipment</span>
+                <span className="text-sm font-medium text-teal-dark">Attrezzatura Fitness</span>
                 <h3 className="mt-2 mb-3 text-xl font-bold font-display text-ink lg:text-2xl">
-                  Workout At Home
+                  Allenati a Casa
                 </h3>
-                <p className="mb-6 font-semibold text-teal">Flat 20% off</p>
+                <p className="mb-6 font-semibold text-teal">Sconto fisso del 20%</p>
                 <Link
                   href="/categories/fitness"
                   className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 rounded-full bg-teal hover:bg-teal-dark"
                 >
-                  Grab Now
+                  Acquista ora
                 </Link>
               </div>
               <div className="relative w-32 h-32 lg:w-40 lg:h-40">
@@ -94,18 +94,18 @@ const PromoBanner = () => {
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#FFECE1] to-[#ffdcc8]">
             <div className="relative flex items-center justify-between p-6 lg:p-8">
               <div className="relative z-10">
-                <span className="text-sm font-medium text-orange-dark">Smart Watches</span>
+                <span className="text-sm font-medium text-orange-dark">Accessori</span>
                 <h3 className="mt-2 mb-3 text-xl font-bold font-display text-ink lg:text-2xl">
-                  Up to <span className="text-orange">40%</span> off
+                  Fino al <span className="text-orange">40%</span> di sconto
                 </h3>
                 <p className="max-w-[200px] mb-6 text-sm text-slate">
-                  Premium smartwatches with advanced features
+                  Accessori premium per il tuo outfit sportivo
                 </p>
                 <Link
                   href="/products/apple-watch-ultra"
                   className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 rounded-full bg-orange hover:bg-orange-dark"
                 >
-                  Buy Now
+                  Acquista ora
                 </Link>
               </div>
               <div className="relative w-32 h-32 lg:w-40 lg:h-40">

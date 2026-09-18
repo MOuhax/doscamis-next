@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const seoSettings = await getSeoSettings();
   const site_name = await getSiteName();
   return {
-    title: `${seoSettings?.siteTitle || "Home Page"} | ${site_name}`,
-    description: seoSettings?.metadescription || "Cozy-commerce is a next.js e-commerce boilerplate built with nextjs, typescript, tailwindcss, and prisma.",
-    keywords: seoSettings?.metaKeywords || "e-commerce, online store",
+    title: `${seoSettings?.siteTitle || "Home"} | ${site_name}`,
+    description: seoSettings?.metadescription || "2TSKits - Kit calcio ufficiali e repliche di alta qualità. Spedizione veloce in Italia.",
+    keywords: seoSettings?.metaKeywords || "kit calcio, maglie calcio, abbigliamento calcio",
     openGraph: {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],
     },
