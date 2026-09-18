@@ -138,9 +138,6 @@ export default function CheckoutPage() {
             <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Totale</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
           </dl>
 
-          <p className="mt-6 border-t border-gray-3 pt-6 text-xs leading-5 text-gray-6">
-            Continuando, accetti i nostri <Link href="/terms-conditions" className="font-semibold text-charcoal underline">termini e condizioni</Link>.
-          </p>
           {error && <p role="alert" className="mt-4 bg-red-50 px-4 py-3 text-sm text-red-500">{error}</p>}
           <button type="submit" disabled={placingOrder} className="mt-6 w-full bg-coral px-5 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-coral-dark disabled:cursor-not-allowed disabled:opacity-60">{placingOrder ? "Apertura Shopify…" : "Continua al pagamento sicuro"}</button>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
