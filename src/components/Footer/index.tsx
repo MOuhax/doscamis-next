@@ -16,7 +16,7 @@ const footerGroups = [
     links: [
       { label: "FAQ", href: "#" },
       { label: "Contatti", href: "/contact" },
-      { label: "Chi Siamo", href: "#" },
+      { label: "Chi Siamo", href: "/chi-siamo" },
       { label: "Pagamenti", href: "#" },
     ],
   },
