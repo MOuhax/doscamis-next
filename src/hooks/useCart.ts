@@ -15,6 +15,7 @@ import {
     CartItem,
 } from "@/redux/features/cart-slice";
 import { clearCartStorage } from "@/lib/cartStorage";
+import { trackGAEvent } from "@/lib/ga";
 
 export const useCart = () => {
     const dispatch = useDispatch<AppDispatch>();
@@ -29,6 +30,16 @@ export const useCart = () => {
     // Actions
     const addItem = (item: CartItem) => {
         dispatch(addItemToCart(item));
+        trackGAEvent("add_to_cart", {
+            currency: "EUR",
+            value: item.price * (item.quantity || 1),
+            items: [{
+                item_id: String(item.productId ?? item.id),
+                item_name: item.name || item.title || "Product",
+                price: item.price,
+                quantity: item.quantity || 1,
+            }],
+        });
     };
 
     const removeItem = (id: string | number) => {

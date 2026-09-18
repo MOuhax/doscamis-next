@@ -18,12 +18,12 @@ export default function NotFound() {
             />
 
             <h2 className="mb-3 text-xl font-medium text-dark sm:text-2xl">
-              Sorry, the page can’t be found
+              Pagina non trovata
             </h2>
 
             <p className="max-w-[410px] w-full mx-auto mb-7.5">
-              The page you were looking for appears to have been moved, deleted
-              or does not exist.
+              La pagina che stavi cercando potrebbe essere stata spostata,
+              eliminata o non esiste.
             </p>
 
             <Link
@@ -31,7 +31,7 @@ export default function NotFound() {
               className="inline-flex items-center gap-2 px-6 py-3 font-medium text-white duration-200 ease-out rounded-md bg-blue hover:bg-blue-dark"
             >
               <ArrowLeftIcon />
-              Back to Home
+              Torna alla Home
             </Link>
           </div>
         </div>

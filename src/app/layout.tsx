@@ -1,7 +1,7 @@
 import "./css/style.css";
 import { Metadata } from "next";
 import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
-import { GoogleTagManager } from '@next/third-parties/google';
+import { GoogleTagManager, GoogleAnalytics } from '@next/third-parties/google';
 import { DM_Sans } from 'next/font/google'
 
 const dm_sans = DM_Sans({
@@ -34,12 +34,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const seoSettings = await getSeoSettings();
+  const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-QNV4N075JR";
   return (
     <html lang="en">
       <body suppressHydrationWarning={true} className={dm_sans.variable}>
         {children}
         {seoSettings?.gtmId && <GoogleTagManager gtmId={seoSettings.gtmId} />}
       </body>
+      <GoogleAnalytics gaId={gaId} />
     </html>
   );
 }

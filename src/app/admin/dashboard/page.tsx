@@ -14,14 +14,16 @@ export const metadata = { title: "Orders | 2TSKits Admin", robots: { index: fals
 
 const statusOptions: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
 
-export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; source?: string }> }) {
   const session = await getServerSession(authOptions);
   if (!isAdminEmail(session?.user?.email)) redirect("/admin/login");
   const params = await searchParams;
   const status = statusOptions.includes(params.status as OrderStatus) ? params.status as OrderStatus : undefined;
   const query = params.q?.trim().slice(0, 100) ?? "";
+  const source = params.source?.trim().toLowerCase().slice(0, 60) || undefined;
   const where = {
     ...(status ? { status } : {}),
+    ...(source ? { source } : {}),
     ...(query ? { OR: [
       { orderNumber: { contains: query, mode: "insensitive" as const } },
       { email: { contains: query, mode: "insensitive" as const } },
@@ -30,11 +32,13 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     ] } : {}),
   };
 
-  const [orders, orderCount, pendingCount, revenue] = await Promise.all([
+  const [orders, orderCount, pendingCount, revenue, sourceStats, allSources] = await Promise.all([
     prisma.order.findMany({ where, include: { items: true }, orderBy: { createdAt: "desc" }, take: 100 }),
-    prisma.order.count(),
-    prisma.order.count({ where: { status: "PENDING" } }),
-    prisma.order.aggregate({ where: { status: { not: "CANCELLED" } }, _sum: { total: true } }),
+    prisma.order.count({ where: { ...(source ? { source } : {}) } }),
+    prisma.order.count({ where: { status: "PENDING", ...(source ? { source } : {}) } }),
+    prisma.order.aggregate({ where: { status: { not: "CANCELLED" }, ...(source ? { source } : {}) }, _sum: { total: true } }),
+    prisma.order.groupBy({ by: ["source"], _count: { _all: true }, _sum: { total: true }, orderBy: { _count: { source: "desc" } } }),
+    prisma.order.findMany({ distinct: ["source"], select: { source: true } }),
   ]);
 
   return (
@@ -49,11 +53,36 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <div className="bg-white p-5 shadow-1"><p className="text-xs uppercase tracking-wider text-gray-5">Gross revenue</p><p className="mt-2 text-3xl font-bold">{formatPrice(Number(revenue._sum.total ?? 0))}</p></div>
         </section>
 
+        <section className="mt-6 bg-white p-5 shadow-1">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-gray-5">Sales by origin</h2>
+          {sourceStats.length === 0 ? (
+            <p className="mt-3 text-sm text-gray-5">No attribution data yet — new orders will be tagged automatically.</p>
+          ) : (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {sourceStats.map((entry) => (
+                <Link
+                  key={entry.source ?? "unknown"}
+                  href={source === (entry.source ?? "direct") ? "/admin/dashboard" : `/admin/dashboard?source=${encodeURIComponent(entry.source ?? "direct")}`}
+                  className={`border p-4 transition hover:border-coral ${source === (entry.source ?? "direct") ? "border-coral bg-coral/5" : "border-gray-3"}`}
+                >
+                  <p className="text-xs font-bold uppercase tracking-wider text-coral">{entry.source ?? "direct"}</p>
+                  <p className="mt-1 text-2xl font-bold">{entry._count._all} <span className="text-sm font-normal text-gray-5">orders</span></p>
+                  <p className="mt-1 text-sm font-semibold text-gray-6">{formatPrice(Number(entry._sum.total ?? 0))}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
         <form className="mt-6 flex flex-col gap-3 bg-white p-4 shadow-1 sm:flex-row">
           <input name="q" defaultValue={query} placeholder="Search order, customer, or email" className="h-11 flex-1 border border-gray-3 px-4 text-sm outline-none focus:border-coral" />
           <select name="status" defaultValue={status ?? ""} className="h-11 border border-gray-3 bg-white px-4 text-sm"><option value="">All statuses</option>{statusOptions.map((entry) => <option key={entry}>{entry}</option>)}</select>
+          <select name="source" defaultValue={source ?? ""} className="h-11 border border-gray-3 bg-white px-4 text-sm">
+            <option value="">All origins</option>
+            {allSources.map((entry) => entry.source).filter(Boolean).sort().map((entry) => <option key={entry!} value={entry!}>{entry}</option>)}
+          </select>
           <button className="h-11 bg-charcoal px-6 text-xs font-bold uppercase tracking-wider text-white">Filter</button>
-          {(query || status) && <Link href="/admin/dashboard" className="flex h-11 items-center justify-center px-4 text-sm font-semibold underline">Clear</Link>}
+          {(query || status || source) && <Link href="/admin/dashboard" className="flex h-11 items-center justify-center px-4 text-sm font-semibold underline">Clear</Link>}
         </form>
 
         <section className="mt-6 space-y-4">
@@ -62,8 +91,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             <article key={order.id} className="bg-white p-5 shadow-1 sm:p-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                  <div className="flex flex-wrap items-center gap-3"><h2 className="font-display text-xl font-bold">{order.orderNumber}</h2><span className="bg-gray-1 px-2.5 py-1 text-xs font-bold">{order.paymentMethod}</span></div>
-                  <p className="mt-1 text-sm text-gray-5">{order.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
+                  <div className="flex flex-wrap items-center gap-3"><h2 className="font-display text-xl font-bold">{order.orderNumber}</h2><span className="bg-gray-1 px-2.5 py-1 text-xs font-bold">{order.paymentMethod}</span><Link href={`/admin/dashboard?source=${encodeURIComponent(order.source ?? "direct")}`} title={`Filter by ${order.source ?? "direct"}`} className="bg-charcoal px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">📍 {order.source ?? "direct"}</Link></div>
+                  <p className="mt-1 text-sm text-gray-5">{order.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}{order.utmCampaign ? ` · ${order.utmCampaign}` : ""}{order.utmSource && order.utmSource !== order.source ? ` · utm: ${order.utmSource}` : ""}</p>
                 </div>
                 <div className="flex items-center gap-4"><p className="font-display text-xl font-bold text-coral">{formatPrice(Number(order.total))}</p><OrderStatusSelect id={order.id} status={order.status} /></div>
               </div>
@@ -80,6 +109,18 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   {order.items.map((item) => <div key={item.id} className="flex justify-between gap-5 py-3 text-sm"><div><p className="font-semibold">{item.quantity} × {item.name}</p>{(item.size || item.color || item.customName || item.customNumber) && <p className="mt-1 text-xs text-gray-5">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`, item.customName && `Name: ${item.customName}`, item.customNumber && `Number: ${item.customNumber}`].filter(Boolean).join(" · ")}</p>}</div><p className="shrink-0 font-semibold">{formatPrice(Number(item.lineTotal))}</p></div>)}
                 </div>
                 {order.notes && <div className="mt-4 bg-gray-1 p-4 text-sm"><strong>Order note:</strong> {order.notes}</div>}
+                {(order.utmSource || order.utmMedium || order.utmCampaign || order.referrer || order.landingPage) && (
+                  <div className="mt-4 bg-gray-1 p-4 text-xs leading-5 text-gray-6">
+                    <strong>Origin:</strong> {order.source ?? "direct"}
+                    {order.utmSource && <> · utm_source={order.utmSource}</>}
+                    {order.utmMedium && <> · utm_medium={order.utmMedium}</>}
+                    {order.utmCampaign && <> · utm_campaign={order.utmCampaign}</>}
+                    {order.utmTerm && <> · utm_term={order.utmTerm}</>}
+                    {order.utmContent && <> · utm_content={order.utmContent}</>}
+                    {order.referrer && <><br /><strong>Referrer:</strong> <span className="break-all">{order.referrer}</span></>}
+                    {order.landingPage && <><br /><strong>Landing:</strong> <span className="break-all">{order.landingPage}</span></>}
+                  </div>
+                )}
               </details>
             </article>
           ))}

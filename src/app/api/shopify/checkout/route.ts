@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { PaymentMethod, Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
+import { parseAttribution } from "@/lib/attribution-server";
 import { prisma } from "@/lib/prismaDB";
 import { buildShopifyCheckoutUrl, getShopifyPriceVariantMap, priceKey } from "@/lib/shopify";
 
@@ -111,6 +112,7 @@ export async function POST(request: NextRequest) {
     const total = Math.max(0, subtotal - discount) + shipping;
     const orderId = randomUUID();
     const orderNumber = `2TS-${Date.now().toString(36).toUpperCase()}-${orderId.slice(0, 4).toUpperCase()}`;
+    const attribution = parseAttribution(body);
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,
       orderId,
@@ -143,6 +145,7 @@ export async function POST(request: NextRequest) {
           termsAcceptedAt: new Date(),
           shopifyCheckoutUrl: checkoutUrl,
           customerIp: requestIp(request),
+          ...attribution,
           items: { create: items.map(({ shopifyVariantId: _shopifyVariantId, ...item }) => ({
             ...item,
             unitPrice: money(item.unitPrice),

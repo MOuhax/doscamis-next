@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
+import { getAttribution } from "@/lib/attribution";
+import { trackGAEvent } from "@/lib/ga";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
 import { formatPrice } from "@/utils/formatePrice";
 
@@ -49,10 +51,21 @@ export default function CheckoutPage() {
           email,
           items,
           checkoutToken: checkoutToken.current,
+          attribution: getAttribution(),
         }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Non siamo riusciti ad avviare il checkout.");
+      trackGAEvent("begin_checkout", {
+        currency: "EUR",
+        value: total,
+        items: items.map((item) => ({
+          item_id: String(item.productId ?? item.id),
+          item_name: item.name || item.title || "Product",
+          price: item.price,
+          quantity: item.quantity,
+        })),
+      });
       window.location.assign(result.checkoutUrl);
     } catch (orderError) {
       setError(orderError instanceof Error ? orderError.message : "Non siamo riusciti ad avviare il checkout. Riprova.");

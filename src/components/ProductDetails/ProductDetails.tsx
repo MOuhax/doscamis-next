@@ -3,9 +3,11 @@
 import { useCart } from "@/hooks/useCart";
 import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { trackEvent } from "@/lib/meta-pixel";
+import { trackGAEvent } from "@/lib/ga";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Thumbs, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -126,6 +128,11 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
       value: currentPrice,
       currency: "EUR",
     });
+    trackGAEvent("view_item", {
+      currency: "EUR",
+      value: currentPrice,
+      items: [{ item_id: product.id, item_name: product.title, price: currentPrice, quantity: 1 }],
+    });
   }, [product.id, product.title, currentPrice]);
 
   // Sort gallery images by order (0 = front, 1 = back, etc.)
@@ -211,7 +218,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-7 lg:px-9">
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
-            <div className="relative font-product">
+            <div className="relative min-w-0 font-product">
               {/* Buy 2 Get 3 badge - top left */}
               <span className="absolute left-2 top-2 z-20 rounded bg-[#000] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
                 Prendi 3 Paghi 2
@@ -473,7 +480,28 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
-                    Spedizione gratuita con codice di tracciamento inviato dopo la conferma dell&apos;ordine.
+                    <p>
+                      Consegna standard completamente gratuita. Spedizione
+                      express in 6–10 giorni lavorativi (+4–6 giorni per le
+                      maglie personalizzate). Spediamo in tutto il mondo con
+                      codice di tracciamento inviato dopo la conferma
+                      dell&apos;ordine.
+                    </p>
+                    <p className="mt-2">
+                      <Link
+                        href="/politica-di-spedizione"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                      >
+                        Dettagli di spedizione
+                      </Link>{" "}
+                      ·{" "}
+                      <Link
+                        href="/order-tracking"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                      >
+                        Traccia il tuo ordine
+                      </Link>
+                    </p>
                   </div>
                 </details>
 
@@ -486,7 +514,27 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
-                    Puoi richiedere gratuitamente un reso o un cambio entro 30 giorni dalla consegna.
+                    <p>
+                      Reso entro 14 giorni dalla ricezione, con spedizione di
+                      reso a tuo carico. Prodotti personalizzati: nessun
+                      rimborso, solo sostituzione in caso di nostro errore di
+                      taglia.
+                    </p>
+                    <p className="mt-2">
+                      <Link
+                        href="/resi-e-rimborsi"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                      >
+                        Resi e rimborsi
+                      </Link>{" "}
+                      ·{" "}
+                      <Link
+                        href="/contact"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                      >
+                        Richiedi un reso
+                      </Link>
+                    </p>
                   </div>
                 </details>
 
@@ -497,7 +545,19 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
-                    Pagamenti sicuri con tutte le principali carte mostrate qui sopra.
+                    <p>
+                      Pagamenti sicuri con Apple Pay, MasterCard, PayPal e VISA.
+                      Importi in euro, con conversione automatica della tua
+                      banca.
+                    </p>
+                    <p className="mt-2">
+                      <Link
+                        href="/faq#pagamenti"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                      >
+                        FAQ pagamenti
+                      </Link>
+                    </p>
                   </div>
                 </details>
               </div>

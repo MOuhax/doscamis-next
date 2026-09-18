@@ -87,10 +87,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
             <div className="mb-9">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-coral">
-                You may also like
+                Potrebbe interessarti
               </span>
               <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
-                Related products
+                Prodotti correlati
               </h2>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">

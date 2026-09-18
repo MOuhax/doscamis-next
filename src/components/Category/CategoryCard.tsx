@@ -25,7 +25,7 @@ const cleanText = (value: string | null) =>
 export default function CategoryCard({ category }: Props) {
   const categoryImage = category.image || category.img;
   const description = cleanText(category.description);
-  const productLabel = category._count.products === 1 ? "product" : "products";
+  const productLabel = category._count.products === 1 ? "prodotto" : "prodotti";
 
   return (
     <Link
@@ -70,7 +70,7 @@ export default function CategoryCard({ category }: Props) {
 
         <div className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold text-electric">
           <span>
-            View {category._count.products} {productLabel}
+            Vedi {category._count.products} {productLabel}
           </span>
           <svg
             aria-hidden="true"

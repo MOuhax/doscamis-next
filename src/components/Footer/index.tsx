@@ -14,19 +14,19 @@ const footerGroups = [
   {
     title: "INFO",
     links: [
-      { label: "FAQ", href: "#" },
+      { label: "FAQ", href: "/faq" },
       { label: "Contatti", href: "/contact" },
       { label: "Chi Siamo", href: "/chi-siamo" },
-      { label: "Pagamenti", href: "#" },
+      { label: "Pagamenti", href: "/faq#pagamenti" },
     ],
   },
   {
     title: "LEGALE",
     links: [
-      { label: "Politica di Spedizione", href: "#" },
-      { label: "Resi e Rimborsi", href: "#" },
+      { label: "Politica di Spedizione", href: "/politica-di-spedizione" },
+      { label: "Resi e Rimborsi", href: "/resi-e-rimborsi" },
       { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Conformità GDPR", href: "#" },
+      { label: "Conformità GDPR", href: "/conformita-gdpr" },
     ],
   },
 ];

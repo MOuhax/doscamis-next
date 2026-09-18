@@ -2,46 +2,39 @@ import Image from "next/image";
 import Link from "next/link";
 
 const stats = [
+  { value: "5+ anni", label: "Di esperienza nel settore" },
   { value: "+5000", label: "Clienti soddisfatti" },
-  { value: "Eccellente", label: "Su Trustpilot · 547 recensioni" },
-  { value: "7/7", label: "Supporto via WhatsApp e Instagram" },
+  { value: "Eccellente", label: "Su Trustpilot · recensioni positive" },
   { value: "3×2", label: "Promo attiva + personalizzazione gratuita" },
 ];
 
-const values = [
+const reasons = [
   {
-    title: "Qualità curata",
-    text: "Selezioniamo maglie con tessuti, cuciture e dettagli che si vedono e si sentono. Se non ci convince, non la mettiamo in vendita.",
+    title: "Esperienza",
+    text: "Con oltre 5 anni di esperienza nel settore, conosciamo a fondo le esigenze degli appassionati di calcio come te.",
   },
   {
-    title: "Prezzi onesti",
-    text: "La passione per il calcio non dovrebbe costare una fortuna. Offerte chiare come il 3×2, senza costi nascosti alla cassa.",
+    title: "Qualità",
+    text: "Tutte le nostre maglie sono realizzate con materiali di alta qualità, per offrirti un prodotto resistente e confortevole nel tempo.",
   },
   {
-    title: "Supporto vero",
-    text: "Rispondiamo noi, non un bot: taglie, ordini, spedizioni. Scrivici su WhatsApp o Instagram e ti aiutiamo prima e dopo l'acquisto.",
-  },
-  {
-    title: "Esperienza semplice",
-    text: "Sito chiaro, pagamenti sicuri, tracciamento ordine e personalizzazione gratuita con nome e numero dove disponibile.",
+    title: "Recensioni positive",
+    text: "Migliaia di clienti soddisfatti hanno lasciato recensioni positive sui nostri prodotti e servizi.",
   },
 ];
 
-const steps = [
+const qualityPoints = [
   {
-    n: "01",
-    title: "Scegli la tua maglia",
-    text: "Club, nazionali e edizioni speciali: trova la maglia della tua squadra o del tuo giocatore preferito.",
+    title: "Stessi design, prezzo più accessibile",
+    text: "Stampiamo le maglie con le identiche grafiche ufficiali, usando materiali di ottima qualità.",
   },
   {
-    n: "02",
-    title: "Personalizzala gratis",
-    text: "Nome e numero senza costi extra dove disponibile. Controlla taglie e dettagli nella scheda prodotto.",
+    title: "Controllo rigoroso",
+    text: "Ogni maglia è verificata per garantire stampa precisa, cuciture resistenti e comfort elevato.",
   },
   {
-    n: "03",
-    title: "Ricevila e indossala",
-    text: "Spedizione con tracciamento e assistenza dedicata fino alla consegna. E se qualcosa non va, ci siamo.",
+    title: "Per la vita da tifoso",
+    text: "Ideali per chi vuole sostenere la propria squadra ogni giorno senza rinunciare allo stile.",
   },
 ];
 
@@ -54,24 +47,28 @@ export default function ChiSiamoPage() {
             Chi siamo
           </p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
-            La casa delle maglie, fatta da tifosi
+            Chi siamo?
           </h1>
+          <p className="mt-4 font-display text-xl font-bold uppercase tracking-[-0.02em] text-black">
+            Da oltre 5 anni, vestiamo la passione per il calcio.
+          </p>
           <p className="mt-4 text-base leading-7 text-[#555]">
-            2TSKits nasce da una passione semplice: il calcio. Vogliamo portare
-            ai tifosi italiani maglie di qualità, prezzi onesti e un servizio
-            che risponde davvero.
+            Siamo il tuo negozio di fiducia per le maglie da calcio, dove la
+            qualità incontra lo stile. Offriamo un&apos;ampia selezione di
+            maglie delle tue squadre del cuore, selezionate con cura per
+            garantire la massima soddisfazione dei nostri clienti.
           </p>
         </header>
 
         <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-[#dedede] bg-[#dedede] lg:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label} className="bg-white px-6 py-7">
-              <dt className="order-2 mt-1 text-sm leading-6 text-[#555]">
-                {stat.label}
-              </dt>
-              <dd className="order-1 font-display text-2xl font-extrabold tracking-[-0.02em] text-black sm:text-3xl">
+              <dd className="font-display text-2xl font-extrabold tracking-[-0.02em] text-black sm:text-3xl">
                 {stat.value}
               </dd>
+              <dt className="mt-1 text-sm leading-6 text-[#555]">
+                {stat.label}
+              </dt>
             </div>
           ))}
         </dl>
@@ -89,20 +86,14 @@ export default function ChiSiamoPage() {
             </h2>
             <div className="mt-5 space-y-4 text-base leading-7 text-[#333]">
               <p>
-                2TSKits è nato sui social, tra TikTok e Instagram, condividendo
-                la stessa emozione che provi tu quando arriva una maglia nuova:
-                aprirla, indossarla, sentirti parte della squadra.
+                2TSKits nasce da una passione semplice: il calcio. Da oltre 5
+                anni selezioniamo maglie delle tue squadre del cuore con un
+                solo obiettivo: la massima soddisfazione dei nostri clienti.
               </p>
               <p>
-                Da lì siamo cresciuti grazie al passaparola di oltre 5.000
-                clienti e a centinaia di recensioni con foto, video e
-                valutazioni &ldquo;Eccellente&rdquo; su Trustpilot.
-              </p>
-              <p>
-                Oggi facciamo una cosa sola, ma la facciamo bene: maglie da
-                calcio con qualità controllata, personalizzazione gratuita dove
-                disponibile e assistenza umana prima, durante e dopo
-                l&apos;ordine.
+                Siamo cresciuti grazie al passaparola di migliaia di clienti
+                soddisfatti e alle loro recensioni positive sui nostri prodotti
+                e servizi.
               </p>
             </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -132,49 +123,46 @@ export default function ChiSiamoPage() {
           </div>
         </section>
 
-        <section aria-labelledby="valori-title" className="mt-16 sm:mt-20">
+        <section aria-labelledby="perche-title" className="mt-16 sm:mt-20">
           <h2
-            id="valori-title"
+            id="perche-title"
             className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
           >
-            Cosa ci rende diversi
+            Perché scegliere noi?
           </h2>
-          <ul className="mt-7 grid gap-5 sm:grid-cols-2">
-            {values.map((value) => (
+          <ul className="mt-7 grid gap-5 lg:grid-cols-3">
+            {reasons.map((reason, index) => (
               <li
-                key={value.title}
+                key={reason.title}
                 className="border border-[#dedede] p-6 sm:p-7"
               >
-                <h3 className="text-base font-bold uppercase tracking-[0.08em]">
-                  {value.title}
+                <p className="text-xs font-bold tracking-[0.2em] text-[#888]">
+                  {String(index + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-2 text-base font-bold uppercase tracking-[0.08em]">
+                  {reason.title}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-[#555]">
-                  {value.text}
+                  {reason.text}
                 </p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="come-funziona-title" className="mt-16 sm:mt-20">
+        <section aria-labelledby="qualita-title" className="mt-16 sm:mt-20">
           <h2
-            id="come-funziona-title"
+            id="qualita-title"
             className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
           >
-            Come funziona
+            Maglie di alta qualità
           </h2>
           <ol className="mt-7 grid gap-5 lg:grid-cols-3">
-            {steps.map((step) => (
-              <li
-                key={step.n}
-                className="border-t-2 border-black pt-5"
-              >
-                <p className="text-xs font-bold tracking-[0.2em] text-[#888]">
-                  {step.n}
-                </p>
-                <h3 className="mt-2 text-lg font-bold">{step.title}</h3>
+            {qualityPoints.map((point) => (
+              <li key={point.title} className="border-t-2 border-black pt-5">
+                <h3 className="text-lg font-bold">{point.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-[#555]">
-                  {step.text}
+                  {point.text}
                 </p>
               </li>
             ))}

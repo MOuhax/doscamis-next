@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { after, NextRequest, NextResponse } from "next/server";
 import { PaymentMethod, Prisma } from "@prisma/client";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
+import { parseAttribution } from "@/lib/attribution-server";
 import { sendNewOrderEmails } from "@/lib/orderEmail";
 import { prisma } from "@/lib/prismaDB";
 
@@ -147,6 +148,7 @@ export async function POST(request: NextRequest) {
     const total = Math.max(0, subtotal - discount) + shipping;
     const paymentMethod = body.payment === "bank" ? PaymentMethod.BANK : PaymentMethod.CASH;
     const orderNumber = `2TS-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`;
+    const attribution = parseAttribution(body);
 
     const order = await prisma.$transaction(async (tx) => {
       for (const [productId, requestedQuantity] of [...quantities.entries()].sort(([a], [b]) => a.localeCompare(b))) {
@@ -179,6 +181,7 @@ export async function POST(request: NextRequest) {
           country,
           postcode,
           notes: text(body.notes, 2000) || null,
+          ...attribution,
           items: {
             create: pricedItems.map((item) => ({
               ...item,

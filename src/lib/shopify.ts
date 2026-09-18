@@ -16,7 +16,9 @@ export const priceKey = (price: number) => price.toFixed(2);
 
 export function getShopifyPriceVariantMap() {
   const configured = process.env.SHOPIFY_PRICE_VARIANT_MAP;
-  if (!configured) return DEFAULT_PRICE_VARIANT_MAP;
+  if (!configured?.trim()) {
+    return DEFAULT_PRICE_VARIANT_MAP;
+  }
 
   let parsed: unknown;
   try {
@@ -37,6 +39,9 @@ export function getShopifyPriceVariantMap() {
       throw new Error("SHOPIFY_PRICE_VARIANT_MAP contains an invalid price or variant ID.");
     }
     result[priceKey(price)] = variantId;
+  }
+  if (Object.keys(result).length === 0) {
+    throw new Error("SHOPIFY_PRICE_VARIANT_MAP is empty.");
   }
   return result;
 }

@@ -101,6 +101,14 @@ model Order {
   shopifyPayload            Json?
   customerIp                String?
   totalMatched              Boolean?
+  source                    String?       @default("direct")
+  utmSource                 String?
+  utmMedium                 String?
+  utmCampaign               String?
+  utmTerm                   String?
+  utmContent                String?
+  referrer                  String?       @db.Text
+  landingPage               String?       @db.Text
   paidAt                    DateTime?
   recoverySentAt            DateTime?
   recoveryStep              Int           @default(0)
@@ -119,6 +127,7 @@ model Order {
   @@index([email])
   @@index([createdAt])
   @@index([userId])
+  @@index([source])
 }
 
 model OrderItem {
