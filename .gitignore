@@ -41,5 +41,8 @@ next-env.d.ts
 .xata
 .xatarc
 
+# Local catalog migration previews and backups
+/catalog-backups/
+
 
 .env

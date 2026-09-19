@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { after, NextRequest, NextResponse } from "next/server";
 import { OrderStatus } from "@prisma/client";
 import { isAdminEmail } from "@/lib/admin";
+import { syncProcessingOrderToAirtable } from "@/lib/airtable";
 import { authOptions } from "@/lib/auth";
 import { sendOrderStatusEmail } from "@/lib/orderEmail";
 import { prisma } from "@/lib/prismaDB";
@@ -26,7 +27,10 @@ export async function PATCH(
     include: { items: { select: { productId: true, quantity: true } } },
   });
   if (!current) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  if (current.status === body.status) return NextResponse.json({ order: { id: current.id, status: current.status } });
+  if (current.status === body.status) {
+    if (current.status === "PROCESSING") after(() => syncProcessingOrderToAirtable(current.id));
+    return NextResponse.json({ order: { id: current.id, status: current.status } });
+  }
 
   const nextStatus: OrderStatus = body.status;
   const productQuantities = new Map<string, number>();
@@ -62,7 +66,12 @@ export async function PATCH(
       });
     });
 
-    after(() => sendOrderStatusEmail(order));
+    after(async () => {
+      await Promise.allSettled([
+        sendOrderStatusEmail(order),
+        ...(order.status === "PROCESSING" ? [syncProcessingOrderToAirtable(order.id)] : []),
+      ]);
+    });
     return NextResponse.json({ order });
   } catch (error) {
     const message = error instanceof Error && error.message === "Not enough stock to reopen this order."

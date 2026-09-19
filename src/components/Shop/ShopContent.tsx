@@ -39,10 +39,31 @@ export default function ShopContent({
     searchParams.category || ""
   );
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<string>(searchParams.sort || "newest");
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
   const [isLoading, setIsLoading] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  const allSizes = useMemo(() => {
+    const preferredOrder = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+    return Array.from(new Set(
+      initialProducts.flatMap((product) =>
+        product.productVariants
+          .map((variant) => variant.size)
+          .filter((size) => size && size.toLowerCase() !== "default"),
+      ),
+    )).sort((a, b) => {
+      const aIndex = preferredOrder.indexOf(a);
+      const bIndex = preferredOrder.indexOf(b);
+      if (aIndex !== -1 || bIndex !== -1) {
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
+        return aIndex - bIndex;
+      }
+      return a.localeCompare(b, "it", { numeric: true });
+    });
+  }, [initialProducts]);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
@@ -59,6 +80,13 @@ export default function ShopContent({
     if (selectedTags.length > 0) {
       result = result.filter((product) =>
         selectedTags.every((tag) => product.tags?.includes(tag))
+      );
+    }
+
+    // A product may match any of the selected available sizes.
+    if (selectedSizes.length > 0) {
+      result = result.filter((product) =>
+        product.productVariants.some((variant) => selectedSizes.includes(variant.size)),
       );
     }
 
@@ -98,7 +126,7 @@ export default function ShopContent({
     }
 
     return result;
-  }, [initialProducts, selectedCategory, selectedTags, sortBy]);
+  }, [initialProducts, selectedCategory, selectedTags, selectedSizes, sortBy]);
 
   // Get visible products (infinite scroll)
   const visibleProducts = filteredProducts.slice(0, visibleCount);
@@ -147,6 +175,13 @@ export default function ShopContent({
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
 
+  const handleSizeToggle = (size: string) => {
+    setSelectedSizes((current) =>
+      current.includes(size) ? current.filter((item) => item !== size) : [...current, size],
+    );
+    setVisibleCount(PRODUCTS_PER_LOAD);
+  };
+
   const handleSortChange = (sort: string) => {
     setSortBy(sort);
     setVisibleCount(PRODUCTS_PER_LOAD);
@@ -155,6 +190,7 @@ export default function ShopContent({
   const clearFilters = () => {
     setSelectedCategory("");
     setSelectedTags([]);
+    setSelectedSizes([]);
     setSortBy("newest");
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
@@ -170,6 +206,9 @@ export default function ShopContent({
           allTags={allTags}
           selectedTags={selectedTags}
           onTagToggle={handleTagToggle}
+          allSizes={allSizes}
+          selectedSizes={selectedSizes}
+          onSizeToggle={handleSizeToggle}
           onClearFilters={clearFilters}
         />
       </div>

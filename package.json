@@ -14,6 +14,8 @@
     "import:woo": "npx ts-node --transpile-only scripts/import-woocommerce.ts",
     "seed:serie-a": "npx ts-node --transpile-only scripts/seed-serie-a-2026-27.ts",
     "algolia:reindex": "npx ts-node --transpile-only --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' scripts/reindex-algolia.ts",
+    "catalog:phase1": "npx ts-node --transpile-only --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' scripts/cleanup-catalog-phase1.ts",
+    "catalog:phase1:apply": "npm run catalog:phase1 -- --apply",
     "migrate:serie-a-images": "npx ts-node --transpile-only scripts/migrate-serie-a-to-cloudinary.ts"
   },
   "dependencies": {

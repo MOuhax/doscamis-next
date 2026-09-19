@@ -31,7 +31,15 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     || product.productVariants[0]?.image;
 
   const currentPrice = product.discountedPrice ?? product.price;
-  const description = product.shortDescription || `Acquista ${product.title} su 2TSKits. Kit calcio di alta qualità a €${currentPrice.toFixed(2)}. Spedizione veloce in Italia.`;
+  const categoryName = product.category?.title || "Kit Calcio";
+
+  // Generate rich meta description (120-160 chars)
+  // Always generate a proper description, even if shortDescription exists but is too short
+  const shortDesc = product.shortDescription?.trim() || "";
+  const description = shortDesc.length >= 80
+    ? shortDesc
+    : `Acquista ${product.title} su 2TSKits. Maglia ${categoryName} replica di alta qualità a €${currentPrice.toFixed(2)}. Spedizione gratuita in Italia, reso facile. Taglie S-XXL disponibili.`;
+
   const canonicalUrl = `${SITE_URL}/products/${slug}`;
 
   return {

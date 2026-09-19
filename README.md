@@ -77,6 +77,9 @@ SHOPIFY_REQUIRE_EMAIL_MATCH="true"
 SHOPIFY_REQUIRE_TOTAL_MATCH="false"
 SHOPIFY_TOTAL_TOLERANCE="0.01"
 SHOPIFY_MATCH_WINDOW_MINUTES="60"
+AIRTABLE_TOKEN="your_new_airtable_personal_access_token"
+AIRTABLE_BASE_ID="your_airtable_base_id"
+AIRTABLE_TABLE="Orders"
 CART_RECOVERY_DELAY_MINUTES="10"
 CRON_SECRET="use-a-random-string-at-least-16-characters"
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your_cloudinary_cloud_name"
@@ -100,6 +103,14 @@ https://your-site.example/api/shopify/webhook
 ```
 
 The webhook verifies `X-Shopify-Hmac-Sha256`, matches the pending order by its `woo_order_id` checkout attribute, and falls back to email, IP, and total within `SHOPIFY_MATCH_WINDOW_MINUTES`. It accepts `orders/paid`, plus paid or authorized `orders/create` events, and copies Shopify customer, delivery, and payment metadata onto the local order. Paid notifications are idempotent and are sent only after payment is verified.
+
+### Airtable shipping sync
+
+Orders are sent to the existing Airtable table when their status becomes `PROCESSING`, whether that happens from a Shopify paid webhook or from the admin dashboard. The sync creates one record per order item using the same columns as the former WooCommerce plugin.
+
+No Airtable schema change is required. The existing fields are used: `Order ID`, `Product`, `Image`, `Quantity`, `Customer Name`, `Phone Number`, `Address`, `Status`, `Size`, `Name`, and `Number`. The personal access token needs record write access to the selected base.
+
+Run `npm run db:push` against each environment after pulling this change so the database has the Airtable sync tracking columns.
 
 To send the optional one-time abandoned-cart reminder, schedule an authenticated GET request to `/api/shopify/recover-carts` every 5–10 minutes with this header:
 

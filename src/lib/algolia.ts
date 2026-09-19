@@ -59,6 +59,25 @@ function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))];
 }
 
+function isPlaceholderVariantValue(value: string) {
+  return /^(?:default|image\s*\d+)$/i.test(value.trim());
+}
+
+const productSearchSynonyms = [
+  { objectID: "kit-terms", type: "synonym" as const, synonyms: ["maglia", "jersey", "shirt", "kit"] },
+  { objectID: "goalkeeper", type: "synonym" as const, synonyms: ["portiere", "goalkeeper", "gk"] },
+  { objectID: "kids", type: "synonym" as const, synonyms: ["bambino", "bambini", "kids", "junior"] },
+  { objectID: "home", type: "synonym" as const, synonyms: ["casa", "home", "prima maglia"] },
+  { objectID: "away", type: "synonym" as const, synonyms: ["trasferta", "away", "seconda maglia"] },
+  { objectID: "third", type: "synonym" as const, synonyms: ["terza", "third", "3rd"] },
+  { objectID: "inter", type: "synonym" as const, synonyms: ["inter", "inter milan", "internazionale"] },
+  { objectID: "milan", type: "synonym" as const, synonyms: ["milan", "ac milan"] },
+  { objectID: "psg", type: "synonym" as const, synonyms: ["psg", "paris saint germain", "paris saint-germain"] },
+  { objectID: "barcelona", type: "synonym" as const, synonyms: ["barcellona", "barcelona", "barca"] },
+  { objectID: "bayern", type: "synonym" as const, synonyms: ["bayern monaco", "bayern munich", "bayern"] },
+  { objectID: "long-sleeve", type: "synonym" as const, synonyms: ["manica lunga", "long sleeve", "long sleeves"] },
+];
+
 export function productToAlgoliaRecord(
   product: SearchProduct,
 ): AlgoliaProductRecord {
@@ -83,8 +102,10 @@ export function productToAlgoliaRecord(
       product.productImages[0]?.url ??
       defaultVariant?.image ??
       "/images/no-image.svg",
-    colors: unique(product.productVariants.map((variant) => variant.color)),
-    sizes: unique(product.productVariants.map((variant) => variant.size)),
+    colors: unique(product.productVariants.map((variant) => variant.color))
+      .filter((value) => !isPlaceholderVariantValue(value)),
+    sizes: unique(product.productVariants.map((variant) => variant.size))
+      .filter((value) => !isPlaceholderVariantValue(value)),
   };
 }
 
@@ -138,10 +159,21 @@ export async function rebuildAlgoliaProductIndex() {
       "unordered(colors)",
       "unordered(sizes)",
     ],
-    attributesForFaceting: ["filterOnly(categorySlug)", "filterOnly(quantity)"],
+    attributesForFaceting: [
+      "searchable(category)",
+      "filterOnly(categorySlug)",
+      "searchable(tags)",
+      "searchable(sizes)",
+      "searchable(colors)",
+      "filterOnly(quantity)",
+    ],
     customRanking: ["desc(quantity)"],
     attributesToSnippet: ["shortDescription:18"],
     typoTolerance: true,
+  });
+
+  await index.saveSynonyms(productSearchSynonyms, {
+    replaceExistingSynonyms: true,
   });
 
   await index.clearObjects().wait();

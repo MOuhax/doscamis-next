@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { syncProcessingOrderToAirtable } from "@/lib/airtable";
 import { prisma } from "@/lib/prismaDB";
 import { envFlag, verifyShopifyWebhook } from "@/lib/shopify";
 import { sendShopifyPaidEmails } from "@/lib/shopifyEmail";
@@ -108,9 +109,12 @@ export async function POST(request: NextRequest) {
   if (incomingShopifyOrderId) {
     const alreadyProcessed = await prisma.order.findFirst({
       where: { paymentMethod: "SHOPIFY", shopifyOrderId: incomingShopifyOrderId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, airtableSyncedAt: true },
     });
     if (alreadyProcessed && alreadyProcessed.status !== "PENDING") {
+      if (alreadyProcessed.status === "PROCESSING" && !alreadyProcessed.airtableSyncedAt) {
+        after(() => syncProcessingOrderToAirtable(alreadyProcessed.id));
+      }
       return NextResponse.json({ ok: true, orderId: alreadyProcessed.id, status: alreadyProcessed.status, duplicate: true });
     }
     if (alreadyProcessed) knownPendingId = alreadyProcessed.id;
@@ -204,25 +208,30 @@ export async function POST(request: NextRequest) {
     data: { ...metadata, status: "PROCESSING", paidAt },
     include: { items: true },
   });
-  after(() => sendShopifyPaidEmails({
-    email: updated.email,
-    currency: updated.currency,
-    total: updated.total,
-    cart: updated.items.map((item) => ({
-      name: item.name,
-      quantity: item.quantity,
-      unitPrice: Number(item.unitPrice),
-      size: item.size,
-      color: item.color,
-      customName: item.customName,
-      customNumber: item.customNumber,
-      image: item.image,
-      slug: item.slug,
-    })),
-    shopifyCheckoutUrl: updated.shopifyCheckoutUrl ?? "",
-    shopifyOrderName: updated.shopifyOrderName,
-    shopifyOrderStatusUrl: updated.shopifyOrderStatusUrl,
-  }));
+  after(async () => {
+    await Promise.allSettled([
+      sendShopifyPaidEmails({
+        email: updated.email,
+        currency: updated.currency,
+        total: updated.total,
+        cart: updated.items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: Number(item.unitPrice),
+          size: item.size,
+          color: item.color,
+          customName: item.customName,
+          customNumber: item.customNumber,
+          image: item.image,
+          slug: item.slug,
+        })),
+        shopifyCheckoutUrl: updated.shopifyCheckoutUrl ?? "",
+        shopifyOrderName: updated.shopifyOrderName,
+        shopifyOrderStatusUrl: updated.shopifyOrderStatusUrl,
+      }),
+      syncProcessingOrderToAirtable(updated.id),
+    ]);
+  });
 
   return NextResponse.json({ ok: true, orderId: updated.id, status: updated.status, markedPaid: true });
 }

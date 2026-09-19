@@ -114,6 +114,9 @@ model Order {
   recoveryStep              Int           @default(0)
   nextRecoveryAt            DateTime?
   stockReleasedAt           DateTime?
+  airtableSyncStartedAt     DateTime?
+  airtableSyncedAt          DateTime?
+  airtableSyncError         String?       @db.Text
   userId                    String?
   user                      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   items                     OrderItem[]

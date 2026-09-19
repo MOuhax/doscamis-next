@@ -19,6 +19,9 @@ type Props = {
   allTags: string[];
   selectedTags: string[];
   onTagToggle: (tag: string) => void;
+  allSizes: string[];
+  selectedSizes: string[];
+  onSizeToggle: (size: string) => void;
   onClearFilters: () => void;
 };
 
@@ -37,12 +40,12 @@ const CATEGORY_GROUPS: { title: string; icon: string; slugs: string[] }[] = [
   {
     title: "Prodotti",
     icon: "👕",
-    slugs: ["completi-corti", "completi-lunghi", "completini-bambino", "set-training-kit"],
+    slugs: ["completi-corti", "completi-lunghi", "completini-bambino", "kids", "set-training-kit", "tute", "player-version"],
   },
   {
     title: "Speciali",
     icon: "✨",
-    slugs: ["retro", "special-edition", "2tskits-x-brands"],
+    slugs: ["retro", "special-edition", "best-seller", "2tskits-x-corteiz", "2tskits-x-hello-kitty", "2tskits-x-stussy"],
   },
 ];
 
@@ -80,12 +83,25 @@ const TAG_GROUPS: { title: string; icon: string; keywords: string[] }[] = [
     icon: "🏷️",
     keywords: ["world-cup", "europei", "champions", "serie-a", "premier-league"],
   },
+  {
+    title: "Destinatario",
+    icon: "🧒",
+    keywords: ["kids", "bambino", "junior", "adult"],
+  },
+  {
+    title: "Edizione",
+    icon: "⭐",
+    keywords: ["player-version", "replica", "retro", "special-edition"],
+  },
 ];
 
 function categorizeTag(tag: string): string {
-  const tagLower = tag.toLowerCase();
+  const tagLower = tag.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const group of TAG_GROUPS) {
-    if (group.keywords.some((kw) => tagLower.includes(kw) || kw.includes(tagLower))) {
+    if (group.keywords.some((keyword) => {
+      const normalizedKeyword = keyword.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return tagLower.includes(normalizedKeyword) || normalizedKeyword.includes(tagLower);
+    })) {
       return group.title;
     }
   }
@@ -99,6 +115,9 @@ export default function ShopSidebar({
   allTags,
   selectedTags,
   onTagToggle,
+  allSizes,
+  selectedSizes,
+  onSizeToggle,
   onClearFilters,
 }: Props) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -165,7 +184,7 @@ export default function ShopSidebar({
     return groups;
   }, [categories]);
 
-  const hasActiveFilters = selectedCategory || selectedTags.length > 0;
+  const hasActiveFilters = selectedCategory || selectedTags.length > 0 || selectedSizes.length > 0;
 
   const sidebarContent = (
     <div className="space-y-4">
@@ -205,6 +224,15 @@ export default function ShopSidebar({
                 >
                   ×
                 </button>
+              </span>
+            ))}
+            {selectedSizes.map((size) => (
+              <span
+                key={size}
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-[#1D2939] text-white rounded-full"
+              >
+                Taglia {size}
+                <button onClick={() => onSizeToggle(size)} className="hover:text-red-300">×</button>
               </span>
             ))}
           </div>
@@ -330,6 +358,32 @@ export default function ShopSidebar({
           </div>
         );
       })}
+
+      {allSizes.length > 0 && (
+        <div className="bg-white border rounded-xl border-gray-3 overflow-hidden">
+          <div className="p-4">
+            <div className="flex items-center gap-2">
+              <span>📐</span>
+              <h3 className="text-sm font-bold text-dark">Taglia disponibile</h3>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {allSizes.map((size) => (
+                <button
+                  key={size}
+                  onClick={() => onSizeToggle(size)}
+                  className={`min-w-10 px-2.5 py-1.5 text-xs font-medium rounded border transition-colors ${
+                    selectedSizes.includes(size)
+                      ? "bg-[#1D2939] text-white border-[#1D2939]"
+                      : "bg-white text-gray-600 border-gray-300 hover:border-gray-400"
+                  }`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -356,7 +410,7 @@ export default function ShopSidebar({
         Filtri
         {hasActiveFilters && (
           <span className="px-1.5 py-0.5 text-xs font-bold bg-[#1D2939] text-white rounded-full">
-            {(selectedCategory ? 1 : 0) + selectedTags.length}
+            {(selectedCategory ? 1 : 0) + selectedTags.length + selectedSizes.length}
           </span>
         )}
       </button>
