@@ -44,7 +44,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Your cart is empty or contains too many items." }, { status: 400 });
     }
 
-    const existing = await prisma.order.findUnique({ where: { checkoutToken } });
+    // Keep checkout independent from unrelated Order fields. Selecting the full
+    // model makes this endpoint fail during a rolling deploy when a new nullable
+    // column has not reached the database yet.
+    const existing = await prisma.order.findUnique({
+      where: { checkoutToken },
+      select: {
+        email: true,
+        paymentMethod: true,
+        shopifyCheckoutUrl: true,
+        orderNumber: true,
+      },
+    });
     if (existing) {
       if (existing.email !== email || existing.paymentMethod !== PaymentMethod.SHOPIFY || !existing.shopifyCheckoutUrl) {
         return NextResponse.json({ error: "This checkout session has already been used." }, { status: 409 });
@@ -152,6 +163,7 @@ export async function POST(request: NextRequest) {
             lineTotal: money(item.lineTotal),
           })) },
         },
+        select: { orderNumber: true },
       });
     });
 
