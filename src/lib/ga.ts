@@ -17,8 +17,11 @@ export type GAItem = {
   quantity: number;
 };
 
+import { hasMarketingConsent } from "@/lib/consent";
+
 export function trackGAEvent(eventName: string, params?: Record<string, unknown>): void {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (!hasMarketingConsent()) return;
   try {
     window.gtag("event", eventName, params ?? {});
   } catch {

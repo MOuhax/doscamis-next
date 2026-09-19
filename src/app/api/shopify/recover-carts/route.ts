@@ -93,6 +93,8 @@ export async function GET(request: NextRequest) {
           color: item.color,
           customName: item.customName,
           customNumber: item.customNumber,
+          image: item.image,
+          slug: item.slug,
         })),
         shopifyCheckoutUrl: recoveryUrl,
         isExitIntent: order.paymentMethod === "EXIT_INTENT",

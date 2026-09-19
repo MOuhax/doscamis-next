@@ -57,8 +57,11 @@ export function getMetaCookies(): { fbc?: string; fbp?: string } {
   };
 }
 
+import { hasMarketingConsent } from "@/lib/consent";
+
 // Check if pixel is loaded
 function isPixelReady(): boolean {
+  if (!hasMarketingConsent()) return false;
   return typeof window !== "undefined" && typeof window.fbq === "function";
 }
 
@@ -95,6 +98,7 @@ export async function sendServerEvent(
   eventId: string,
   customData?: Record<string, unknown>
 ): Promise<void> {
+  if (!hasMarketingConsent()) return;
   try {
     const { fbc, fbp } = getMetaCookies();
 

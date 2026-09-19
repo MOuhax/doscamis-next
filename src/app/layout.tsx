@@ -1,8 +1,9 @@
 import "./css/style.css";
 import { Metadata } from "next";
 import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
-import { GoogleTagManager, GoogleAnalytics } from '@next/third-parties/google';
 import { DM_Sans } from 'next/font/google'
+import ConsentAnalytics from "@/components/Providers/ConsentAnalytics";
+import CookieConsent from "@/components/Common/CookieConsent";
 
 const dm_sans = DM_Sans({
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
@@ -36,12 +37,12 @@ export default async function RootLayout({
   const seoSettings = await getSeoSettings();
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-QNV4N075JR";
   return (
-    <html lang="en">
+    <html lang="it">
       <body suppressHydrationWarning={true} className={dm_sans.variable}>
         {children}
-        {seoSettings?.gtmId && <GoogleTagManager gtmId={seoSettings.gtmId} />}
+        <CookieConsent />
+        <ConsentAnalytics gaId={gaId} gtmId={seoSettings?.gtmId ?? undefined} />
       </body>
-      <GoogleAnalytics gaId={gaId} />
     </html>
   );
 }

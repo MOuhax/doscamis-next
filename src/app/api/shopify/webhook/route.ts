@@ -216,9 +216,12 @@ export async function POST(request: NextRequest) {
       color: item.color,
       customName: item.customName,
       customNumber: item.customNumber,
+      image: item.image,
+      slug: item.slug,
     })),
     shopifyCheckoutUrl: updated.shopifyCheckoutUrl ?? "",
     shopifyOrderName: updated.shopifyOrderName,
+    shopifyOrderStatusUrl: updated.shopifyOrderStatusUrl,
   }));
 
   return NextResponse.json({ ok: true, orderId: updated.id, status: updated.status, markedPaid: true });

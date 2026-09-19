@@ -1,25 +1,37 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { trackPageView, sendServerEvent, generateEventId } from "@/lib/meta-pixel";
+import { CONSENT_EVENT, hasMarketingConsent, type ConsentStatus } from "@/lib/consent";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 export default function MetaPixelProvider() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [consented, setConsented] = useState(false);
 
-  // Track PageView on route changes (SPA navigation)
   useEffect(() => {
+    setConsented(hasMarketingConsent());
+    const onChange = (e: Event) => {
+      setConsented((e as CustomEvent<ConsentStatus>).detail === "accepted");
+    };
+    window.addEventListener(CONSENT_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+  }, []);
+
+  // Track PageView on route changes (SPA navigation) — only with consent
+  useEffect(() => {
+    if (!consented) return;
     // Skip initial load (handled by inline script)
     const eventId = generateEventId();
     trackPageView();
     sendServerEvent("PageView", eventId);
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, consented]);
 
-  if (!PIXEL_ID) {
+  if (!PIXEL_ID || !consented) {
     console.warn("Meta Pixel ID not configured");
     return null;
   }

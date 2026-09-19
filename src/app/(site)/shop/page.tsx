@@ -5,9 +5,29 @@ import ShopContent from "@/components/Shop/ShopContent";
 // Force dynamic rendering to bypass cache
 export const dynamic = "force-dynamic";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+
 export const metadata: Metadata = {
-  title: "Shop | Browse All Products",
-  description: "Browse our collection of products. Find the best deals and latest arrivals.",
+  title: "Shop | Tutti i Kit Calcio | 2TSKits",
+  description:
+    "Sfoglia la nostra collezione completa di kit calcio. Maglie delle migliori squadre a prezzi accessibili con spedizione gratuita in Italia.",
+  alternates: {
+    canonical: `${SITE_URL}/shop`,
+  },
+  openGraph: {
+    title: "Shop | Tutti i Kit Calcio | 2TSKits",
+    description:
+      "Oltre 1000 kit calcio disponibili. Trova la maglia della tua squadra del cuore.",
+    url: `${SITE_URL}/shop`,
+    siteName: "2TSKits",
+    type: "website",
+    locale: "it_IT",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shop | 2TSKits",
+    description: "Sfoglia tutti i kit calcio disponibili su 2TSKits.",
+  },
 };
 
 type SearchParams = {

@@ -325,7 +325,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
 
               <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
                 <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Spedizione gratis</li>
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso gratuito entro 30 gg</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso gratuito entro 15 gg</li>
               </ul>
 
               <div className="mt-5 rounded-lg border border-[#9ee8bf] bg-[#edf9f2] px-4 py-4 text-[#09ad59]">

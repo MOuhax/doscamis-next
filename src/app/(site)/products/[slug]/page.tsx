@@ -2,12 +2,15 @@ import ProductItem from "@/components/Common/ProductItem";
 import ProductDetails, {
   ProductDetailsData,
 } from "@/components/ProductDetails/ProductDetails";
+import ProductSchema from "@/components/SEO/ProductSchema";
 import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/get-api-data/product";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -20,21 +23,37 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = await getProductBySlug(slug);
 
   if (!product?.id) {
-    return { title: "Product not found" };
+    return { title: "Prodotto non trovato | 2TSKits" };
   }
 
   const image = product.productImages?.[0]?.url
     || product.productVariants.find((variant) => variant.isDefault)?.image
     || product.productVariants[0]?.image;
 
+  const currentPrice = product.discountedPrice ?? product.price;
+  const description = product.shortDescription || `Acquista ${product.title} su 2TSKits. Kit calcio di alta qualità a €${currentPrice.toFixed(2)}. Spedizione veloce in Italia.`;
+  const canonicalUrl = `${SITE_URL}/products/${slug}`;
+
   return {
-    title: product.title,
-    description: product.shortDescription,
+    title: `${product.title} | 2TSKits`,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title: product.title,
-      description: product.shortDescription,
+      title: `${product.title} | 2TSKits`,
+      description,
+      url: canonicalUrl,
+      siteName: "2TSKits",
+      images: image ? [{ url: image, alt: product.title }] : [],
+      type: "website", // Note: Next.js doesn't support og:type "product", but JSON-LD handles this
+      locale: "it_IT",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.title} | 2TSKits`,
+      description,
       images: image ? [image] : [],
-      type: "website",
     },
   };
 }
@@ -80,6 +99,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
+      <ProductSchema product={productData} siteUrl={SITE_URL} />
       <ProductDetails product={productData} />
 
       {relatedProducts.length > 0 && (

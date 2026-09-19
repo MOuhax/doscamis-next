@@ -7,6 +7,7 @@ import NextTopLoader from "nextjs-toploader";
 import MainHeader from "@/components/Header/MainHeader";
 import { getHeaderSettings } from "@/get-api-data/header-setting";
 import Breadcrumb from "@/components/Common/Breadcrumb";
+import OrganizationSchema from "@/components/SEO/OrganizationSchema";
 
 export default async function SiteLayout({
   children,
@@ -16,6 +17,7 @@ export default async function SiteLayout({
   const headerSettingData = await getHeaderSettings();
   return (
     <div>
+      <OrganizationSchema />
       <PreLoader />
       <>
         <Providers>

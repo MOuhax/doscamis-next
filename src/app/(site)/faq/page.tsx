@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import FaqPage from "@/components/Faq/FaqPage";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+
 export const metadata: Metadata = {
-  title: "FAQ | 2TSKits",
+  title: "FAQ | Domande Frequenti | 2TSKits",
   description:
     "Domande frequenti 2TSKits: spedizione express gratuita, tempi di consegna, resi entro 14 giorni, metodi di pagamento e gestione ordini.",
   alternates: {
-    canonical: "/faq",
+    canonical: `${SITE_URL}/faq`,
   },
   openGraph: {
-    title: "FAQ | 2TSKits",
+    title: "FAQ | Domande Frequenti | 2TSKits",
     description:
       "Spedizioni, resi e cambi, pagamenti e ordini: tutte le risposte.",
+    url: `${SITE_URL}/faq`,
+    siteName: "2TSKits",
     type: "website",
     locale: "it_IT",
   },

@@ -4,9 +4,24 @@ import { prisma } from "@/lib/prismaDB";
 
 export const dynamic = "force-dynamic";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+
 export const metadata: Metadata = {
-  title: "Shop by Category | 2TSKits",
-  description: "Browse every 2TSKits collection and find your next kit.",
+  title: "Categorie | Tutte le Collezioni | 2TSKits",
+  description:
+    "Esplora tutte le collezioni 2TSKits. Kit calcio per squadra, campionato e stile. Trova la maglia perfetta per te.",
+  alternates: {
+    canonical: `${SITE_URL}/categories`,
+  },
+  openGraph: {
+    title: "Categorie | Tutte le Collezioni | 2TSKits",
+    description:
+      "Sfoglia tutte le categorie di kit calcio disponibili su 2TSKits.",
+    url: `${SITE_URL}/categories`,
+    siteName: "2TSKits",
+    type: "website",
+    locale: "it_IT",
+  },
 };
 
 export default async function CategoriesPage() {
@@ -36,25 +51,25 @@ export default async function CategoriesPage() {
         <header className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-coral">
-              All collections
+              Tutte le collezioni
             </p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Shop by category
+              Sfoglia per categoria
             </h1>
             <p className="mt-4 text-base leading-7 text-slate">
-              Explore every collection and find the styles made for you.
+              Esplora ogni collezione e trova lo stile perfetto per te.
             </p>
           </div>
 
           <div className="flex gap-6 rounded-xl border border-gray-3 bg-gray-1 px-5 py-3">
             <div>
               <p className="font-display text-xl font-bold text-ink">{categories.length}</p>
-              <p className="text-xs text-slate">Categories</p>
+              <p className="text-xs text-slate">Categorie</p>
             </div>
             <div className="w-px bg-gray-3" aria-hidden="true" />
             <div>
               <p className="font-display text-xl font-bold text-ink">{totalProducts}</p>
-              <p className="text-xs text-slate">Products</p>
+              <p className="text-xs text-slate">Prodotti</p>
             </div>
           </div>
         </header>
@@ -67,9 +82,9 @@ export default async function CategoriesPage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-20 text-center">
-            <h2 className="text-xl font-semibold text-ink">No categories yet</h2>
+            <h2 className="text-xl font-semibold text-ink">Nessuna categoria</h2>
             <p className="mt-2 text-sm text-slate">
-              Collections will appear here as soon as they are added.
+              Le collezioni appariranno qui non appena saranno aggiunte.
             </p>
           </div>
         )}

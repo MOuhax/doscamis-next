@@ -6,6 +6,16 @@ import { useState } from "react";
 
 const statuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
 
+// PROCESSING = paid. Colors let paid orders stand out at a glance.
+const statusStyles: Record<OrderStatus, string> = {
+  PENDING: "border-yellow-500 bg-yellow-50 text-yellow-500",
+  CONFIRMED: "border-blue bg-blue-light-5 text-blue-dark",
+  PROCESSING: "border-success-500 bg-success-50 text-success-500",
+  SHIPPED: "border-electric bg-[#eef0ff] text-electric",
+  DELIVERED: "border-charcoal bg-charcoal text-white",
+  CANCELLED: "border-red-500 bg-red-50 text-red-600",
+};
+
 export default function OrderStatusSelect({ id, status }: { id: string; status: OrderStatus }) {
   const router = useRouter();
   const [value, setValue] = useState(status);
@@ -41,7 +51,7 @@ export default function OrderStatusSelect({ id, status }: { id: string; status: 
       value={value}
       disabled={saving}
       onChange={(event) => update(event.target.value as OrderStatus)}
-      className="h-10 min-w-36 border border-gray-3 bg-white px-3 text-xs font-bold tracking-wide text-charcoal disabled:opacity-60"
+      className={`h-10 min-w-36 border px-3 text-xs font-bold tracking-wide disabled:opacity-60 ${statusStyles[value]}`}
       >
         {statuses.map((entry) => <option key={entry}>{entry}</option>)}
       </select>
