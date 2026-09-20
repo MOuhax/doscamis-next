@@ -43,11 +43,11 @@ export default async function ShopPage({
 }) {
   const params = await searchParams;
 
-  // Fetch products directly (bypassing cache)
-  // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
+  // Fetch products directly (bypassing cache). The client applies the curated
+  // shop order, while this keeps the unmodified result useful as a recent-first fallback.
   const rawProducts = await prisma.product.findMany({
     where: { isActive: true },
-    orderBy: { updatedAt: "asc" },
+    orderBy: { createdAt: "desc" },
     select: {
       id: true,
       title: true,
@@ -56,6 +56,7 @@ export default async function ShopPage({
       discountedPrice: true,
       slug: true,
       quantity: true,
+      createdAt: true,
       updatedAt: true,
       tags: true,
       category: {

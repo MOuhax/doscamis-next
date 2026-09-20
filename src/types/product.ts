@@ -12,6 +12,7 @@ export type Product = {
   discountedPrice?: number | null;
   slug: string;
   quantity: number;
+  createdAt?: Date;
   updatedAt: Date;
   reviews: number;
   shortDescription: string;

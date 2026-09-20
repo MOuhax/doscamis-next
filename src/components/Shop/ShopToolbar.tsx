@@ -7,7 +7,7 @@ type Props = {
 };
 
 const sortOptions = [
-  { value: "newest", label: "Più recenti" },
+  { value: "newest", label: "Novità / aggiunti di recente" },
   { value: "oldest", label: "Meno recenti" },
   { value: "price-low", label: "Prezzo: dal più basso" },
   { value: "price-high", label: "Prezzo: dal più alto" },
