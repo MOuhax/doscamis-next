@@ -11,6 +11,7 @@ const DEFAULT_PRICE_VARIANT_MAP: Record<string, string> = {
   "69.00": "47252443627773",
   "69.99": "46996713341181",
   "89.99": "47252443660541",
+  "2.49": "71345279533309",
   "119.99": "47252443562237",
 };
 
@@ -48,6 +49,16 @@ export function getShopifyPriceVariantMap() {
   return result;
 }
 
+export function getShopifyPatchVariantId() {
+  const variantId = process.env.SHOPIFY_PATCH_VARIANT_ID?.trim()
+    || getShopifyPriceVariantMap()[priceKey(2.49)]
+    || DEFAULT_PRICE_VARIANT_MAP[priceKey(2.49)];
+  if (!variantId || !/^\d+$/.test(variantId)) {
+    throw new Error("SHOPIFY_PATCH_VARIANT_ID is not configured.");
+  }
+  return variantId;
+}
+
 export function getShopifyStoreUrl() {
   const rawUrl = process.env.SHOPIFY_STORE_URL?.trim();
   if (!rawUrl) throw new Error("SHOPIFY_STORE_URL is not configured.");
@@ -63,10 +74,12 @@ export function buildShopifyCheckoutUrl({
   email,
   orderId,
   lines,
+  attributes = {},
 }: {
   email: string;
   orderId: string;
   lines: ShopifyCartLine[];
+  attributes?: Record<string, string>;
 }) {
   const merged = new Map<string, number>();
   for (const line of lines) {
@@ -79,6 +92,11 @@ export function buildShopifyCheckoutUrl({
   const params = new URLSearchParams();
   params.set("checkout[email]", email);
   params.set("checkout[attributes][woo_order_id]", orderId);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name.trim() && value.trim()) {
+      params.set(`checkout[attributes][${name.trim().slice(0, 80)}]`, value.trim().slice(0, 255));
+    }
+  }
   params.set("ref", "2tskits-next");
   return `${getShopifyStoreUrl()}/cart/${cart}?${params.toString()}`;
 }

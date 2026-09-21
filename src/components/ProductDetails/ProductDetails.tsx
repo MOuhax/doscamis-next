@@ -13,6 +13,8 @@ import { Navigation, Pagination, Thumbs, FreeMode } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import ProductTrustSection from "./ProductTrustSection";
 import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
+import PatchSelector from "./PatchSelector";
+import { PATCH_PRICE, type ProductPatch } from "@/lib/patches";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -103,7 +105,13 @@ function checkIsKidsProduct(category: { title: string; slug: string } | null): b
     slug.includes("bambino") || slug.includes("kids");
 }
 
-export default function ProductDetails({ product }: { product: ProductDetailsData }) {
+export default function ProductDetails({
+  product,
+  patchUpsellEnabled = false,
+}: {
+  product: ProductDetailsData;
+  patchUpsellEnabled?: boolean;
+}) {
   // Check if this is a kids product (computed before hooks)
   const isKidsProduct = checkIsKidsProduct(product.category);
 
@@ -112,10 +120,12 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedPatches, setSelectedPatches] = useState<ProductPatch[]>([]);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const { addItem, handleCartClick } = useCart();
 
   const currentPrice = product.discountedPrice ?? product.price;
+  const configuredUnitPrice = currentPrice + selectedPatches.length * PATCH_PRICE;
   const comparisonPrice = product.discountedPrice ? product.price : Math.max(60, product.price);
   const canAddToCart = product.quantity > 0;
 
@@ -177,6 +187,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
       selectedSize,
       customName.trim(),
       customNumber.trim(),
+      ...selectedPatches.map((patch) => patch.slug).sort(),
     ].filter(Boolean).join("-");
     const uniqueId = `${product.id}-${customizationSuffix}`;
 
@@ -184,7 +195,8 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
       id: uniqueId,
       productId: product.id,
       name: product.title,
-      price: currentPrice,
+      price: configuredUnitPrice,
+      basePrice: currentPrice,
       quantity,
       currency: "eur",
       image: primaryImage,
@@ -196,6 +208,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
         ...(customName.trim() && { name: customName.trim() }),
         ...(customNumber.trim() && { number: customNumber.trim() }),
       },
+      patches: selectedPatches,
     });
 
     // Track AddToCart event for Meta Pixel (client + server)
@@ -203,7 +216,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
       content_ids: [product.id],
       content_name: product.title,
       content_type: "product",
-      value: currentPrice * quantity,
+      value: configuredUnitPrice * quantity,
       currency: "EUR",
       quantity,
     });
@@ -330,7 +343,7 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
 
               <div className="mt-5 rounded-lg border border-[#9ee8bf] bg-[#edf9f2] px-4 py-4 text-[#09ad59]">
                 <p className="text-[14px] font-bold uppercase leading-[1.2] tracking-[0.04em]">Prendi 3 paga 2</p>
-                <p className="mt-1.5 text-[13px] uppercase tracking-[0.02em]">Acquista 3 articoli ne paghi solo 2</p>
+                <p className="mt-1.5 text-[13px] uppercase tracking-[0.02em]">Acquista 3 maglie: la meno cara è gratis</p>
               </div>
 
               {/* Size Selection */}
@@ -414,6 +427,10 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                 </label>
               </div>
 
+              {patchUpsellEnabled && (
+                <PatchSelector selected={selectedPatches} onChange={setSelectedPatches} />
+              )}
+
               {/* Quantity & Add to Cart */}
               <div className="mt-6 flex gap-2">
                 <div className="grid h-11 w-20 shrink-0 grid-cols-[1fr_28px] overflow-hidden rounded border border-[#d0d5dd] bg-white">
@@ -443,7 +460,9 @@ export default function ProductDetails({ product }: { product: ProductDetailsDat
                   disabled={!canAddToCart}
                   className="h-11 flex-1 rounded bg-[#e11d48] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
                 >
-                  {canAddToCart ? "Aggiungi al carrello" : "Esaurito"}
+                  {canAddToCart
+                    ? `Aggiungi al carrello · ${formatPrice(configuredUnitPrice * quantity)}`
+                    : "Esaurito"}
                 </button>
               </div>
 

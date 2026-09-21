@@ -6,6 +6,7 @@ import EmptyCart from "./EmptyCart";
 import SingleItem from "./SingleItem";
 import { formatPrice } from "@/utils/formatePrice";
 import { useRouter } from "next/navigation";
+import { getPatchAddonTotal, getPromotionProgress } from "@/lib/commerce";
 
 const CartSidebarModal = () => {
   const {
@@ -38,10 +39,9 @@ const CartSidebarModal = () => {
     handleCartClick();
   };
 
-  // Calculate items needed for free item promo
-  const itemsForFreePromo = 3;
-  const currentItemCount = cartCount || 0;
-  const itemsNeeded = Math.max(0, itemsForFreePromo - currentItemCount);
+  const items = Object.values(cartDetails ?? {});
+  const { freeShirtCount, shirtsUntilNextFree } = getPromotionProgress(items);
+  const patchTotal = getPatchAddonTotal(items);
 
   return (
     <>
@@ -99,9 +99,13 @@ const CartSidebarModal = () => {
                 <span>Promo Attiva</span>
               </span>
               <p className="text-sm text-slate">
-                Aggiungi <span className="font-semibold text-coral">{itemsNeeded > 0 ? itemsNeeded : "altri"} articoli</span> al carrello e il{" "}
-                <span className="font-semibold text-coral">terzo è GRATIS!</span>
+                {freeShirtCount > 0 ? (
+                  <>Hai ottenuto <span className="font-semibold text-coral">{freeShirtCount} {freeShirtCount === 1 ? "maglia gratis" : "maglie gratis"}</span>. Aggiungi altre {shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"} per il prossimo regalo.</>
+                ) : (
+                  <>Aggiungi <span className="font-semibold text-coral">{shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"}</span>: la meno cara sarà gratis.</>
+                )}
               </p>
+              {patchTotal > 0 && <p className="mt-2 text-xs text-slate">Patch: {formatPrice(patchTotal)}</p>}
             </div>
           )}
 

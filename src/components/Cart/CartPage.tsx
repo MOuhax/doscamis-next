@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/hooks/useCart";
 import type { CartItem } from "@/redux/features/cart-slice";
 import { formatPrice } from "@/utils/formatePrice";
-import { getPromotionDiscount } from "@/lib/commerce";
+import { getPatchAddonTotal, getPromotionDiscount, getShirtSubtotal } from "@/lib/commerce";
 
 const paymentMethods = [
   { src: "/images/payment/payment-01.svg", alt: "Visa", width: 66 },
@@ -43,6 +43,8 @@ function CartRow({ item }: { item: CartItem }) {
 
   // Format size display (show kids label if applicable)
   const formattedSize = item.size && KIDS_SIZE_LABELS[item.size] ? KIDS_SIZE_LABELS[item.size] : item.size;
+  const shirtPrice = item.basePrice ?? item.price;
+  const patchPrice = Math.max(0, item.price - shirtPrice);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-4 border-b border-gray-3 py-5 lg:grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] lg:items-center lg:py-5">
@@ -92,11 +94,18 @@ function CartRow({ item }: { item: CartItem }) {
               Numero: <span className="text-gray-6 font-medium">{item.attribute.number}</span>
             </p>
           )}
+          {item.patches && item.patches.length > 0 && (
+            <div className="mt-1.5 rounded border border-coral/20 bg-coral/5 px-2.5 py-2 text-xs leading-5 text-gray-6">
+              <p><span className="font-semibold text-charcoal">Patch Add-on:</span> {item.patches.map((patch) => patch.label).join(", ")}</p>
+              <p className="font-medium text-coral">+{formatPrice(patchPrice)} per maglia</p>
+            </div>
+          )}
         </div>
       </div>
 
       <p className="text-right text-[15px] text-charcoal lg:text-left lg:text-base">
-        {formatPrice(item.price)}
+        <span className="block">{formatPrice(shirtPrice)}</span>
+        {patchPrice > 0 && <span className="mt-0.5 block text-xs text-gray-5">+ {formatPrice(patchPrice)} patch</span>}
       </p>
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
@@ -163,6 +172,8 @@ export default function CartPage() {
   const { cartDetails, totalPrice, cartCount } = useCart();
   const items = Object.values(cartDetails ?? {});
   const discount = getPromotionDiscount(items);
+  const shirtSubtotal = getShirtSubtotal(items);
+  const patchTotal = getPatchAddonTotal(items);
   const total = Math.max(0, totalPrice - discount);
 
   return (
@@ -200,15 +211,23 @@ export default function CartPage() {
 
                 <dl className="mt-7">
                   <div className="flex items-center justify-between gap-5 border-b border-gray-3 pb-6">
-                    <dt className="text-base font-semibold text-charcoal">Subtotale</dt>
-                    <dd className="text-base font-semibold text-charcoal">{formatPrice(totalPrice)}</dd>
+                    <dt className="text-base font-semibold text-charcoal">Maglie</dt>
+                    <dd className="text-base font-semibold text-charcoal">{formatPrice(shirtSubtotal)}</dd>
                   </div>
-                  <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
-                    <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
-                      <span aria-hidden="true">🎁</span> Sconto
-                    </dt>
-                    <dd className="text-base text-charcoal">−{formatPrice(discount)}</dd>
-                  </div>
+                  {patchTotal > 0 && (
+                    <div className="flex items-start justify-between gap-5 border-b border-gray-3 py-6">
+                      <dt className="text-base font-semibold text-charcoal">Patch Add-on</dt>
+                      <dd className="text-base font-semibold text-charcoal">{formatPrice(patchTotal)}</dd>
+                    </div>
+                  )}
+                  {discount > 0 && (
+                    <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
+                      <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
+                        <span aria-hidden="true">🎁</span> 3×2 sulle maglie
+                      </dt>
+                      <dd className="text-base text-green">−{formatPrice(discount)}</dd>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-5 py-6">
                     <dt className="font-display text-xl font-semibold text-charcoal">Totale</dt>
                     <dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd>
@@ -223,7 +242,7 @@ export default function CartPage() {
 
             <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-14">
               <p className="font-display text-lg font-bold uppercase leading-tight text-charcoal underline decoration-2 underline-offset-4 sm:text-2xl">
-                Vedrai lo sconto nella prossima pagina <span aria-hidden="true">→</span>
+                Lo sconto 3×2 sulle maglie sarà applicato automaticamente anche su Shopify <span aria-hidden="true">→</span>
               </p>
               <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-3.5 border-t border-gray-3 pt-5">
                 {paymentMethods.map((method) => (

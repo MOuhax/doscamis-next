@@ -99,7 +99,7 @@ const SingleItem = ({ item }: any) => {
 
         {/* Customization info (name/number) */}
         {hasCustomization && (
-          <div className="mb-3 text-sm text-slate">
+          <div className="mb-0 text-sm text-slate">
             {customization?.name && (
               <span className="mr-3">
                 <span className="font-medium text-ink">Nome:</span> {customization.name}
@@ -111,6 +111,13 @@ const SingleItem = ({ item }: any) => {
               </span>
             )}
           </div>
+        )}
+
+        {item.patches?.length > 0 && (
+          <p className="mb-3 text-xs leading-5 text-slate">
+            <span className="font-medium text-ink">Patch:</span>{" "}
+            {item.patches.map((patch: { label: string }) => patch.label).join(", ")}
+          </p>
         )}
 
         {/* Quantity and Price */}

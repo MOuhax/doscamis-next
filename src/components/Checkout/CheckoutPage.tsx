@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { getAttribution } from "@/lib/attribution";
 import { trackGAEvent } from "@/lib/ga";
-import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
+import { getPatchAddonTotal, getPromotionDiscount, getShippingTotal, getShirtSubtotal } from "@/lib/commerce";
 import { formatPrice } from "@/utils/formatePrice";
 
 const fieldClass =
@@ -28,6 +28,8 @@ export default function CheckoutPage() {
   const checkoutToken = useRef<string | null>(null);
 
   const discount = getPromotionDiscount(items);
+  const shirtSubtotal = getShirtSubtotal(items);
+  const patchTotal = getPatchAddonTotal(items);
   const discountedSubtotal = Math.max(0, totalPrice - discount);
   const shipping = getShippingTotal(discountedSubtotal);
   const total = discountedSubtotal + shipping;
@@ -115,6 +117,8 @@ export default function CheckoutPage() {
           <div className="mt-6 divide-y divide-gray-3 border-y border-gray-3">
             {items.map((item) => {
               const image = item.image || item.imgs?.previews?.[0] || "/images/no-image.svg";
+              const shirtPrice = item.basePrice ?? item.price;
+              const patchPrice = Math.max(0, item.price - shirtPrice);
               return (
                 <div key={item.id} className="flex gap-4 py-5">
                   <div className="relative size-16 shrink-0 border border-gray-3 bg-gray-1">
@@ -124,6 +128,12 @@ export default function CheckoutPage() {
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold text-charcoal">{item.name || item.title}</p>
                     {(item.size || item.color) && <p className="mt-1 text-xs text-gray-5">{[item.size, item.color].filter(Boolean).join(" / ")}</p>}
+                    {item.patches && item.patches.length > 0 && (
+                      <div className="mt-1.5 text-xs leading-5 text-gray-5">
+                        <p>Patch: {item.patches.map((patch) => patch.label).join(", ")}</p>
+                        <p className="font-medium text-coral">+{formatPrice(patchPrice)} per maglia</p>
+                      </div>
+                    )}
                   </div>
                   <p className="text-sm font-semibold text-charcoal">{formatPrice(item.price * item.quantity)}</p>
                 </div>
@@ -132,8 +142,9 @@ export default function CheckoutPage() {
           </div>
 
           <dl className="space-y-4 py-6 text-sm">
-            <div className="flex justify-between"><dt className="text-gray-6">Subtotale</dt><dd className="font-semibold text-charcoal">{formatPrice(totalPrice)}</dd></div>
-            {discount > 0 && <div className="flex justify-between text-green"><dt>Promozione 3x2</dt><dd>−{formatPrice(discount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-gray-6">Maglie</dt><dd className="font-semibold text-charcoal">{formatPrice(shirtSubtotal)}</dd></div>
+            {patchTotal > 0 && <div className="flex justify-between"><dt className="text-gray-6">Patch Add-on</dt><dd className="font-semibold text-charcoal">{formatPrice(patchTotal)}</dd></div>}
+            {discount > 0 && <div className="flex justify-between text-green"><dt>Promozione 3×2 sulle maglie</dt><dd>−{formatPrice(discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-gray-6">Spedizione</dt><dd className="font-semibold text-charcoal">{shipping === 0 ? "Gratis" : formatPrice(shipping)}</dd></div>
             <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Totale</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
           </dl>

@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
 import { parseAttribution } from "@/lib/attribution-server";
 import { prisma } from "@/lib/prismaDB";
-import { buildShopifyCheckoutUrl, getShopifyPriceVariantMap, priceKey } from "@/lib/shopify";
+import { getPatchBySlug, MAX_PATCHES_PER_ITEM, PATCH_PRICE } from "@/lib/patches";
+import { buildShopifyCheckoutUrl, getShopifyPatchVariantId, getShopifyPriceVariantMap, priceKey } from "@/lib/shopify";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,7 @@ type IncomingItem = {
   size?: unknown;
   color?: unknown;
   attribute?: { name?: unknown; number?: unknown };
+  patches?: unknown;
 };
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -69,9 +71,27 @@ export async function POST(request: NextRequest) {
       productId: text(item.productId, 64),
       slug: text(item.slug, 200),
       quantity: Number(item.quantity),
+      patchSlugs: Array.isArray(item.patches)
+        ? item.patches.map((patch) => text(
+            patch && typeof patch === "object" && "slug" in patch
+              ? (patch as { slug?: unknown }).slug
+              : patch,
+            100,
+          ))
+        : [],
     }));
     if (parsedItems.some((item) => !item.cartItemId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
       return NextResponse.json({ error: "One or more cart items are invalid." }, { status: 400 });
+    }
+    const patchUpsellEnabled = process.env.NEXT_PUBLIC_PATCH_UPSELL_ENABLED !== "false";
+    const invalidPatches = parsedItems.some((item) =>
+      item.patchSlugs.length > MAX_PATCHES_PER_ITEM
+      || new Set(item.patchSlugs).size !== item.patchSlugs.length
+      || item.patchSlugs.some((slug) => !getPatchBySlug(slug))
+      || (!patchUpsellEnabled && item.patchSlugs.length > 0)
+    );
+    if (invalidPatches) {
+      return NextResponse.json({ error: "One or more selected patches are invalid." }, { status: 400 });
     }
 
     const lookupIds = [...new Set(parsedItems.map((item) => item.productId || item.cartItemId))];
@@ -98,6 +118,8 @@ export async function POST(request: NextRequest) {
       const unitPrice = Number(product.discountedPrice ?? product.price);
       const shopifyVariantId = variantMap[priceKey(unitPrice)];
       if (!shopifyVariantId) throw new Error(`No Shopify variant is mapped to the price ${priceKey(unitPrice)}.`);
+      const patches = item.patchSlugs.map((slug) => getPatchBySlug(slug)!);
+      const configuredUnitPrice = unitPrice + patches.length * PATCH_PRICE;
       return {
         productId: product.id,
         name: product.title,
@@ -108,26 +130,46 @@ export async function POST(request: NextRequest) {
         color: text(item.raw.color, 40) || null,
         customName: text(item.raw.attribute?.name, 80) || null,
         customNumber: text(item.raw.attribute?.number, 20) || null,
-        unitPrice,
+        basePrice: unitPrice,
+        unitPrice: configuredUnitPrice,
         quantity: item.quantity,
-        lineTotal: unitPrice * item.quantity,
+        lineTotal: configuredUnitPrice * item.quantity,
         shopifyVariantId,
+        patches,
       };
     });
 
     const quantities = new Map<string, number>();
     for (const item of items) quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
     const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-    const discount = getPromotionDiscount(items.map((item) => ({ id: item.productId, name: item.name, price: item.unitPrice, quantity: item.quantity })));
+    const discount = getPromotionDiscount(items.map((item) => ({ id: item.productId, name: item.name, price: item.unitPrice, basePrice: item.basePrice, quantity: item.quantity })));
     const shipping = getShippingTotal(Math.max(0, subtotal - discount));
     const total = Math.max(0, subtotal - discount) + shipping;
     const orderId = randomUUID();
     const orderNumber = `2TS-${Date.now().toString(36).toUpperCase()}-${orderId.slice(0, 4).toUpperCase()}`;
     const attribution = parseAttribution(body);
+    const patchQuantity = items.reduce((sum, item) => sum + item.patches.length * item.quantity, 0);
+    const checkoutAttributes = {
+      ...Object.fromEntries(
+        items
+          .filter((item) => item.patches.length > 0)
+          .map((item, index) => [
+            `patches_${index + 1}`,
+            `${item.name}${item.size ? ` (${item.size})` : ""}: ${item.patches.map((patch) => patch.label).join(", ")}`,
+          ]),
+      ),
+      ...(patchQuantity > 0 ? { patch_addon_quantity: String(patchQuantity) } : {}),
+    };
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,
       orderId,
-      lines: items.map((item) => ({ variantId: item.shopifyVariantId, quantity: item.quantity })),
+      lines: [
+        ...items.map((item) => ({ variantId: item.shopifyVariantId, quantity: item.quantity })),
+        // Patch Add-on is deliberately its own Shopify line so the shirt-only
+        // automatic 3x2 promotion never discounts customization fees.
+        ...(patchQuantity > 0 ? [{ variantId: getShopifyPatchVariantId(), quantity: patchQuantity }] : []),
+      ],
+      attributes: checkoutAttributes,
     });
 
     const order = await prisma.$transaction(async (tx) => {
@@ -157,8 +199,11 @@ export async function POST(request: NextRequest) {
           shopifyCheckoutUrl: checkoutUrl,
           customerIp: requestIp(request),
           ...attribution,
-          items: { create: items.map(({ shopifyVariantId: _shopifyVariantId, ...item }) => ({
+          items: { create: items.map(({ shopifyVariantId: _shopifyVariantId, basePrice: _basePrice, patches, ...item }) => ({
             ...item,
+            name: patches.length > 0
+              ? `${item.name} — Patch: ${patches.map((patch) => patch.label).join(", ")}`
+              : item.name,
             unitPrice: money(item.unitPrice),
             lineTotal: money(item.lineTotal),
           })) },

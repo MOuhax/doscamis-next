@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { formatPrice } from "@/utils/formatePrice";
 import { RootState } from "../store";
+import type { ProductPatch } from "@/lib/patches";
 
 type InitialState = {
   items: CartItem[];
@@ -12,6 +13,7 @@ export type CartItem = {
   productId?: string;
   name: string;
   price: number;
+  basePrice?: number;
   quantity: number;
   currency?: string;
   image?: string;
@@ -23,6 +25,7 @@ export type CartItem = {
     name?: string;
     number?: string;
   };
+  patches?: ProductPatch[];
   // Legacy support
   title?: string;
   imgs?: {

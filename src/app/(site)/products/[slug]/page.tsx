@@ -108,7 +108,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <>
       <ProductSchema product={productData} siteUrl={SITE_URL} />
-      <ProductDetails product={productData} />
+      <ProductDetails
+        product={productData}
+        patchUpsellEnabled={process.env.NEXT_PUBLIC_PATCH_UPSELL_ENABLED !== "false"}
+      />
 
       {relatedProducts.length > 0 && (
         <section className="bg-white py-14 lg:py-20">
