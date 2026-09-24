@@ -114,6 +114,20 @@ function TableOfContents({ content }: { content: string }) {
   );
 }
 
+function processMarkdown(text: string): string {
+  // Handle bold text
+  let processed = text.replace(
+    /\*\*(.+?)\*\*/g,
+    '<strong class="font-semibold text-ink">$1</strong>'
+  );
+  // Handle links [text](url)
+  processed = processed.replace(
+    /\[([^\]]+)\]\(([^)]+)\)/g,
+    '<a href="$2" class="text-coral underline hover:text-coral-dark">$1</a>'
+  );
+  return processed;
+}
+
 function BlogContent({ content }: { content: string }) {
   // Simple markdown-like rendering
   const paragraphs = content.split("\n\n");
@@ -157,19 +171,65 @@ function BlogContent({ content }: { content: string }) {
           return (
             <ul key={index} className="mb-4 list-disc space-y-2 pl-6">
               {items.map((item, i) => (
-                <li key={i} className="text-slate">
-                  {item.replace(/^- /, "")}
-                </li>
+                <li
+                  key={i}
+                  className="text-slate"
+                  dangerouslySetInnerHTML={{
+                    __html: processMarkdown(item.replace(/^- /, "")),
+                  }}
+                />
               ))}
             </ul>
           );
         }
 
-        // Handle bold text
-        const processedParagraph = paragraph.replace(
-          /\*\*(.+?)\*\*/g,
-          '<strong class="font-semibold text-ink">$1</strong>'
-        );
+        // Handle tables
+        if (paragraph.includes("|") && paragraph.includes("---")) {
+          const lines = paragraph.split("\n").filter((line) => line.trim());
+          const headers = lines[0]
+            .split("|")
+            .filter((cell) => cell.trim())
+            .map((cell) => cell.trim());
+          const rows = lines.slice(2).map((line) =>
+            line
+              .split("|")
+              .filter((cell) => cell.trim())
+              .map((cell) => cell.trim())
+          );
+
+          return (
+            <div key={index} className="mb-6 overflow-x-auto">
+              <table className="min-w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 bg-gray-50">
+                    {headers.map((header, i) => (
+                      <th
+                        key={i}
+                        className="px-4 py-3 text-left font-semibold text-ink"
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, i) => (
+                    <tr key={i} className="border-b border-gray-100">
+                      {row.map((cell, j) => (
+                        <td key={j} className="px-4 py-3 text-slate">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        // Process markdown for regular paragraph
+        const processedParagraph = processMarkdown(paragraph);
 
         // Regular paragraph
         return (

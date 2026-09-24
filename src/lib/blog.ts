@@ -73,7 +73,15 @@ Sì, offriamo cambi gratuiti entro 14 giorni dalla ricezione.
 Le nostre maglie seguono una tabella taglie standard, ma consigliamo sempre di consultare la guida specifica del prodotto.
 
 **Come vestono le maglie retro?**
-Le maglie retro tendono ad avere una vestibilità leggermente più ampia rispetto alle moderne.
+Le [maglie retro](/categories/retro) tendono ad avere una vestibilità leggermente più ampia rispetto alle moderne.
+
+### Pronto ad Acquistare?
+
+Sfoglia la nostra [collezione completa di maglie da calcio](/shop) o esplora per categoria:
+- [Maglie Serie A](/categories/serie-a)
+- [Maglie Premier League](/categories/premier-league)
+- [Nazionali](/categories/nazionali)
+- [Completini Bambino](/categories/completini-bambino)
     `.trim(),
     image: "/blog/guida-taglie.webp",
     imageAlt: "Guida alle taglie maglie calcio",
@@ -161,7 +169,15 @@ La neopromossa conquista i tifosi con un design pulito e moderno che rispetta i 
 
 ### Dove Acquistare
 
-Tutte queste maglie sono disponibili su 2TSKits a prezzi accessibili, con spedizione gratuita in Italia e qualità garantita.
+Tutte queste maglie sono disponibili nel nostro [shop Serie A](/categories/serie-a) a prezzi accessibili:
+
+- [Maglia Napoli 2026-27](/categories/napoli)
+- [Maglia Milan 2026-27](/categories/milan)
+- [Maglia Inter 2026-27](/categories/inter)
+- [Maglia Juventus 2026-27](/categories/juventus)
+- [Maglia Roma 2026-27](/categories/roma)
+
+Spedizione gratuita in Italia e qualità garantita. [Scopri tutte le maglie Serie A →](/categories/serie-a)
     `.trim(),
     image: "/blog/serie-a-2026-27.webp",
     imageAlt: "Maglie Serie A 2026-27 classifica",
@@ -249,11 +265,13 @@ Questa maglia introduce la nuovissima tecnologia Climacool+ 2026:
 
 ### Dove Acquistare la Maglia Italia 2026
 
-Su 2TSKits trovi la maglia Italia 2026 in tutte le versioni:
+Su 2TSKits trovi la [maglia Italia 2026](/categories/italia) in tutte le versioni:
 - Spedizione gratuita in Italia
 - Qualità garantita
 - Reso facile entro 14 giorni
 - Possibilità di personalizzazione
+
+Scopri anche le altre [maglie nazionali per i Mondiali 2026](/categories/world-cup-2026).
 
 ### FAQ Maglia Italia 2026
 
@@ -391,6 +409,15 @@ Sì, i colori e le grafiche sono identici.
 
 **Quale comprare per regalo?**
 Consigliamo la Replica per la maggior parte delle persone.
+
+### Esplora la Nostra Collezione
+
+Sfoglia le nostre maglie replica di alta qualità:
+- [Maglie Serie A](/categories/serie-a) - Juventus, Inter, Milan, Napoli e tutte le squadre italiane
+- [Premier League](/categories/premier-league) - Liverpool, Manchester City, Chelsea e più
+- [Maglie Nazionali](/categories/nazionali) - Italia, Argentina, Brasile e tutte le nazionali
+
+[Vai allo Shop →](/shop)
     `.trim(),
     image: "/blog/player-vs-replica.webp",
     imageAlt: "Confronto Player Version vs Replica",
@@ -484,14 +511,16 @@ Per la personalizzazione, i nomi più richiesti sono:
 
 ### Dove Acquistare
 
-Su 2TSKits trovi l'intera collezione Juventus 2026-27:
+Su 2TSKits trovi l'intera [collezione Juventus 2026-27](/categories/juventus):
 
 ✅ Home Kit da €34.99
 ✅ Away Kit da €34.99
 ✅ Third Kit da €34.99
-✅ Kids Kit da €29.99
+✅ [Kids Kit](/categories/completini-bambino) da €29.99
 ✅ Personalizzazione disponibile
 ✅ Spedizione gratuita in Italia
+
+[Scopri tutte le maglie Juventus →](/categories/juventus)
 
 ### FAQ Juventus 2026-27
 
