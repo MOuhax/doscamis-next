@@ -45,6 +45,10 @@ export const menuData: MenuItem[] = [
     ],
   },
   {
+    title: "BLOG",
+    path: "/blog",
+  },
+  {
     title: "CONTATTI",
     path: "/contact",
   },

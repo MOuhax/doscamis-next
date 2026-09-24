@@ -3,28 +3,28 @@ import Link from "next/link";
 const quickLinks = [
   {
     id: 1,
+    label: "Blog",
+    href: "/blog",
+  },
+  {
+    id: 2,
+    label: "FAQ",
+    href: "/faq",
+  },
+  {
+    id: 3,
+    label: "Contatti",
+    href: "/contact",
+  },
+  {
+    id: 4,
     label: "Privacy Policy",
     href: "/privacy-policy",
   },
   {
-    id: 2,
-    label: "Politica di Rimborso",
-    href: "/terms-conditions",
-  },
-  {
-    id: 3,
-    label: "Termini di Utilizzo",
-    href: "/terms-condition",
-  },
-  {
-    id: 4,
-    label: "FAQ",
-    href: "#",
-  },
-  {
     id: 5,
-    label: "Contatti",
-    href: "/contact",
+    label: "Resi e Rimborsi",
+    href: "/resi-e-rimborsi",
   },
 ];
 
