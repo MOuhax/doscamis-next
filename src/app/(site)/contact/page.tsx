@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import ContactPage from "@/components/Contact/ContactPage";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Contattaci | 2TSKits",
@@ -48,7 +46,7 @@ const contactPageSchema = {
 export default function Page() {
   return (
     <>
-      <Script
+      <script
         id="contact-page-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageSchema) }}

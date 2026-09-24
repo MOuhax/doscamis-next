@@ -9,14 +9,15 @@ import {
 } from "@/get-api-data/product";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamic = "force-dynamic";
+// ISR: Revalidate every 60 seconds for fresh data while maintaining edge caching
+// On-demand revalidation happens via admin API when products are updated
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;

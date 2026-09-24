@@ -1,5 +1,3 @@
-import Script from "next/script";
-
 type Product = {
   id: string;
   title: string;
@@ -93,19 +91,20 @@ export default function CategorySchema({
     ],
   };
 
+  // Use regular script tags to ensure JSON-LD is in initial HTML for Googlebot
   return (
     <>
-      <Script
+      <script
         id="collection-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
-      <Script
+      <script
         id="itemlist-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
-      <Script
+      <script
         id="category-breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}

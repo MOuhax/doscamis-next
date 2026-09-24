@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prismaDB";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || "2tskits-indexnow-key";
 
 // GET: Return the IndexNow key for verification

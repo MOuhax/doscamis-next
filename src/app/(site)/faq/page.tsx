@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import FaqPage from "@/components/Faq/FaqPage";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "FAQ | Domande Frequenti | 2TSKits",

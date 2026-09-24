@@ -1,5 +1,3 @@
-import Script from "next/script";
-
 type Review = {
   id: string;
   name: string;
@@ -147,14 +145,15 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
     ],
   };
 
+  // Use regular script tags to ensure JSON-LD is in initial HTML for Googlebot
   return (
     <>
-      <Script
+      <script
         id="product-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
       />
-      <Script
+      <script
         id="breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}

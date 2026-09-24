@@ -1,7 +1,6 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch all active products

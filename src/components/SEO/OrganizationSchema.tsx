@@ -1,6 +1,4 @@
-import Script from "next/script";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export default function OrganizationSchema() {
   const organizationSchema = {
@@ -55,18 +53,17 @@ export default function OrganizationSchema() {
     },
   };
 
+  // Use regular script tags to ensure JSON-LD is in initial HTML for Googlebot
   return (
     <>
-      <Script
+      <script
         id="organization-schema"
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
-      <Script
+      <script
         id="website-schema"
         type="application/ld+json"
-        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
     </>

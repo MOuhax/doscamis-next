@@ -1,10 +1,10 @@
 import { Metadata } from "next";
 import CategoryCard from "@/components/Category/CategoryCard";
 import { prisma } from "@/lib/prismaDB";
+import { SITE_URL } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+// ISR: Revalidate every 5 minutes - categories change less frequently
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Categorie | Tutte le Collezioni | 2TSKits",

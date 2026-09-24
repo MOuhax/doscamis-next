@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import Home from "@/components/Home";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "2TSKits | Kit Calcio Ufficiali e Repliche di Alta Qualità",
@@ -60,7 +58,7 @@ const homePageSchema = {
 export default async function HomePage() {
   return (
     <>
-      <Script
+      <script
         id="homepage-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homePageSchema) }}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import OrderTrackingPage from "@/components/OrderTracking/OrderTrackingPage";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Traccia Ordine | 2TSKits",

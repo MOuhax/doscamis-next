@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import ChiSiamoPage from "@/components/ChiSiamo/ChiSiamoPage";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Chi Siamo | 2TSKits",
@@ -36,7 +34,7 @@ const aboutPageSchema = {
 export default function Page() {
   return (
     <>
-      <Script
+      <script
         id="about-page-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageSchema) }}

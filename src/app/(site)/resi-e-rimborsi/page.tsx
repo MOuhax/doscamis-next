@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import ResiRimborsiPage from "@/components/ResiRimborsi/ResiRimborsiPage";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Resi e Rimborsi | 2TSKits",

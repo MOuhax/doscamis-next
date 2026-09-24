@@ -12,12 +12,20 @@ async function authorized() {
   return isAdminEmail(session?.user?.email);
 }
 
-function refreshProducts() {
+function refreshProducts(slug?: string) {
+  // Revalidate cache tags with "max" profile (longest TTL)
   revalidateTag("products", "max");
   revalidateTag("heroBanners", "max");
   revalidateTag("heroSliders", "max");
   revalidateTag("countdowns", "max");
+  // Revalidate paths for ISR pages
   revalidatePath("/", "layout");
+  revalidatePath("/shop");
+  revalidatePath("/categories");
+  // Revalidate specific product page for immediate update
+  if (slug) {
+    revalidatePath(`/products/${slug}`);
+  }
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -27,8 +35,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   try {
     const body = await request.json();
     if (Object.keys(body).length === 1 && typeof body.isActive === "boolean") {
-      const product = await prisma.product.update({ where: { id }, data: { isActive: body.isActive }, select: { id: true, isActive: true } });
-      refreshProducts();
+      const product = await prisma.product.update({ where: { id }, data: { isActive: body.isActive }, select: { id: true, slug: true, isActive: true } });
+      refreshProducts(product.slug);
       await syncProductToAlgolia(product.id).catch((error) =>
         console.error("Algolia product sync failed", error),
       );
@@ -49,7 +57,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         select: { id: true, slug: true },
       });
     });
-    refreshProducts();
+    refreshProducts(product.slug);
     await syncProductToAlgolia(product.id).catch((error) =>
       console.error("Algolia product sync failed", error),
     );

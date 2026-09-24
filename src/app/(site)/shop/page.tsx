@@ -1,11 +1,10 @@
 import { Metadata } from "next";
 import { prisma } from "@/lib/prismaDB";
 import ShopContent from "@/components/Shop/ShopContent";
+import { SITE_URL } from "@/lib/constants";
 
-// Force dynamic rendering to bypass cache
-export const dynamic = "force-dynamic";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://2tskitsofficial.com";
+// ISR: Revalidate every 60 seconds for fresh product data while maintaining edge caching
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Shop | Tutti i Kit Calcio | 2TSKits",
