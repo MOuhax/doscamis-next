@@ -551,6 +551,354 @@ Sono repliche di alta qualità, identiche nel design alle originali.
     ],
     readingTime: 6,
   },
+  {
+    slug: "maglia-croazia-2026-mondiali-adidas",
+    title: "Maglia Croazia 2026: I Nuovi Kit Adidas per i Mondiali",
+    description:
+      "Adidas svela le nuove maglie della Croazia per i Mondiali 2026. Design iconico a scacchi, tecnologia avanzata e omaggio alla tradizione. Scopri tutti i dettagli.",
+    content: `
+## Croazia 2026: Le Nuove Maglie Adidas per i Mondiali
+
+La Croazia si presenta ai Mondiali 2026 con una collezione spettacolare firmata Adidas. È la prima collaborazione ufficiale tra il brand tedesco e la Federazione Croata, e il risultato è all'altezza delle aspettative.
+
+### Home Kit: Il Classico a Scacchi Reinventato
+
+La maglia home mantiene l'iconico pattern a scacchi rossi e bianchi che ha reso la Croazia riconoscibile in tutto il mondo. Ma Adidas ha aggiunto tocchi moderni che elevano il design.
+
+**Caratteristiche principali:**
+- Pattern a scacchi asimmetrico con sfumature
+- Colletto a V elegante con bordo rosso
+- Logo Adidas e stemma HNS in posizione centrale
+- Tecnologia HEAT.RDY per massima traspirabilità
+- Dettagli dorati che celebrano i successi della nazionale
+
+### Away Kit: Eleganza in Blu Scuro
+
+Il kit da trasferta opta per un sofisticato blu navy con pattern a scacchi tono su tono, visibile solo in determinate condizioni di luce.
+
+**Dettagli del design:**
+- Base blu scuro profondo
+- Scacchi "shadow" in rilievo
+- Accenti rossi sul colletto e sui polsini
+- Stemma ricamato con filo dorato
+
+### La Storia delle Maglie Croazia ai Mondiali
+
+| Anno | Risultato | Kit Memorabile |
+|------|-----------|----------------|
+| 1998 | Terzo posto | Lotto - debutto iconico |
+| 2002 | Gironi | Nike - design innovativo |
+| 2018 | Finale | Nike - scacchi classici |
+| 2022 | Terzo posto | Nike - bronze medal run |
+| 2026 | ? | Adidas - nuovo capitolo |
+
+### Perché la Croazia È Sempre Protagonista
+
+Nonostante una popolazione di soli 4 milioni, la Croazia produce talenti straordinari:
+
+- **Luka Modrić** - Pallone d'Oro 2018
+- **Ivan Rakitić** - Campione d'Europa con il Barcellona
+- **Mateo Kovačić** - Vincitore Champions League
+- **Joško Gvardiol** - Miglior difensore giovane del mondo
+
+### Le Taglie Disponibili
+
+La collezione Croazia 2026 è disponibile in:
+- **Uomo**: S, M, L, XL, XXL
+- **Donna**: XS, S, M, L, XL
+- **Bambino**: Taglie 4-14 anni
+
+### Dove Acquistare
+
+Trova la [maglia Croazia 2026](/categories/nazionali) su 2TSKits:
+- Replica di alta qualità
+- Stesso design delle originali
+- Spedizione gratuita in Italia
+- Reso facile entro 14 giorni
+
+Scopri anche le altre [maglie nazionali per i Mondiali 2026](/categories/world-cup-2026).
+    `.trim(),
+    image: "/blog/maglia-croazia-2026.webp",
+    imageAlt: "Maglia Croazia Mondiali 2026 Adidas",
+    author: "2TSKits",
+    publishedAt: "2026-09-24",
+    updatedAt: "2026-09-24",
+    category: "news",
+    tags: [
+      "croazia",
+      "mondiali 2026",
+      "adidas",
+      "nazionali",
+      "world cup",
+      "scacchi",
+    ],
+    readingTime: 5,
+  },
+  {
+    slug: "maglia-inter-third-kit-2026-27",
+    title: "Inter Milan Third Kit 2026-27: Omaggio agli Anni '90",
+    description:
+      "Nike presenta la terza maglia dell'Inter 2026-27 ispirata agli anni '90. Design retro, colori audaci e dettagli vintage. Analisi completa del nuovo kit nerazzurro.",
+    content: `
+## Inter Milan Third Kit 2026-27: Un Tuffo negli Anni '90
+
+Nike sorprende tutti con la terza maglia dell'Inter per la stagione 2026-27. Un design che guarda al passato glorioso del club, reinterpretando l'estetica degli anni '90.
+
+### Il Design: Nostalgia Moderna
+
+La maglia third trae ispirazione diretta dalle divise che l'Inter indossava durante l'era Ronaldo, Baggio e Zanetti. Un omaggio ai tifosi che hanno vissuto quegli anni magici.
+
+**Elementi distintivi:**
+- Base gialla con grafiche geometriche nere
+- Pattern ispirato al kit 1996-97
+- Colletto polo con bottoni
+- Logo Nike vintage "Futura"
+- Stemma Inter ricamato con bordo dorato
+
+### Tecnologia Nike Dri-FIT ADV
+
+Nonostante il look retrò, la tecnologia è all'avanguardia:
+- Tessuto Dri-FIT ADV di ultima generazione
+- Zone di ventilazione strategiche
+- Cuciture piatte anti-sfregamento
+- Materiali riciclati al 100%
+
+### Perché Gli Anni '90 Sono Tornati
+
+Il calcio degli anni '90 rappresenta un'epoca d'oro:
+
+1. **Stelle mondiali in Serie A** - Ronaldo, Zidane, Batistuta
+2. **Design audaci** - Colori vivaci, pattern geometrici
+3. **Rivalità epiche** - Derby infuocati, campionati combattuti
+4. **Nostalgia millennial** - Una generazione che rivive i ricordi
+
+### I Giocatori più Richiesti per la Personalizzazione
+
+1. Lautaro Martínez #10
+2. Nicolò Barella #23
+3. Marcus Thuram #9
+4. Alessandro Bastoni #95
+5. Hakan Çalhanoğlu #20
+
+### La Collezione Inter 2026-27 Completa
+
+| Kit | Design | Ispirazione |
+|-----|--------|-------------|
+| Home | Strisce nerazzurre | Tradizione |
+| Away | Bianco con dettagli | Eleganza |
+| Third | Giallo anni '90 | Nostalgia |
+
+### Dove Acquistare
+
+Trova la [collezione Inter 2026-27](/categories/inter) su 2TSKits:
+
+✅ Home Kit da €34.99
+✅ Away Kit da €34.99
+✅ Third Kit da €34.99
+✅ Personalizzazione disponibile
+✅ Spedizione gratuita in Italia
+
+[Scopri tutte le maglie Inter →](/categories/inter)
+
+Esplora anche le altre [maglie Serie A](/categories/serie-a).
+    `.trim(),
+    image: "/blog/inter-third-kit-2026.webp",
+    imageAlt: "Inter Milan Third Kit 2026-27 Nike",
+    author: "2TSKits",
+    publishedAt: "2026-09-23",
+    updatedAt: "2026-09-24",
+    category: "news",
+    tags: [
+      "inter",
+      "inter milan",
+      "nike",
+      "third kit",
+      "serie a",
+      "anni 90",
+      "retro",
+    ],
+    readingTime: 5,
+  },
+  {
+    slug: "maglie-calcio-retro-reissue-2026",
+    title: "Maglie Retro 2026: Le Migliori Riedizioni da Collezione",
+    description:
+      "Guida alle migliori maglie retro rieditate nel 2026. Da Svezia 1994 a Germania 2014, scopri i kit vintage più iconici tornati sul mercato.",
+    content: `
+## Le Migliori Maglie Retro Rieditate nel 2026
+
+Il 2026 è l'anno del grande ritorno delle maglie vintage. Adidas, Nike e Puma stanno rieditando alcuni dei kit più iconici della storia del calcio. Ecco le migliori.
+
+### Adidas Reissue Collection 2026
+
+Adidas ha lanciato una collezione speciale che celebra i Mondiali degli anni '90 e 2000.
+
+#### 1. Svezia 1994 Home
+
+La maglia gialla che accompagnò la Svezia al terzo posto nel Mondiale USA '94. Un design pulito ed elegante che non passa mai di moda.
+
+**Caratteristiche:**
+- Giallo brillante classico
+- Tre strisce blu sulle spalle
+- Stemma ricamato
+- Colletto a V vintage
+
+#### 2. Germania 2014 Away
+
+La maglia rossa che la Germania indossò durante la trionfale campagna in Brasile. Iconico il gol di Götze in finale.
+
+**Caratteristiche:**
+- Rosso intenso con dettagli neri
+- Design minimalista
+- Tecnologia moderna su taglio vintage
+
+#### 3. Belgio 1986 Home
+
+Il kit dei Diavoli Rossi ai Mondiali del Messico. Un pezzo di storia del calcio belga.
+
+#### 4. Spagna 1994 Home
+
+La maglia della Furia Roja con il design geometrico che definì un'epoca.
+
+### Perché Collezionare Maglie Retro
+
+Le maglie vintage sono più di semplici capi d'abbigliamento:
+
+1. **Valore emotivo** - Ricordi di momenti storici
+2. **Design unico** - Estetica irripetibile degli anni '90
+3. **Qualità premium** - Riedizioni con materiali moderni
+4. **Investimento** - Alcune diventano pezzi da collezione
+
+### Come Riconoscere una Buona Riedizione
+
+| Aspetto | Originale | Riedizione Qualità | Fake |
+|---------|-----------|-------------------|------|
+| Tessuto | Vintage | Moderno premium | Economico |
+| Stemmi | Originali | Ricamati | Stampati male |
+| Etichette | D'epoca | "Reissue" ufficiale | Generiche |
+| Cuciture | D'epoca | Precise | Irregolari |
+
+### Le Maglie Retro Più Cercate in Italia
+
+1. **Italia 1994** - La maglia di Baggio a USA '94
+2. **Milan 1988-90** - L'era Gullit-Van Basten
+3. **Napoli 1987-88** - Il primo Scudetto di Maradona
+4. **Juventus 1996** - La Champions di Lippi
+5. **Inter 1997-98** - Il Ronaldo nerazzurro
+
+### Dove Trovare Maglie Retro di Qualità
+
+Su 2TSKits abbiamo una [collezione retro](/categories/retro) curata:
+
+- Riedizioni fedeli agli originali
+- Materiali di alta qualità
+- Prezzi accessibili
+- Taglie dalla S alla XXL
+
+[Esplora la collezione Retro →](/categories/retro)
+
+### Consigli per la Cura delle Maglie Vintage
+
+- Lavare a 30° massimo
+- Non usare l'asciugatrice
+- Stirare a bassa temperatura al rovescio
+- Conservare appese, non piegate
+    `.trim(),
+    image: "/blog/maglie-retro-2026.webp",
+    imageAlt: "Collezione maglie retro calcio 2026",
+    author: "2TSKits",
+    publishedAt: "2026-09-22",
+    updatedAt: "2026-09-24",
+    category: "guide",
+    tags: [
+      "retro",
+      "vintage",
+      "reissue",
+      "collezione",
+      "adidas",
+      "anni 90",
+      "mondiali",
+    ],
+    readingTime: 6,
+  },
+  {
+    slug: "auxerre-terza-maglia-2026-27-macron",
+    title: "Auxerre Third Kit 2026-27: Il Ritorno in Ligue 1 con Stile",
+    description:
+      "Macron presenta la terza maglia dell'Auxerre 2026-27. Design innovativo per il club borgognone tornato nell'élite del calcio francese.",
+    content: `
+## Auxerre 2026-27: La Terza Maglia Macron
+
+L'AJ Auxerre completa la sua collezione 2026-27 con una terza maglia che celebra la storia del club e guarda al futuro. Macron conferma il suo impegno nel creare design unici per ogni squadra.
+
+### Il Design: Tradizione e Innovazione
+
+La maglia third si distingue per un design audace che mescola elementi storici con un'estetica contemporanea.
+
+**Caratteristiche principali:**
+- Base nera con inserti blu royal
+- Pattern geometrico ispirato all'architettura borgognona
+- Colletto moderno con dettagli bianchi
+- Stemma AJA in posizione centrale
+- Tessuto Macron ECO-Fabric sostenibile
+
+### La Storia dell'Auxerre
+
+L'AJ Auxerre rappresenta una delle storie più belle del calcio francese:
+
+| Decennio | Momento Storico |
+|----------|-----------------|
+| 1980s | Promozione in Ligue 1 |
+| 1990s | Era Guy Roux - Coppe nazionali |
+| 1996 | Campioni di Francia |
+| 2000s | Semifinale Champions League |
+| 2020s | Rinascita e ritorno in Ligue 1 |
+
+### Guy Roux: La Leggenda
+
+Guy Roux ha allenato l'Auxerre per 44 anni, costruendo un modello di club basato sulla formazione dei giovani. Tra i suoi "figli calcistici":
+
+- **Eric Cantona** - Leggenda del Manchester United
+- **Laurent Blanc** - Campione del Mondo 1998
+- **Djibril Cissé** - Bomber della Ligue 1
+- **Philippe Mexès** - Difensore di Roma e Milan
+
+### La Collezione Completa 2026-27
+
+| Kit | Colore | Design |
+|-----|--------|--------|
+| Home | Bianco/Blu | Classico AJA |
+| Away | Blu scuro | Elegante |
+| Third | Nero/Blu | Innovativo |
+
+### Perché Seguire la Ligue 1
+
+La Ligue 1 offre calcio spettacolare:
+
+1. **Giovani talenti** - Il campionato che lancia le stelle
+2. **Stadi moderni** - Atmosfere uniche
+3. **Tatticamente avanzato** - Allenatori innovativi
+4. **Competitività** - Non solo PSG
+
+### Dove Acquistare
+
+Trova le maglie della [Ligue 1](/categories/ligue-1) su 2TSKits:
+
+- Auxerre, PSG, Monaco, Marsiglia e tutti i club
+- Spedizione gratuita in Italia
+- Qualità garantita
+
+[Esplora le maglie Ligue 1 →](/categories/ligue-1)
+    `.trim(),
+    image: "/blog/auxerre-third-2026.webp",
+    imageAlt: "Auxerre Third Kit 2026-27 Macron",
+    author: "2TSKits",
+    publishedAt: "2026-09-21",
+    updatedAt: "2026-09-24",
+    category: "news",
+    tags: ["auxerre", "ligue 1", "macron", "francia", "third kit", "2026-27"],
+    readingTime: 5,
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
