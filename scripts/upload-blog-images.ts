@@ -10,58 +10,67 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Blog images to upload from Football Shirt Culture
+// Blog images - CORRECTLY MATCHED to blog post content
 const blogImages = [
   {
     slug: "maglia-croazia-2026-mondiali-adidas",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/croatia_2026_home_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/croatia_2026_home_jersey.jpg",
     filename: "maglia-croazia-2026",
+    description: "Croatia 2026 World Cup Home Kit",
   },
   {
     slug: "maglia-inter-third-kit-2026-27",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/inter_milan_26_27_third_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/inter_milan_26_27_third_jersey.jpg",
     filename: "inter-third-kit-2026",
+    description: "Inter Milan 2026-27 Third Kit",
   },
   {
     slug: "maglie-calcio-retro-reissue-2026",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/sweden_1994_home_reissue_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/sweden_1994_home_reissue_jersey.jpg",
     filename: "maglie-retro-2026",
+    description: "Sweden 1994 Retro Reissue Jersey",
   },
   {
     slug: "auxerre-terza-maglia-2026-27-macron",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/auxerre_26_27_third_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/auxerre_26_27_third_jersey.jpg",
     filename: "auxerre-third-2026",
+    description: "Auxerre 2026-27 Third Kit",
   },
   {
     slug: "guida-taglie-maglie-calcio",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/malaysia_26_27_home_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/ac_milan_26_27_home_jersey.jpg",
     filename: "guida-taglie",
+    description: "AC Milan jersey for size guide article",
   },
   {
     slug: "migliori-maglie-serie-a-2026-27",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/inter_milan_26_27_third_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/napoli_26_27_home_jersey.jpg",
     filename: "serie-a-2026-27",
+    description: "Napoli 2026-27 Home Kit for Serie A article",
   },
   {
     slug: "maglia-italia-2026-mondiali",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/croatia_2026_away_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/italy_2026_adidas_home_kit.jpg",
     filename: "maglia-italia-2026",
+    description: "Italy 2026 Home Kit",
   },
   {
     slug: "player-version-vs-replica-differenze",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/malaysia_26_27_away_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/inter_milan_26_27_home_jersey.jpg",
     filename: "player-vs-replica",
+    description: "Inter Milan jersey for comparison article",
   },
   {
     slug: "maglia-juventus-2026-27-collezione",
-    sourceUrl: "https://www.footballshirtculture.com/media/plg_jspeed/cache/images/armenia_26_27_away_jersey.webp",
+    sourceUrl: "https://www.footballshirtculture.com/images/2026/juventus_26_27_home_jersey.jpg",
     filename: "maglia-juventus-2026",
+    description: "Juventus 2026-27 Home Kit",
   },
 ];
 
-async function uploadImage(sourceUrl: string, filename: string): Promise<string | null> {
+async function uploadImage(sourceUrl: string, filename: string, description: string): Promise<string | null> {
   try {
-    console.log(`Uploading ${filename}...`);
+    console.log(`Uploading ${filename} (${description})...`);
 
     const publicId = `2tskits/blog/${filename}`;
 
@@ -87,11 +96,13 @@ async function uploadImage(sourceUrl: string, filename: string): Promise<string 
 
 async function main() {
   console.log("Starting blog image upload to Cloudinary...\n");
+  console.log("Using CORRECT images matched to blog content:\n");
 
   const results: Record<string, string> = {};
 
   for (const image of blogImages) {
-    const url = await uploadImage(image.sourceUrl, image.filename);
+    console.log(`\n[${image.slug}]`);
+    const url = await uploadImage(image.sourceUrl, image.filename, image.description);
     if (url) {
       results[image.slug] = url;
     }
@@ -102,11 +113,6 @@ async function main() {
   console.log("\n=== Upload Complete ===\n");
   console.log("Cloudinary URLs for blog posts:");
   console.log(JSON.stringify(results, null, 2));
-
-  console.log("\n=== Update blog.ts with these URLs ===");
-  for (const [slug, url] of Object.entries(results)) {
-    console.log(`${slug}: "${url}"`);
-  }
 }
 
 main().catch(console.error);
