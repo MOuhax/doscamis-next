@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   getBlogPost,
   getAllBlogPosts,
@@ -339,11 +340,16 @@ export default async function BlogPostPage({ params }: PageProps) {
             <p className="mt-4 text-lg text-slate">{post.description}</p>
           </header>
 
-          {/* Featured Image Placeholder */}
-          <div className="mb-8 aspect-[16/9] overflow-hidden rounded-lg bg-gradient-to-br from-coral/20 to-coral/5">
-            <div className="flex h-full items-center justify-center">
-              <span className="text-8xl">⚽</span>
-            </div>
+          {/* Featured Image */}
+          <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-lg bg-gray-100">
+            <Image
+              src={post.image}
+              alt={post.imageAlt}
+              fill
+              className="object-cover"
+              priority
+              sizes="(max-width: 768px) 100vw, 896px"
+            />
           </div>
 
           {/* Table of Contents */}

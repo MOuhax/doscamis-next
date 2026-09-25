@@ -107,9 +107,13 @@ export default function BlogPage() {
               >
                 <div className="grid gap-6 lg:grid-cols-2">
                   <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 lg:aspect-auto lg:min-h-[400px]">
-                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coral/20 to-coral/5">
-                      <span className="text-6xl">⚽</span>
-                    </div>
+                    <Image
+                      src={featuredPost.image}
+                      alt={featuredPost.imageAlt}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                    />
                   </div>
                   <div className="flex flex-col justify-center p-6 lg:p-10">
                     <div className="mb-4 flex items-center gap-3">
@@ -150,9 +154,13 @@ export default function BlogPage() {
                     className="group block h-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                   >
                     <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-coral/10 to-transparent">
-                        <span className="text-4xl">⚽</span>
-                      </div>
+                      <Image
+                        src={post.image}
+                        alt={post.imageAlt}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
                     </div>
                     <div className="p-5">
                       <div className="mb-3 flex items-center gap-2">

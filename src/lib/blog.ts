@@ -83,7 +83,7 @@ Sfoglia la nostra [collezione completa di maglie da calcio](/shop) o esplora per
 - [Nazionali](/categories/nazionali)
 - [Completini Bambino](/categories/completini-bambino)
     `.trim(),
-    image: "/blog/guida-taglie.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294501/2tskits/blog/guida-taglie.jpg",
     imageAlt: "Guida alle taglie maglie calcio",
     author: "2TSKits",
     publishedAt: "2026-09-20",
@@ -179,7 +179,7 @@ Tutte queste maglie sono disponibili nel nostro [shop Serie A](/categories/serie
 
 Spedizione gratuita in Italia e qualità garantita. [Scopri tutte le maglie Serie A →](/categories/serie-a)
     `.trim(),
-    image: "/blog/serie-a-2026-27.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294505/2tskits/blog/serie-a-2026-27.jpg",
     imageAlt: "Maglie Serie A 2026-27 classifica",
     author: "2TSKits",
     publishedAt: "2026-09-18",
@@ -287,7 +287,7 @@ Bianca con dettagli azzurri e oro, in stile anni '90.
 **Posso personalizzarla?**
 Sì, con nome e numero del tuo giocatore preferito.
     `.trim(),
-    image: "/blog/maglia-italia-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294507/2tskits/blog/maglia-italia-2026.jpg",
     imageAlt: "Maglia Italia Mondiali 2026",
     author: "2TSKits",
     publishedAt: "2026-09-15",
@@ -419,7 +419,7 @@ Sfoglia le nostre maglie replica di alta qualità:
 
 [Vai allo Shop →](/shop)
     `.trim(),
-    image: "/blog/player-vs-replica.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294509/2tskits/blog/player-vs-replica.jpg",
     imageAlt: "Confronto Player Version vs Replica",
     author: "2TSKits",
     publishedAt: "2026-09-10",
@@ -533,7 +533,7 @@ Sì, offriamo tutte le patch ufficiali.
 **Le maglie sono originali?**
 Sono repliche di alta qualità, identiche nel design alle originali.
     `.trim(),
-    image: "/blog/maglia-juventus-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294513/2tskits/blog/maglia-juventus-2026.jpg",
     imageAlt: "Collezione Juventus 2026-27",
     author: "2TSKits",
     publishedAt: "2026-09-05",
@@ -618,7 +618,7 @@ Trova la [maglia Croazia 2026](/categories/nazionali) su 2TSKits:
 
 Scopri anche le altre [maglie nazionali per i Mondiali 2026](/categories/world-cup-2026).
     `.trim(),
-    image: "/blog/maglia-croazia-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294490/2tskits/blog/maglia-croazia-2026.jpg",
     imageAlt: "Maglia Croazia Mondiali 2026 Adidas",
     author: "2TSKits",
     publishedAt: "2026-09-24",
@@ -702,7 +702,7 @@ Trova la [collezione Inter 2026-27](/categories/inter) su 2TSKits:
 
 Esplora anche le altre [maglie Serie A](/categories/serie-a).
     `.trim(),
-    image: "/blog/inter-third-kit-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294492/2tskits/blog/inter-third-kit-2026.jpg",
     imageAlt: "Inter Milan Third Kit 2026-27 Nike",
     author: "2TSKits",
     publishedAt: "2026-09-23",
@@ -804,7 +804,7 @@ Su 2TSKits abbiamo una [collezione retro](/categories/retro) curata:
 - Stirare a bassa temperatura al rovescio
 - Conservare appese, non piegate
     `.trim(),
-    image: "/blog/maglie-retro-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294496/2tskits/blog/maglie-retro-2026.jpg",
     imageAlt: "Collezione maglie retro calcio 2026",
     author: "2TSKits",
     publishedAt: "2026-09-22",
@@ -890,7 +890,7 @@ Trova le maglie della [Ligue 1](/categories/ligue-1) su 2TSKits:
 
 [Esplora le maglie Ligue 1 →](/categories/ligue-1)
     `.trim(),
-    image: "/blog/auxerre-third-2026.webp",
+    image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790294499/2tskits/blog/auxerre-third-2026.jpg",
     imageAlt: "Auxerre Third Kit 2026-27 Macron",
     author: "2TSKits",
     publishedAt: "2026-09-21",
