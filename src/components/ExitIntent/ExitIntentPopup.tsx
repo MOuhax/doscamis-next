@@ -157,12 +157,12 @@ export default function ExitIntentPopup() {
         </button>
 
         {/* Content */}
-        <div className="p-6 sm:p-8">
+        <div className="p-4">
           {!submitted ? (
             <>
               {/* Header */}
-              <div className="mb-6 text-center">
-                <span className="mb-3 inline-block text-4xl">⚡</span>
+              <div className="mb-4 text-center">
+               
                 <h2 className="text-2xl font-bold text-[#1D2939] sm:text-3xl">
                   Aspetta! Non andare via
                 </h2>
@@ -173,7 +173,7 @@ export default function ExitIntentPopup() {
 
               {/* Cart preview */}
               {firstItem && (
-                <div className="mb-6 flex items-center gap-4 rounded-xl bg-gray-50 p-4">
+                <div className="mb-4 flex items-center gap-4 rounded-xl bg-gray-50 p-4">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
                     <Image
                       src={firstItem.image || "/images/no-image.svg"}
@@ -199,7 +199,7 @@ export default function ExitIntentPopup() {
               )}
 
               {/* Urgency message */}
-              <div className="mb-6 rounded-xl bg-gradient-to-r from-[#fef3c7] to-[#fde68a] p-4 text-center">
+              <div className="mb-4 rounded-xl bg-gradient-to-r from-[#fef3c7] to-[#fde68a] p-4 text-center">
                 <p className="font-semibold text-[#92400e]">
                   🎁 Prendi 3 Paga 2 - Offerta limitata!
                 </p>
@@ -243,7 +243,7 @@ export default function ExitIntentPopup() {
               </div>
 
               {/* Trust badges */}
-              <div className="mt-6 flex items-center justify-center gap-4 border-t border-gray-100 pt-4 text-xs text-[#6b7280]">
+              <div className="mt-4 flex items-center justify-center gap-4 border-t border-gray-100 pt-4 text-xs text-[#6b7280]">
                 <span className="flex items-center gap-1">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />

@@ -10,31 +10,36 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin", "/admin/*", "/api/*", "/order-received", "/checkout", "/cart"],
       },
-      // Block AI training crawlers (keeps content out of training datasets)
-      // Note: This does NOT affect Google Search indexing or AI Overviews
-      {
-        userAgent: "GPTBot",
-        disallow: ["/"],
-      },
-      {
-        userAgent: "ChatGPT-User",
-        disallow: ["/"],
-      },
+      // AI SEARCH bots - ALLOWED for citations in AI-generated answers
+      // GPTBot & ChatGPT-User: ChatGPT web search citations
+      // ClaudeBot & anthropic-ai: Claude web search citations
+      // PerplexityBot: Perplexity citations (allowed by default via *)
+      // Bingbot: Microsoft Copilot (allowed by default via *)
+
+      // AI TRAINING-ONLY bots - BLOCKED (no search benefit, only training)
       {
         userAgent: "Google-Extended",
-        disallow: ["/"],
-      },
-      {
-        userAgent: "ClaudeBot",
-        disallow: ["/"],
-      },
-      {
-        userAgent: "Bytespider",
-        disallow: ["/"],
+        disallow: ["/"], // Gemini training only; does NOT affect Google Search or AI Overviews
       },
       {
         userAgent: "CCBot",
-        disallow: ["/"],
+        disallow: ["/"], // Common Crawl - training datasets only
+      },
+      {
+        userAgent: "Bytespider",
+        disallow: ["/"], // ByteDance/TikTok - training only
+      },
+      {
+        userAgent: "Amazonbot",
+        disallow: ["/"], // Amazon Alexa training
+      },
+      {
+        userAgent: "Diffbot",
+        disallow: ["/"], // Web scraping for AI training
+      },
+      {
+        userAgent: "Omgilibot",
+        disallow: ["/"], // Data mining
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -72,7 +72,7 @@ const MainHeader = ({ headerData }: IProps) => {
        
 
         {/* Main Header */}
-        <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-0">
+        <div className="px-4 mx-auto max-w-7xl sm:px-4 lg:px-4">
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
             <div className="shrink-0">
