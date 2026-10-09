@@ -84,7 +84,7 @@ const ProductItem = ({ item }: Props) => {
             Esaurito
           </span>
         ) : hasDiscount ? (
-          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#e11d48] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#dc2626] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
             Sconto
           </span>
         ) : null}
@@ -100,12 +100,12 @@ const ProductItem = ({ item }: Props) => {
 
       <div className="mt-2.5">
         <h3 className="line-clamp-2 text-[13px] font-bold leading-[1.4] text-[#1D2939]">
-          <Link href={`/products/${item.slug}`} className="hover:text-[#e11d48]">
+          <Link href={`/products/${item.slug}`} className="hover:text-[#dc2626]">
             {item.title}
           </Link>
         </h3>
         <div className="mt-1.5 flex items-baseline gap-2">
-          <span className="text-[14px] font-semibold text-[#e11d48]">
+          <span className="text-[14px] font-semibold text-[#dc2626]">
             {formatPrice(currentPrice)}
           </span>
           {hasDiscount && (

@@ -106,7 +106,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
             {/* Kids Sizes */}
             <div>
               <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#1D2939]">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e11d48] text-xs text-white">B</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#dc2626] text-xs text-white">B</span>
                 Taglie Bambino
               </h3>
               <div className="overflow-x-auto">

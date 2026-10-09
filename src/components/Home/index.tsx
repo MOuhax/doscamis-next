@@ -160,7 +160,7 @@ function ProductCollection({ collection }: { collection: Collection }) {
       <div className="mt-6 flex justify-center">
         <Link
           href={`/categories/${collection.slug}`}
-          className="rounded bg-[#1D2939] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#e11d48]"
+          className="rounded bg-[#1D2939] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#dc2626]"
         >
           Visualizza tutto
         </Link>

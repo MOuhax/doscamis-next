@@ -239,7 +239,7 @@ export default function ProductDetails({
 
               {/* Discount badge - top right */}
               {comparisonPrice > currentPrice && (
-                <span className="absolute right-2 top-2 z-20 rounded bg-[#e11d48] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                <span className="absolute right-2 top-2 z-20 rounded bg-[#dc2626] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
                   In sconto
                 </span>
               )}
@@ -313,7 +313,7 @@ export default function ProductDetails({
             </div>
 
             {/* Product Info */}
-            <div className="pt-0 font-product lg:pt-0.5">
+            <div className="min-w-0 pt-0 font-product lg:pt-0.5">
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
                 <span className="flex gap-0.5" aria-label="5 stelle su 5">
                   {[0, 1, 2, 3, 4].map((star) => (
@@ -333,7 +333,7 @@ export default function ProductDetails({
                 {comparisonPrice > currentPrice && (
                   <span className="text-[18px] text-black/70 line-through sm:text-[20px]">{formatPrice(comparisonPrice)}</span>
                 )}
-                <span className="text-[22px] font-medium text-[#e11d48] sm:text-[24px]">{formatPrice(currentPrice)}</span>
+                <span className="text-[22px] font-medium text-[#dc2626] sm:text-[24px]">{formatPrice(currentPrice)}</span>
               </div>
 
               <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
@@ -428,7 +428,12 @@ export default function ProductDetails({
               </div>
 
               {patchUpsellEnabled && (
-                <PatchSelector selected={selectedPatches} onChange={setSelectedPatches} />
+                <PatchSelector
+                  productTitle={product.title}
+                  categoryTitle={product.category?.title}
+                  selected={selectedPatches}
+                  onChange={setSelectedPatches}
+                />
               )}
 
               {/* Quantity & Add to Cart */}
@@ -458,7 +463,7 @@ export default function ProductDetails({
                   type="button"
                   onClick={addToCart}
                   disabled={!canAddToCart}
-                  className="h-11 flex-1 rounded bg-[#e11d48] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
+                  className="h-11 flex-1 rounded bg-[#dc2626] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
                 >
                   {canAddToCart
                     ? `Aggiungi al carrello · ${formatPrice(configuredUnitPrice * quantity)}`

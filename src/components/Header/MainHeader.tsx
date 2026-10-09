@@ -96,7 +96,7 @@ const MainHeader = ({ headerData }: IProps) => {
             {/* Action Buttons */}
             <div className="flex items-center gap-3 shrink-0">
               <button
-                className="transition hover:text-[#e11d48] focus:outline-none"
+                className="transition hover:text-[#dc2626] focus:outline-none"
                 onClick={() => setSearchModalOpen(true)}
                 aria-label="Cerca"
               >
@@ -105,7 +105,7 @@ const MainHeader = ({ headerData }: IProps) => {
 
               <Link
                 href="/wishlist"
-                className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
+                className="relative text-gray-700 transition hover:text-[#dc2626] focus:outline-none"
                 aria-label="Lista desideri"
               >
                 <HeartIcon />
@@ -115,7 +115,7 @@ const MainHeader = ({ headerData }: IProps) => {
               </Link>
 
               <button
-                className="relative text-gray-700 transition hover:text-[#e11d48] focus:outline-none"
+                className="relative text-gray-700 transition hover:text-[#dc2626] focus:outline-none"
                 onClick={handleOpenCartModal}
                 aria-label="Carrello"
               >

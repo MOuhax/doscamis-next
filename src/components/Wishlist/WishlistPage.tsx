@@ -36,7 +36,7 @@ function RemoveIcon() {
 function EmptyWishlist() {
   return (
     <section className="border border-gray-3 px-6 py-16 text-center sm:py-20">
-      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#e11d48]/10 text-[#e11d48]">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#dc2626]/10 text-[#dc2626]">
         <HeartIcon />
       </div>
       <h1 className="font-display text-2xl font-semibold text-[#1D2939]">La tua wishlist è vuota</h1>
@@ -45,7 +45,7 @@ function EmptyWishlist() {
       </p>
       <Link
         href="/shop"
-        className="mt-7 inline-flex bg-[#1D2939] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#e11d48]"
+        className="mt-7 inline-flex bg-[#1D2939] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#dc2626]"
       >
         Esplora prodotti
       </Link>
@@ -64,7 +64,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
           type="button"
           onClick={() => dispatch(removeItemFromWishlist(item.id))}
           aria-label={`Rimuovi ${item.title} dalla wishlist`}
-          className="shrink-0 text-gray-6 transition-colors hover:text-[#e11d48]"
+          className="shrink-0 text-gray-6 transition-colors hover:text-[#dc2626]"
         >
           <RemoveIcon />
         </button>
@@ -85,7 +85,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         <div className="min-w-0">
           <Link
             href={`/products/${item.slug}`}
-            className="line-clamp-2 text-[15px] font-medium text-[#1D2939] transition-colors hover:text-[#e11d48] sm:text-base"
+            className="line-clamp-2 text-[15px] font-medium text-[#1D2939] transition-colors hover:text-[#dc2626] sm:text-base"
           >
             {item.title}
           </Link>
@@ -120,7 +120,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
           href={`/products/${item.slug}`}
           className={`inline-flex w-full items-center justify-center px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:w-auto ${
             isAvailable
-              ? "bg-[#1D2939] text-white hover:bg-[#e11d48]"
+              ? "bg-[#1D2939] text-white hover:bg-[#dc2626]"
               : "cursor-not-allowed bg-gray-300 text-gray-500"
           }`}
         >
@@ -144,7 +144,7 @@ export default function WishlistPage() {
           <section aria-labelledby="wishlist-heading">
             <div className="mb-8 flex flex-col gap-5 border-b border-gray-3 pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d48]">Salvati per dopo</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#dc2626]">Salvati per dopo</p>
                 <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-[#1D2939] sm:text-4xl">
                   La mia wishlist
                 </h1>
@@ -176,7 +176,7 @@ export default function WishlistPage() {
             <div className="mt-8 flex justify-center sm:justify-start">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D2939] transition-colors hover:text-[#e11d48]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D2939] transition-colors hover:text-[#dc2626]"
               >
                 <span aria-hidden="true">←</span> Continua lo shopping
               </Link>

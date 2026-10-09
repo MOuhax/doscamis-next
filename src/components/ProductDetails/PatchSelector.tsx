@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { formatPrice } from "@/utils/formatePrice";
 import {
   MAX_PATCHES_PER_ITEM,
@@ -9,104 +9,223 @@ import {
   PATCH_PRICE,
   type ProductPatch,
 } from "@/lib/patches";
+import { getSuggestedPatches } from "@/lib/patch-suggestions";
 
 type PatchSelectorProps = {
+  productTitle: string;
+  categoryTitle?: string | null;
   selected: ProductPatch[];
   onChange: (patches: ProductPatch[]) => void;
 };
 
-export default function PatchSelector({ selected, onChange }: PatchSelectorProps) {
-  const [enabled, setPatchEnabled] = useState(selected.length > 0);
-  const selectedSlugs = new Set(selected.map((patch) => patch.slug));
+const TOTAL_PATCHES = PATCH_CATEGORIES.reduce((count, category) => count + category.patches.length, 0);
 
-  function setEnabled(nextEnabled: boolean) {
-    setPatchEnabled(nextEnabled);
-    if (!nextEnabled) onChange([]);
-  }
+type PatchTileProps = {
+  patch: ProductPatch;
+  isSelected: boolean;
+  disabled: boolean;
+  onToggle: (patch: ProductPatch) => void;
+};
+
+function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(patch)}
+      disabled={disabled}
+      aria-pressed={isSelected}
+      aria-label={`${patch.label}, ${formatPrice(PATCH_PRICE)}`}
+      className={`group/tile relative flex flex-col rounded-lg border bg-white p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939] disabled:cursor-not-allowed disabled:opacity-40 ${
+        isSelected ? "border-[#dc2626] bg-[#fff1f2]" : "border-[#eaecf0] hover:border-[#98a2b3]"
+      }`}
+    >
+      {/* Stitched edge: the selected tile looks sewn on */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-[3px] rounded-md border-[1.5px] border-dashed transition ${
+          isSelected ? "border-[#dc2626]" : "border-transparent"
+        }`}
+      />
+      <span className="relative block aspect-square w-full overflow-hidden rounded-md bg-white">
+        <Image
+          src={patch.image}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 22vw, 96px"
+          className="object-contain p-1.5 motion-safe:transition-transform motion-safe:group-hover/tile:scale-105"
+        />
+      </span>
+      <span className="mt-1.5 line-clamp-2 min-h-[2.4em] px-0.5 text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.02em] text-[#344054]">
+        {patch.label}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`absolute right-1 top-1 flex size-5 items-center justify-center rounded-full text-[12px] font-bold leading-none transition ${
+          isSelected
+            ? "bg-[#dc2626] text-white"
+            : "border border-[#d0d5dd] bg-white text-[#475467] group-hover/tile:border-[#1D2939] group-hover/tile:text-[#1D2939]"
+        }`}
+      >
+        {isSelected ? "✓" : "+"}
+      </span>
+    </button>
+  );
+}
+
+export default function PatchSelector({ productTitle, categoryTitle, selected, onChange }: PatchSelectorProps) {
+  const baseId = useId();
+  const suggestions = useMemo(() => getSuggestedPatches(productTitle, categoryTitle), [productTitle, categoryTitle]);
+  const suggestedSlugs = new Set(suggestions.map((patch) => patch.slug));
+  const selectedSlugs = new Set(selected.map((patch) => patch.slug));
+  const limitReached = selected.length >= MAX_PATCHES_PER_ITEM;
+
+  const [catalogOpen, setCatalogOpen] = useState(() => selected.some((patch) => !suggestedSlugs.has(patch.slug)));
+  const [activeCategory, setActiveCategory] = useState(0);
 
   function togglePatch(patch: ProductPatch) {
     if (selectedSlugs.has(patch.slug)) {
       onChange(selected.filter((item) => item.slug !== patch.slug));
       return;
     }
-    if (selected.length < MAX_PATCHES_PER_ITEM) onChange([...selected, patch]);
+    if (!limitReached) onChange([...selected, patch]);
   }
 
+  function renderTile(patch: ProductPatch) {
+    const isSelected = selectedSlugs.has(patch.slug);
+    return (
+      <PatchTile
+        key={patch.slug}
+        patch={patch}
+        isSelected={isSelected}
+        disabled={!isSelected && limitReached}
+        onToggle={togglePatch}
+      />
+    );
+  }
+
+  const category = PATCH_CATEGORIES[activeCategory];
+  const catalogId = `${baseId}-catalog`;
+  const panelId = `${baseId}-panel`;
+
   return (
-    <section className="mt-5 rounded-lg border border-[#d0d5dd] bg-white" aria-labelledby="patch-title">
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 id="patch-title" className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">Patch</h2>
-            <p className="mt-1 text-[13px] text-[#667085]">Aggiungi le patch ufficiali alla tua maglia.</p>
+    <section
+      className="relative mt-5 rounded-xl border border-[#d0d5dd] bg-white p-1"
+      aria-labelledby={`${baseId}-title`}
+    >
+      {/* The module itself is a patch: a stitched inner border */}
+      <div className="rounded-[9px] border-[1.5px] border-dashed border-[#d0d5dd] p-3.5 sm:p-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
+            Patch ufficiali
+          </h2>
+          <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} cad.</span>
+        </div>
+        <p className="mt-1 text-[13px] text-[#667085]">Consigliate per questa maglia. Tocca per aggiungere.</p>
+
+        <div className="mt-3 grid grid-cols-4 gap-2">{suggestions.map(renderTile)}</div>
+
+        {selected.length > 0 && (
+          <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#1D2939] px-3 py-2.5 text-white" aria-live="polite">
+            <div className="flex shrink-0 -space-x-2" aria-hidden="true">
+              {selected.slice(0, 4).map((patch) => (
+                <span key={patch.slug} className="relative size-7 overflow-hidden rounded-full border-2 border-[#1D2939] bg-white">
+                  <Image src={patch.image} alt="" fill sizes="28px" className="object-contain p-0.5" />
+                </span>
+              ))}
+            </div>
+            <p className="min-w-0 flex-1 text-[12px] leading-tight">
+              <span className="font-bold">
+                {selected.length} {selected.length === 1 ? "patch aggiunta" : "patch aggiunte"}
+              </span>
+              <span className="text-white/70"> · +{formatPrice(selected.length * PATCH_PRICE)} a maglia</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => onChange([])}
+              className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.04em] text-white/80 underline decoration-1 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Rimuovi tutte
+            </button>
           </div>
-          {selected.length > 0 && (
-            <span className="rounded-full bg-[#fff1f2] px-2.5 py-1 text-[11px] font-bold text-[#e11d48]">
-              {selected.length} {selected.length === 1 ? "selezionata" : "selezionate"}
-            </span>
-          )}
-        </div>
+        )}
 
-        <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Aggiungere patch">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={enabled}
-            onClick={() => setEnabled(true)}
-            className={`rounded border px-3 py-2 text-[12px] font-bold transition ${enabled ? "border-[#e11d48] bg-[#fff1f2] text-[#e11d48]" : "border-[#d0d5dd] text-[#475467] hover:border-[#98a2b3]"}`}
-          >
-            SÌ (+{formatPrice(PATCH_PRICE)} cad.)
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!enabled}
-            onClick={() => setEnabled(false)}
-            className={`rounded border px-3 py-2 text-[12px] font-bold transition ${!enabled ? "border-[#1D2939] bg-[#1D2939] text-white" : "border-[#d0d5dd] text-[#475467] hover:border-[#98a2b3]"}`}
-          >
-            NO
-          </button>
-        </div>
-      </div>
+        {limitReached && (
+          <p className="mt-2 text-[12px] font-medium text-[#b42318]">
+            Massimo {MAX_PATCHES_PER_ITEM} patch per maglia. Rimuovine una per aggiungerne un&apos;altra.
+          </p>
+        )}
 
-      {enabled && (
-        <div className="border-t border-[#eaecf0] px-4 pb-4">
-          <p className="py-3 text-[12px] text-[#667085]">Seleziona una o più patch. Il prezzo si applica a ogni maglia.</p>
-          <div className="space-y-2">
-            {PATCH_CATEGORIES.map((category, categoryIndex) => (
-              <details key={category.title} open={categoryIndex === 0} className="group border border-[#eaecf0]">
-                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-3 text-[12px] font-bold tracking-[0.04em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
-                  {category.title}
-                  <span aria-hidden="true" className="text-lg leading-none transition group-open:rotate-45">+</span>
-                </summary>
-                <div className="grid grid-cols-3 gap-2 border-t border-[#eaecf0] p-2 sm:grid-cols-4">
-                  {category.patches.map((patch) => {
-                    const isSelected = selectedSlugs.has(patch.slug);
-                    const limitReached = !isSelected && selected.length >= MAX_PATCHES_PER_ITEM;
-                    return (
-                      <button
-                        key={patch.slug}
-                        type="button"
-                        onClick={() => togglePatch(patch)}
-                        disabled={limitReached}
-                        aria-pressed={isSelected}
-                        title={`${patch.label} (+${formatPrice(PATCH_PRICE)})`}
-                        className={`relative rounded border p-2 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? "border-[#e11d48] bg-[#fff1f2] ring-1 ring-[#e11d48]" : "border-[#eaecf0] hover:border-[#98a2b3]"}`}
+        <button
+          type="button"
+          onClick={() => setCatalogOpen((open) => !open)}
+          aria-expanded={catalogOpen}
+          aria-controls={catalogId}
+          className="mt-3 flex w-full items-center justify-between border-t border-dashed border-[#d0d5dd] pt-3 text-[12px] font-bold uppercase tracking-[0.06em] text-[#1D2939] hover:text-[#dc2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939]"
+        >
+          {catalogOpen ? "Nascondi il catalogo" : `Vedi tutte le patch (${TOTAL_PATCHES})`}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className={`size-4 motion-safe:transition-transform ${catalogOpen ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        {catalogOpen && (
+          <div id={catalogId} className="mt-3">
+            <div
+              role="tablist"
+              aria-label="Categorie di patch"
+              className="-mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 [&::-webkit-scrollbar]:hidden"
+            >
+              {PATCH_CATEGORIES.map((item, index) => {
+                const isActive = index === activeCategory;
+                const selectedInCategory = item.patches.filter((patch) => selectedSlugs.has(patch.slug)).length;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    role="tab"
+                    id={`${baseId}-tab-${index}`}
+                    aria-selected={isActive}
+                    aria-controls={panelId}
+                    onClick={() => setActiveCategory(index)}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939] ${
+                      isActive
+                        ? "border-[#1D2939] bg-[#1D2939] text-white"
+                        : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
+                    }`}
+                  >
+                    {item.title}
+                    {selectedInCategory > 0 && (
+                      <span
+                        className={`flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 ${
+                          isActive ? "bg-white text-[#1D2939]" : "bg-[#dc2626] text-white"
+                        }`}
                       >
-                        <span className="relative block aspect-square w-full overflow-hidden rounded bg-white">
-                          <Image src={patch.image} alt={patch.label} fill sizes="(max-width: 640px) 25vw, 100px" className="object-contain p-1" />
-                        </span>
-                        <span className="mt-1.5 block line-clamp-2 text-[10px] font-semibold leading-tight text-[#344054]">{patch.label}</span>
-                        {isSelected && <span aria-hidden="true" className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-[#e11d48] text-[11px] font-bold text-white">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </details>
-            ))}
+                        {selectedInCategory}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              id={panelId}
+              role="tabpanel"
+              aria-labelledby={`${baseId}-tab-${activeCategory}`}
+              className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5"
+            >
+              {category.patches.map(renderTile)}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

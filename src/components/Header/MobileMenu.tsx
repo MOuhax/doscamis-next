@@ -105,7 +105,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                       <div>
                         <button
                           onClick={() => toggleSubmenu(i)}
-                          className="flex items-center justify-between w-full px-4 py-3 text-sm text-gray-800 rounded-lg hover:text-[#e11d48] text-dark hover:bg-gray-2"
+                          className="flex items-center justify-between w-full px-4 py-3 text-sm text-gray-800 rounded-lg hover:text-[#dc2626] text-dark hover:bg-gray-2"
                         >
                           <span className="font-medium">{menuItem.title}</span>
                           <svg
@@ -137,7 +137,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                               <Link
                                 key={j}
                                 href={subItem.path || "#"}
-                                className="block px-4 py-3 text-sm rounded-lg hover:bg-gray-2 text-dark border-gray-3 hover:text-[#e11d48] "
+                                className="block px-4 py-3 text-sm rounded-lg hover:bg-gray-2 text-dark border-gray-3 hover:text-[#dc2626] "
                                 onClick={onClose}
                               >
                                 {subItem.title}
@@ -149,7 +149,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
                     ) : (
                       <Link
                         href={menuItem.path || "#"}
-                        className="block px-4 py-3 text-sm font-medium rounded-lg hover:text-[#e11d48] text-dark hover:bg-gray-2"
+                        className="block px-4 py-3 text-sm font-medium rounded-lg hover:text-[#dc2626] text-dark hover:bg-gray-2"
                         onClick={onClose}
                       >
                         {menuItem.title}

@@ -108,7 +108,7 @@ export async function POST(request: Request) {
                             <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
                               <span style="color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Email</span>
                               <p style="margin: 4px 0 0 0; color: #1D2939; font-size: 15px; font-weight: 500;">
-                                <a href="mailto:${email}" style="color: #e11d48; text-decoration: none;">${email}</a>
+                                <a href="mailto:${email}" style="color: #dc2626; text-decoration: none;">${email}</a>
                               </p>
                             </td>
                           </tr>

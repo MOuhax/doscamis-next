@@ -182,7 +182,7 @@ export default function ExitIntentPopup() {
                       className="object-contain p-1"
                     />
                     {cartCount > 1 && (
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#e11d48] text-[10px] font-bold text-white">
+                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#dc2626] text-[10px] font-bold text-white">
                         +{cartCount - 1}
                       </span>
                     )}
@@ -192,7 +192,7 @@ export default function ExitIntentPopup() {
                       {firstItem.name || firstItem.title}
                     </p>
                     <p className="mt-1 text-sm text-[#6b7280]">
-                      Totale: <span className="font-bold text-[#e11d48]">{formatPrice(totalPrice)}</span>
+                      Totale: <span className="font-bold text-[#dc2626]">{formatPrice(totalPrice)}</span>
                     </p>
                   </div>
                 </div>
@@ -219,13 +219,13 @@ export default function ExitIntentPopup() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tuaemail@esempio.com"
-                    className="h-12 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none transition focus:border-[#e11d48] focus:ring-2 focus:ring-[#e11d48]/20"
+                    className="h-12 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none transition focus:border-[#dc2626] focus:ring-2 focus:ring-[#dc2626]/20"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="h-12 w-full rounded-lg bg-[#e11d48] font-semibold uppercase tracking-wider text-white transition hover:bg-[#be123c]"
+                  className="h-12 w-full rounded-lg bg-[#dc2626] font-semibold uppercase tracking-wider text-white transition hover:bg-[#be123c]"
                 >
                   Salva il mio carrello
                 </button>
@@ -236,7 +236,7 @@ export default function ExitIntentPopup() {
                 <Link
                   href="/checkout"
                   onClick={closePopup}
-                  className="inline-flex items-center gap-2 font-semibold text-[#1D2939] underline underline-offset-4 transition hover:text-[#e11d48]"
+                  className="inline-flex items-center gap-2 font-semibold text-[#1D2939] underline underline-offset-4 transition hover:text-[#dc2626]"
                 >
                   Vai direttamente al checkout →
                 </Link>
@@ -269,7 +269,7 @@ export default function ExitIntentPopup() {
               <Link
                 href="/checkout"
                 onClick={closePopup}
-                className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-[#e11d48] px-8 font-semibold text-white transition hover:bg-[#be123c]"
+                className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-[#dc2626] px-8 font-semibold text-white transition hover:bg-[#be123c]"
               >
                 Completa l&apos;ordine ora
               </Link>

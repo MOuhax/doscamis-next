@@ -31,7 +31,7 @@ const WishlistButton = ({ item, handleItemToWishList }: IProps) => {
       <button
         onClick={handleItemToWishList}
         aria-label="button for favorite select"
-        className="flex h-8 w-8 items-center justify-center text-[#1D2939] transition-colors duration-200 hover:text-[#e11d48]"
+        className="flex h-8 w-8 items-center justify-center text-[#1D2939] transition-colors duration-200 hover:text-[#dc2626]"
       >
         {isAlreadyWishListed ? (
           <HeartSolid />

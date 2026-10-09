@@ -357,7 +357,7 @@ export default function ShopContent({
             </p>
             <button
               onClick={clearFilters}
-              className="rounded bg-[#1D2939] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#e11d48]"
+              className="rounded bg-[#1D2939] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626]"
             >
               Cancella filtri
             </button>
