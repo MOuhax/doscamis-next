@@ -77,7 +77,7 @@ const ProductItem = ({ item }: Props) => {
         </Link>
 
         {/* Buy 2 Get 3 badge - top left */}
-        <span className="absolute left-1.5 top-1.5 z-10 bg-[#000] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-white">
+        <span className="absolute left-1 top-1 z-10 bg-[#000] px-1.5 py-0.5 text-[8px] uppercase tracking-wide text-white">
           Prendi 3 Paghi 2
         </span>
 
@@ -91,7 +91,7 @@ const ProductItem = ({ item }: Props) => {
             Sconto
           </span>
         ) : isNewSeason ? (
-          <span className="absolute right-1.5 top-1.5 z-10 border border-[#000] bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#000]">
+          <span className="absolute right-1 top-1 z-10 border border-[#000] bg-white px-1.5 py-0.5 text-[8px] uppercase tracking-wide text-[#000]">
             <span className="hidden sm:inline">Nuova </span>
             {formatSeason(currentSeason)}
           </span>
