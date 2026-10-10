@@ -24,11 +24,6 @@ type Category = {
 type Props = {
   initialProducts: Product[];
   categories: Category[];
-  searchParams: {
-    category?: string;
-    sort?: string;
-    page?: string;
-  };
 };
 
 const PRODUCTS_PER_LOAD = 12;
@@ -148,15 +143,15 @@ function compareNewestFirst(a: Product, b: Product) {
   return getSeason(b.title) - getSeason(a.title) || addedAt(b) - addedAt(a);
 }
 
-export default function ShopContent({ initialProducts, categories, searchParams }: Props) {
+export default function ShopContent({ initialProducts, categories }: Props) {
   const [filters, setFilters] = useState<Filters>({
-    category: searchParams.category || "",
+    category: "",
     club: null,
     seasons: [],
     kitTypes: [],
     sizes: [],
   });
-  const [sortBy, setSortBy] = useState<string>(searchParams.sort || "newest");
+  const [sortBy, setSortBy] = useState<string>("newest");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
   const [isLoading, setIsLoading] = useState(false);
@@ -304,12 +299,20 @@ export default function ShopContent({ initialProducts, categories, searchParams 
     }
   }, [initialProducts, matches, sortBy]);
 
-  // Restore ?squadra= from shared links (category and sort arrive as server props)
+  // Restore ?category=, ?squadra= and ?sort= from shared links. Read in the browser so the
+  // page itself can be cached; this runs before the URL sync below rewrites the query.
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("squadra")?.toLowerCase();
-    if (!requested) return;
-    const match = Array.from(facetsById.values()).find((f) => f.club?.toLowerCase() === requested)?.club;
-    if (match) setFilters((current) => ({ ...current, club: match }));
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get("category");
+    const sort = params.get("sort");
+    const requested = params.get("squadra")?.toLowerCase();
+    const club = requested
+      ? Array.from(facetsById.values()).find((f) => f.club?.toLowerCase() === requested)?.club
+      : undefined;
+    if (category || club) {
+      setFilters((current) => ({ ...current, category: category || current.category, club: club ?? current.club }));
+    }
+    if (sort) setSortBy(sort);
   }, [facetsById]);
 
   // Keep the URL shareable: collection and club only, the rest is browsing state

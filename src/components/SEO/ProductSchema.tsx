@@ -1,3 +1,5 @@
+import { getProductSeoDescription } from "@/lib/productSeo";
+
 type Review = {
   id: string;
   name: string;
@@ -61,13 +63,11 @@ function plainText(html: string | null) {
 export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) {
   const currentPrice = product.discountedPrice ?? product.price;
   const images = product.productImages.map((img) => img.url);
-  const categoryName = product.category?.title || "da calcio";
   // Many imported products only have their title as description; treat short text as missing
   const description =
     [plainText(product.shortDescription), plainText(product.description)].find(
       (text) => text.length >= 80
-    ) ||
-    `${product.title}: maglia ${categoryName} replica di alta qualità. Spedizione gratuita in Italia, taglie S-XXL, reso entro 14 giorni.`;
+    ) || getProductSeoDescription(product.title, currentPrice, product.category?.slug);
 
   // Calculate average rating
   const avgRating = product.reviews.length > 0

@@ -26,7 +26,7 @@ const reasons = [
 const qualityPoints = [
   {
     title: "Stessi design, prezzo più accessibile",
-    text: "Stampiamo le maglie con le identiche grafiche ufficiali, usando materiali di ottima qualità.",
+    text: "Stampiamo le maglie curando ogni dettaglio delle grafiche, usando materiali di ottima qualità.",
   },
   {
     title: "Controllo rigoroso",

@@ -7,16 +7,16 @@ import { SITE_URL } from "@/lib/constants";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Shop | Tutti i Kit Calcio | 2TSKits",
+  title: "Maglie da Calcio: Tutte le Squadre e Nazionali | 2TSKits",
   description:
-    "Sfoglia la nostra collezione completa di kit calcio. Maglie delle migliori squadre a prezzi accessibili con spedizione gratuita in Italia.",
+    "Tutte le maglie da calcio di 2TSKits: Serie A, Premier League, nazionali, retro, tute e completini bambino. Prezzi accessibili e spedizione gratuita in Italia.",
   alternates: {
     canonical: `${SITE_URL}/shop`,
   },
   openGraph: {
-    title: "Shop | Tutti i Kit Calcio | 2TSKits",
+    title: "Maglie da Calcio: Tutte le Squadre e Nazionali | 2TSKits",
     description:
-      "Oltre 1000 kit calcio disponibili. Trova la maglia della tua squadra del cuore.",
+      "Oltre 1000 maglie da calcio disponibili. Trova la maglia della tua squadra del cuore.",
     url: `${SITE_URL}/shop`,
     siteName: "2TSKits",
     type: "website",
@@ -24,24 +24,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shop | 2TSKits",
-    description: "Sfoglia tutti i kit calcio disponibili su 2TSKits.",
+    title: "Maglie da Calcio | 2TSKits",
+    description: "Sfoglia tutte le maglie da calcio disponibili su 2TSKits.",
   },
 };
 
-type SearchParams = {
-  category?: string;
-  sort?: string;
-  page?: string;
-};
 
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const params = await searchParams;
-
+// Filters in the query string (?category=, ?squadra=, ?sort=) are applied in the browser,
+// so the page stays cacheable instead of rendering on every request
+export default async function ShopPage() {
   // Fetch products directly (bypassing cache). The client applies the curated
   // shop order, while this keeps the unmodified result useful as a recent-first fallback.
   const rawProducts = await prisma.product.findMany({
@@ -108,10 +99,12 @@ export default async function ShopPage({
   return (
     <section className="py-6 font-product lg:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
+        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Maglie da calcio
+        </h1>
         <ShopContent
           initialProducts={products}
           categories={categories}
-          searchParams={params}
         />
       </div>
     </section>

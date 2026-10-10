@@ -116,7 +116,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
       <div className="rounded-[9px] border-[1.5px] border-dashed border-[#d0d5dd] p-3.5 sm:p-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
-            Patch ufficiali
+            Patch
           </h2>
           <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} cad.</span>
         </div>

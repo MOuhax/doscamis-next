@@ -98,6 +98,7 @@ const nextConfig = {
       { source: "/product-category/:slug/page/:n", destination: "/categories/:slug", permanent: true },
       { source: "/product-category/:slug", destination: "/categories/:slug", permanent: true },
       { source: "/contatti", destination: "/contact", permanent: true },
+      { source: "/blog/player-version-vs-replica-differenze", destination: "/blog/player-version-vs-fan-version-differenze", permanent: true },
       { source: "/gdpr-compliance", destination: "/conformita-gdpr", permanent: true },
       // Legacy Shopify URLs
       { source: "/pages/contact-us", destination: "/contact", permanent: true },

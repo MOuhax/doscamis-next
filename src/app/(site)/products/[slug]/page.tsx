@@ -10,6 +10,7 @@ import {
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/constants";
+import { getProductSeoDescription, getProductSeoTitle } from "@/lib/productSeo";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -18,6 +19,12 @@ type ProductPageProps = {
 // ISR: Revalidate every 60 seconds for fresh data while maintaining edge caching
 // On-demand revalidation happens via admin API when products are updated
 export const revalidate = 60;
+
+// An empty list still opts the route into ISR: each product is rendered on its first
+// visit and then served from cache, without building ~1,400 pages on every deploy
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -32,25 +39,28 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     || product.productVariants[0]?.image;
 
   const currentPrice = product.discountedPrice ?? product.price;
-  const categoryName = product.category?.title || "Kit Calcio";
+  const categorySlug = product.category?.slug;
 
-  // Generate rich meta description (120-160 chars)
+  // Search title leads with the Italian product word ("Maglia Lecce Home 2026/27");
+  // the visible product name stays as entered in the admin
+  const seoTitle = `${getProductSeoTitle(product.title, categorySlug)} | 2TSKits`;
+
   // Always generate a proper description, even if shortDescription exists but is too short
   const shortDesc = product.shortDescription?.trim() || "";
   const description = shortDesc.length >= 80
     ? shortDesc
-    : `Acquista ${product.title} su 2TSKits. Maglia ${categoryName} replica di alta qualità a €${currentPrice.toFixed(2)}. Spedizione gratuita in Italia, reso facile. Taglie S-XXL disponibili.`;
+    : getProductSeoDescription(product.title, currentPrice, categorySlug);
 
   const canonicalUrl = `${SITE_URL}/products/${slug}`;
 
   return {
-    title: `${product.title} | 2TSKits`,
+    title: seoTitle,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${product.title} | 2TSKits`,
+      title: seoTitle,
       description,
       url: canonicalUrl,
       siteName: "2TSKits",
@@ -60,7 +70,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.title} | 2TSKits`,
+      title: seoTitle,
       description,
       images: image ? [image] : [],
     },

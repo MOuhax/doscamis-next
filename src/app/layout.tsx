@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const site_name = await getSiteName();
   return {
     title: `${seoSettings?.siteTitle || "Home"} | ${site_name}`,
-    description: seoSettings?.metadescription || "2TSKits - Kit calcio ufficiali e repliche di alta qualità. Spedizione veloce in Italia.",
+    description: seoSettings?.metadescription || "2TSKits - Maglie da calcio di qualità a prezzi accessibili. Spedizione gratuita in Italia.",
     keywords: seoSettings?.metaKeywords || "kit calcio, maglie calcio, abbigliamento calcio",
     openGraph: {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],

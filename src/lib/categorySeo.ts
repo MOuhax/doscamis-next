@@ -16,7 +16,7 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     description:
       "Maglie Serie A 2026/27 di Inter, Milan, Juventus, Napoli, Roma, Lazio e tutte le squadre. Home, away e third a prezzi onesti, spedizione gratuita in Italia.",
     intro:
-      "Tutte le maglie da calcio della Serie A 2026/27: Inter, Milan, Juventus, Napoli, Roma, Lazio, Atalanta, Fiorentina, Como e molte altre. Trovi le divise home, away e third della nuova stagione insieme alle maglie delle stagioni passate, in taglie da S a XXL. Puoi aggiungere nome, numero e patch ufficiali, e la spedizione in Italia è sempre gratuita.",
+      "Tutte le maglie da calcio della Serie A 2026/27: Inter, Milan, Juventus, Napoli, Roma, Lazio, Atalanta, Fiorentina, Como e molte altre. Trovi le divise home, away e third della nuova stagione insieme alle maglie delle stagioni passate, in taglie da S a XXL. Puoi aggiungere nome, numero e patch, e la spedizione in Italia è sempre gratuita.",
   },
   "premier-league": {
     title: "Maglie Premier League 2026/27",

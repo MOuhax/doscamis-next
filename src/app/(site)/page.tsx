@@ -3,14 +3,14 @@ import Home from "@/components/Home";
 import { SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "2TSKits | Kit Calcio Ufficiali e Repliche di Alta Qualità",
+  title: "Maglie da Calcio 2026/27 – Serie A, Nazionali e Retro | 2TSKits",
   description:
-    "Kit calcio ufficiali e repliche di alta qualità. Maglie delle migliori squadre a prezzi accessibili con spedizione gratuita in Italia. Oltre 5000 clienti soddisfatti.",
+    "Maglie da calcio 2026/27 di Serie A, Premier League, nazionali e retro a prezzi accessibili. Spedizione gratuita in Italia, oltre 5000 clienti soddisfatti.",
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "2TSKits | Kit Calcio Ufficiali e Repliche",
+    title: "Maglie da Calcio 2026/27 | 2TSKits",
     description:
       "La casa delle maglie fatta da tifosi. Kit calcio di qualità a prezzi onesti.",
     url: SITE_URL,
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "2TSKits | Kit Calcio",
-    description: "Kit calcio di alta qualità con spedizione gratuita in Italia.",
+    title: "Maglie da Calcio 2026/27 | 2TSKits",
+    description: "Maglie da calcio di qualità con spedizione gratuita in Italia.",
   },
   keywords: [
     "kit calcio",
     "maglie calcio",
     "maglie da calcio",
-    "kit calcio replica",
+    "maglie calcio 2026/27",
     "abbigliamento calcio",
     "maglie squadre calcio",
     "2tskits",
@@ -39,9 +39,9 @@ const homePageSchema = {
   "@type": "WebPage",
   "@id": `${SITE_URL}/#webpage`,
   url: SITE_URL,
-  name: "2TSKits | Kit Calcio Ufficiali e Repliche di Alta Qualità",
+  name: "Maglie da Calcio 2026/27 – Serie A, Nazionali e Retro | 2TSKits",
   description:
-    "Kit calcio ufficiali e repliche di alta qualità. Maglie delle migliori squadre a prezzi accessibili.",
+    "Maglie da calcio delle migliori squadre e nazionali a prezzi accessibili, con spedizione gratuita in Italia.",
   isPartOf: {
     "@id": `${SITE_URL}/#website`,
   },

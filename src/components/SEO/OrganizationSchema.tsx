@@ -14,7 +14,7 @@ export default function OrganizationSchema() {
       height: 512,
     },
     description:
-      "Kit calcio ufficiali e repliche di alta qualità. Maglie da calcio delle migliori squadre a prezzi accessibili con spedizione gratuita in Italia.",
+      "Maglie da calcio delle migliori squadre e nazionali, di qualità e a prezzi accessibili, con spedizione gratuita in Italia.",
     foundingDate: "2023",
     sameAs: [
       "https://www.instagram.com/2tskits.official/",
@@ -38,7 +38,7 @@ export default function OrganizationSchema() {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: "2TSKits",
-    description: "Kit calcio ufficiali e repliche di alta qualità",
+    description: "Maglie da calcio di qualità a prezzi accessibili",
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },

@@ -21,7 +21,7 @@ export const blogPosts: BlogPost[] = [
     slug: "guida-taglie-maglie-calcio",
     title: "Guida alle Taglie Maglie Calcio: Come Scegliere la Taglia Perfetta",
     description:
-      "Scopri come scegliere la taglia giusta per la tua maglia da calcio. Tabelle taglie, consigli per la vestibilità e differenze tra player version e replica.",
+      "Scopri come scegliere la taglia giusta per la tua maglia da calcio. Tabelle taglie, consigli per la vestibilità e differenze tra player version e fan version.",
     content: `
 ## Come Scegliere la Taglia Giusta per la Tua Maglia da Calcio
 
@@ -45,7 +45,7 @@ Scegliere la taglia corretta per una maglia da calcio può sembrare complicato, 
 - Cuciture termosaldate
 - Consiglio: prendi una taglia in più
 
-**Fan Version (Replica)**
+**Fan Version**
 - Vestibilità comoda e rilassata
 - Tessuto più robusto per uso quotidiano
 - Cuciture tradizionali
@@ -89,7 +89,7 @@ Sfoglia la nostra [collezione completa di maglie da calcio](/shop) o esplora per
     publishedAt: "2026-09-20",
     updatedAt: "2026-09-24",
     category: "guide",
-    tags: ["taglie", "guida", "vestibilità", "player version", "replica"],
+    tags: ["taglie", "guida", "vestibilità", "player version", "fan version"],
     readingTime: 5,
   },
   {
@@ -234,7 +234,7 @@ Questa maglia introduce la nuovissima tecnologia Climacool+ 2026:
 - Tecnologia completa
 - Prezzo: Premium
 
-**Replica (Fan Version)**
+**Fan Version**
 - Per l'uso quotidiano
 - Vestibilità comoda
 - Stesse grafiche dell'Authentic
@@ -304,14 +304,14 @@ Sì, con nome e numero del tuo giocatore preferito.
     readingTime: 7,
   },
   {
-    slug: "player-version-vs-replica-differenze",
-    title: "Player Version vs Replica: Guida Completa alle Differenze",
+    slug: "player-version-vs-fan-version-differenze",
+    title: "Player Version vs Fan Version: Guida Completa alle Differenze",
     description:
-      "Scopri le differenze tra maglie Player Version e Replica. Confronto materiali, vestibilità, prezzo e quale scegliere per le tue esigenze.",
+      "Scopri le differenze tra maglie Player Version e Fan Version. Confronto materiali, vestibilità, prezzo e quale scegliere per le tue esigenze.",
     content: `
-## Player Version vs Replica: Quale Scegliere?
+## Player Version vs Fan Version: Quale Scegliere?
 
-Una delle domande più frequenti quando si acquista una maglia da calcio è: "Qual è la differenza tra Player Version e Replica?". In questa guida analizziamo ogni aspetto per aiutarti a scegliere.
+Una delle domande più frequenti quando si acquista una maglia da calcio è: "Qual è la differenza tra Player Version e Fan Version?". In questa guida analizziamo ogni aspetto per aiutarti a scegliere.
 
 ### Cos'è la Player Version (Authentic)
 
@@ -324,9 +324,9 @@ La Player Version, chiamata anche Authentic, è la maglia identica a quella indo
 - Tecnologia di ventilazione avanzata
 - Badge speciali (es. patch Champions League autentiche)
 
-### Cos'è la Replica (Fan Version)
+### Cos'è la Fan Version
 
-La Replica, o Fan Version, è progettata per l'uso quotidiano dei tifosi.
+La Fan Version è progettata per l'uso quotidiano dei tifosi.
 
 **Caratteristiche:**
 - Tessuto più robusto e durevole
@@ -337,7 +337,7 @@ La Replica, o Fan Version, è progettata per l'uso quotidiano dei tifosi.
 
 ### Confronto Diretto
 
-| Aspetto | Player Version | Replica |
+| Aspetto | Player Version | Fan Version |
 |---------|---------------|---------|
 | Tessuto | Ultraleggero | Robusto |
 | Vestibilità | Aderente | Comoda |
@@ -356,7 +356,7 @@ La Replica, o Fan Version, è progettata per l'uso quotidiano dei tifosi.
 ✅ Non ti preoccupa il prezzo premium
 ✅ La userai principalmente per lo sport
 
-### Quando Scegliere la Replica
+### Quando Scegliere la Fan Version
 
 ✅ La indossi principalmente allo stadio
 ✅ Vuoi una vestibilità comoda
@@ -371,23 +371,23 @@ La Replica, o Fan Version, è progettata per l'uso quotidiano dei tifosi.
 - Se sei M, prendi L
 - La vestibilità è molto aderente
 
-**Replica:**
+**Fan Version:**
 - Prendi la tua taglia normale
 - Se sei M, prendi M
 - La vestibilità è già comoda
 
 ### Le Differenze Visive
 
-A prima vista, Player Version e Replica sono quasi identiche. Le differenze principali sono:
+A prima vista, Player Version e Fan Version sono quasi identiche. Le differenze principali sono:
 
-1. **Etichetta interna**: "Authentic" vs "Replica/Fan"
+1. **Etichetta interna**: "Authentic" vs "Fan"
 2. **Badge**: Ricamati vs stampati
 3. **Finitura tessuto**: Più lucido vs più opaco
 4. **Colletto**: Spesso diverso nel dettaglio
 
 ### Il Nostro Consiglio
 
-Per la maggior parte dei tifosi, **la Replica è la scelta migliore**:
+Per la maggior parte dei tifosi, **la Fan Version è la scelta migliore**:
 
 - Stesso design della Player Version
 - Più comoda per l'uso quotidiano
@@ -401,18 +401,18 @@ Scegli la Player Version solo se:
 
 ### FAQ
 
-**La qualità della Replica è inferiore?**
-No, è semplicemente diversa. La Replica è progettata per durare di più nell'uso quotidiano.
+**La qualità della Fan Version è inferiore?**
+No, è semplicemente diversa. La Fan Version è progettata per durare di più nell'uso quotidiano.
 
 **I colori sono uguali?**
 Sì, i colori e le grafiche sono identici.
 
 **Quale comprare per regalo?**
-Consigliamo la Replica per la maggior parte delle persone.
+Consigliamo la Fan Version per la maggior parte delle persone.
 
 ### Esplora la Nostra Collezione
 
-Sfoglia le nostre maglie replica di alta qualità:
+Sfoglia le nostre maglie:
 - [Maglie Serie A](/categories/serie-a) - Juventus, Inter, Milan, Napoli e tutte le squadre italiane
 - [Premier League](/categories/premier-league) - Liverpool, Manchester City, Chelsea e più
 - [Maglie Nazionali](/categories/nazionali) - Italia, Argentina, Brasile e tutte le nazionali
@@ -420,14 +420,14 @@ Sfoglia le nostre maglie replica di alta qualità:
 [Vai allo Shop →](/shop)
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295986/2tskits/blog/player-vs-replica.jpg",
-    imageAlt: "Confronto Player Version vs Replica",
+    imageAlt: "Confronto Player Version vs Fan Version",
     author: "2TSKits",
     publishedAt: "2026-09-10",
     updatedAt: "2026-09-24",
     category: "comparison",
     tags: [
       "player version",
-      "replica",
+      "fan version",
       "authentic",
       "confronto",
       "guida",
@@ -528,10 +528,7 @@ Su 2TSKits trovi l'intera [collezione Juventus 2026-27](/categories/juventus):
 Luglio 2026, prima dell'inizio della stagione.
 
 **Posso aggiungere patch Champions League?**
-Sì, offriamo tutte le patch ufficiali.
-
-**Le maglie sono originali?**
-Sono repliche di alta qualità, identiche nel design alle originali.
+Sì, puoi aggiungere le patch che preferisci.
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295988/2tskits/blog/maglia-juventus-2026.jpg",
     imageAlt: "Collezione Juventus 2026-27",
@@ -559,7 +556,7 @@ Sono repliche di alta qualità, identiche nel design alle originali.
     content: `
 ## Croazia 2026: Le Nuove Maglie Adidas per i Mondiali
 
-La Croazia si presenta ai Mondiali 2026 con una collezione spettacolare firmata Adidas. È la prima collaborazione ufficiale tra il brand tedesco e la Federazione Croata, e il risultato è all'altezza delle aspettative.
+La Croazia si presenta ai Mondiali 2026 con una collezione spettacolare firmata Adidas. È la prima collaborazione tra il brand tedesco e la Federazione Croata, e il risultato è all'altezza delle aspettative.
 
 ### Home Kit: Il Classico a Scacchi Reinventato
 
@@ -611,8 +608,7 @@ La collezione Croazia 2026 è disponibile in:
 ### Dove Acquistare
 
 Trova la [maglia Croazia 2026](/categories/nazionali) su 2TSKits:
-- Replica di alta qualità
-- Stesso design delle originali
+- Maglie di alta qualità
 - Spedizione gratuita in Italia
 - Reso facile entro 14 giorni
 
@@ -775,7 +771,7 @@ Le maglie vintage sono più di semplici capi d'abbigliamento:
 |---------|-----------|-------------------|------|
 | Tessuto | Vintage | Moderno premium | Economico |
 | Stemmi | Originali | Ricamati | Stampati male |
-| Etichette | D'epoca | "Reissue" ufficiale | Generiche |
+| Etichette | D'epoca | "Reissue" | Generiche |
 | Cuciture | D'epoca | Precise | Irregolari |
 
 ### Le Maglie Retro Più Cercate in Italia
