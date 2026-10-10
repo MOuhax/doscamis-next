@@ -40,6 +40,9 @@ export default async function Home() {
             width={1080}
             height={1350}
             priority
+            fetchPriority="high"
+            // Capped at 1080px wide, so phones get a phone-sized file instead of the 3840px one
+            sizes="(max-width: 1080px) 100vw, 1080px"
             className="h-auto w-full"
           />
         </Link>
@@ -102,8 +105,6 @@ export default async function Home() {
                   src={src}
                   alt={`Recensione Instagram cliente ${index + 1}`}
                   fill
-                  loading="eager"
-                  unoptimized
                   sizes="(max-width: 639px) 45vw, (max-width: 1023px) 30vw, 15vw"
                   className="object-cover object-top"
                 />
@@ -125,8 +126,7 @@ export default async function Home() {
                 alt={banner.alt}
                 width={2560}
                 height={856}
-                loading="eager"
-                unoptimized
+                sizes={index === 2 ? "(max-width: 1536px) 100vw, 1536px" : "(max-width: 767px) 100vw, 768px"}
                 className="h-auto w-full"
               />
             </div>
@@ -181,8 +181,9 @@ function CampaignBanner({ src, alt, width, height }: { src: string; alt: string;
           alt={alt}
           width={width}
           height={height}
-          loading="eager"
-          unoptimized
+          // Below the fold: load on scroll, resized and converted by next/image
+          // (the 3x2 banner is an 800 KB PNG otherwise)
+          sizes="(max-width: 1536px) 100vw, 1536px"
           className="h-auto w-full"
         />
       </Link>

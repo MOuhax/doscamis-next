@@ -12,10 +12,10 @@ import { getTeams } from "@/lib/teams";
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
 
-// Listing the slugs makes Next cache these pages (ISR) instead of rendering every request
+// An empty list opts the route into ISR: each page renders on its first visit and is then
+// served from cache. Nothing is prebuilt, so deploys don't hammer the database.
 export async function generateStaticParams() {
-  const categories = await prisma.category.findMany({ select: { slug: true } });
-  return categories.map(({ slug }) => ({ slug }));
+  return [];
 }
 
 type Props = {

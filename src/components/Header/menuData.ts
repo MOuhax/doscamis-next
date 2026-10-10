@@ -2,7 +2,7 @@ import type { MenuItem } from "./types";
 
 // Ordered by what people search for: teams first (Google IT volume and site search),
 // leagues grouped together because "maglie <league>" is rarely searched.
-// Blog and contacts live in the footer.
+// Blog and contacts are repeated here because infinite scroll keeps the footer out of reach.
 export const menuData: MenuItem[] = [
   {
     title: "SHOP",
@@ -63,5 +63,13 @@ export const menuData: MenuItem[] = [
       { title: "2TSKits x Stüssy", path: "/categories/2tskits-x-stussy" },
       { title: "2TSKits x Hello Kitty", path: "/categories/2tskits-x-hello-kitty" },
     ],
+  },
+  {
+    title: "BLOG",
+    path: "/blog",
+  },
+  {
+    title: "CONTATTI",
+    path: "/contact",
   },
 ];

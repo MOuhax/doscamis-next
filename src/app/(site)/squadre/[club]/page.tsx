@@ -13,10 +13,10 @@ import { sortBySeason } from "@/utils/season";
 // ISR: Revalidate every 5 minutes, like the category pages
 export const revalidate = 300;
 
-// Listing the slugs makes Next cache these pages (ISR) instead of rendering every request
+// An empty list opts the route into ISR: each page renders on its first visit and is then
+// served from cache. Nothing is prebuilt, so deploys don't hammer the database.
 export async function generateStaticParams() {
-  const teams = await getTeams();
-  return teams.map((team) => ({ club: team.slug }));
+  return [];
 }
 
 type Props = {
