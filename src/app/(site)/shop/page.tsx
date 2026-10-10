@@ -100,11 +100,6 @@ export default async function ShopPage({
     tags: item.tags ?? [],
   }));
 
-  // Extract all unique tags from products for filtering
-  const allTags = Array.from(
-    new Set(products.flatMap((p) => p.tags))
-  ).sort();
-
   // Fetch categories directly
   const categories = await prisma.category.findMany({
     orderBy: { updatedAt: "desc" },
@@ -116,7 +111,6 @@ export default async function ShopPage({
         <ShopContent
           initialProducts={products}
           categories={categories}
-          allTags={allTags}
           searchParams={params}
         />
       </div>

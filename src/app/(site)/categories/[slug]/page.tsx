@@ -4,6 +4,7 @@ import CategoryContent from "@/components/Category/CategoryContent";
 import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
+import { sortBySeason } from "@/utils/season";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
@@ -108,7 +109,8 @@ export default async function CategoryPage({ params }: Props) {
 
   if (!category) notFound();
 
-  const products = category.products.map(({ _count, ...product }) => ({
+  // Newest season first, for both the grid and the ItemList schema Google reads
+  const products = sortBySeason(category.products).map(({ _count, ...product }) => ({
     ...product,
     price: Number(product.price),
     discountedPrice: product.discountedPrice
@@ -128,6 +130,7 @@ export default async function CategoryPage({ params }: Props) {
     slug: p.slug,
     price: p.price,
     discountedPrice: p.discountedPrice,
+    quantity: p.quantity,
     productImages: p.productImages,
   }));
 
@@ -141,9 +144,6 @@ export default async function CategoryPage({ params }: Props) {
       <main className="py-10 lg:py-16">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
           <header className="mb-10 max-w-3xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-coral">
-              Collezione
-            </p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               {category.title}
             </h1>

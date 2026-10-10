@@ -1,0 +1,24 @@
+import { getSeason } from "./season";
+
+// Shop facets derived from product titles; titles are consistent where tags are not.
+
+export const KIT_TYPES = [
+  { value: "home", label: "Home", pattern: /\bhome\b|\bcasa\b/ },
+  { value: "away", label: "Away", pattern: /\baway\b|\btrasferta\b/ },
+  { value: "third", label: "Third", pattern: /\bthird\b|\bterza\b|\bfourth\b|\bquarta\b/ },
+  { value: "goalkeeper", label: "Portiere", pattern: /\bgoalkeeper\b|\bportiere\b|\bgk\b/ },
+  { value: "training", label: "Allenamento", pattern: /\btraining\b|\ballenamento\b|\bpre[- ]?match\b|\btracksuit\b|\btuta\b/ },
+] as const;
+
+export const getKitType = (title: string) => {
+  const text = title.toLowerCase();
+  return KIT_TYPES.find((type) => type.pattern.test(text))?.value ?? null;
+};
+
+// Seasons get their own option from 24/25 on; anything older (or undated) is "Precedenti"
+const OLDEST_LISTED_SEASON = 2024;
+
+export const getSeasonBucket = (title: string) => {
+  const season = getSeason(title);
+  return season >= OLDEST_LISTED_SEASON ? String(season) : "older";
+};

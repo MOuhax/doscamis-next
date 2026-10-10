@@ -4,6 +4,7 @@ type Product = {
   slug: string;
   price: number;
   discountedPrice: number | null;
+  quantity?: number;
   productImages: { url: string; alt: string | null }[];
 };
 
@@ -59,7 +60,10 @@ export default function CategorySchema({
           "@type": "Offer",
           priceCurrency: "EUR",
           price: (product.discountedPrice ?? product.price).toFixed(2),
-          availability: "https://schema.org/InStock",
+          availability:
+            product.quantity === undefined || product.quantity > 0
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
         },
       },
     })),

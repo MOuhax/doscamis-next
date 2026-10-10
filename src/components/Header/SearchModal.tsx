@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AlgoliaProductRecord } from "@/lib/algolia";
+import { sortBySeason } from "@/utils/season";
 import { formatPrice } from "@/utils/formatePrice";
 import { CloseIcon, SearchIcon } from "./icons";
 
@@ -68,7 +69,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         const response = await index.search<AlgoliaProductRecord>(
           normalizedQuery,
           {
-            hitsPerPage: 8,
+            hitsPerPage: 24,
             attributesToRetrieve: [
               "objectID",
               "title",
@@ -82,7 +83,8 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             ],
           },
         );
-        if (!cancelled) setHits(response.hits);
+        // Take the best matches, then show the newest seasons first (relevance order within a season)
+        if (!cancelled) setHits(sortBySeason(response.hits).slice(0, 8));
       } catch (searchError) {
         console.error("Algolia search failed", searchError);
         if (!cancelled) setError("La ricerca è temporaneamente non disponibile.");

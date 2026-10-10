@@ -3,6 +3,7 @@ import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import { AppDispatch } from "@/redux/store";
 import { Product } from "@/types/product";
 import { formatPrice } from "@/utils/formatePrice";
+import { formatSeason, getCurrentSeason, getSeason } from "@/utils/season";
 import Image from "next/image";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
@@ -31,6 +32,8 @@ const ProductItem = ({ item }: Props) => {
 
   const currentPrice = item.discountedPrice ?? item.price;
   const hasDiscount = item.discountedPrice && item.discountedPrice < item.price;
+  const currentSeason = getCurrentSeason();
+  const isNewSeason = getSeason(item.title) === currentSeason;
 
   const handleItemToWishList = () => {
     dispatch(
@@ -86,6 +89,11 @@ const ProductItem = ({ item }: Props) => {
         ) : hasDiscount ? (
           <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#dc2626] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
             Sconto
+          </span>
+        ) : isNewSeason ? (
+          <span className="absolute right-1.5 top-1.5 z-10 border border-[#000] bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#000]">
+            <span className="hidden sm:inline">Nuova </span>
+            {formatSeason(currentSeason)}
           </span>
         ) : null}
 
