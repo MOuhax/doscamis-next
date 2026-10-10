@@ -1,6 +1,6 @@
 /**
  * Cookie consent state (ePrivacy/GDPR, Italy).
- * Marketing cookies (GA, GTM, Meta) fire only after explicit acceptance.
+ * Google analytics fire only after explicit acceptance; Meta Pixel always runs.
  */
 
 export const CONSENT_KEY = "2tskits_cookie_consent";

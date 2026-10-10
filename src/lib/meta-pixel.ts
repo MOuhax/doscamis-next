@@ -61,21 +61,18 @@ export function getMetaCookies(): { fbc?: string; fbp?: string } {
   };
 }
 
-import { getConsentStatus, hasMarketingConsent } from "@/lib/consent";
-
 // Check if pixel is loaded
 function isPixelReady(): boolean {
-  if (!hasMarketingConsent()) return false;
   return typeof window !== "undefined" && typeof window.fbq === "function";
 }
 
 /**
  * Install the Meta base code (fbq stub + fbevents.js) and init the pixel.
- * Runs synchronously so events fired right after consent queue on the stub
+ * Runs synchronously so events fired right after mount queue on the stub
  * instead of being dropped while the script loads. Idempotent.
  */
 export function loadPixel(): void {
-  if (typeof window === "undefined" || !PIXEL_ID || !hasMarketingConsent()) return;
+  if (typeof window === "undefined" || !PIXEL_ID) return;
   if (typeof window.fbq === "function") return;
 
   type FbqStub = ((...args: unknown[]) => void) & {
@@ -104,25 +101,6 @@ export function loadPixel(): void {
   window.fbq("init", PIXEL_ID);
 }
 
-// Events fired before the visitor answers the cookie banner (e.g. ViewContent
-// on an ad landing page) wait here and are sent once they tap "Accetta".
-type PendingEvent = {
-  eventName: "ViewContent" | "AddToCart";
-  params: ViewContentParams | AddToCartParams;
-  eventId: string;
-};
-let pendingEvents: PendingEvent[] = [];
-
-export function flushPendingEvents(): void {
-  if (!isPixelReady()) return;
-  const events = pendingEvents;
-  pendingEvents = [];
-  for (const e of events) sendEvent(e.eventName, e.params, e.eventId);
-}
-
-export function clearPendingEvents(): void {
-  pendingEvents = [];
-}
 
 // Track PageView
 export function trackPageView(eventId?: string): void {
@@ -151,7 +129,6 @@ export async function sendServerEvent(
   eventId: string,
   customData?: Record<string, unknown>
 ): Promise<void> {
-  if (!hasMarketingConsent()) return;
   try {
     const { fbc, fbp } = getMetaCookies();
 
@@ -183,12 +160,6 @@ export function trackEvent(
   params: ViewContentParams | AddToCartParams
 ): void {
   const eventId = generateEventId();
-
-  // Visitor hasn't answered the cookie banner yet: hold the event
-  if (getConsentStatus() === null) {
-    pendingEvents.push({ eventName, params, eventId });
-    return;
-  }
 
   sendEvent(eventName, params, eventId);
 }
