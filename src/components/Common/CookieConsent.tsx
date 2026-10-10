@@ -44,9 +44,9 @@ export default function CookieConsent() {
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 border border-gray-3 bg-white px-4 py-4 shadow-3 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
         <p className="flex-1 text-xs leading-5 text-slate sm:text-[13px]">
-          Usiamo cookie tecnici e il Pixel di Meta (Facebook/Instagram) per
-          misurare le nostre pubblicità. Con il tuo consenso attiviamo anche
-          Google Analytics: puoi accettare o rifiutare.{" "}
+          Usiamo cookie tecnici e di marketing per offrirti la migliore
+          esperienza sul nostro shop. Con il tuo consenso attiviamo anche i
+          cookie di analisi.{" "}
           <Link
             href="/privacy-policy"
             className="font-semibold text-charcoal underline underline-offset-2 hover:text-coral-dark"
