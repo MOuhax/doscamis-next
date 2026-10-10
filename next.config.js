@@ -85,6 +85,26 @@ const nextConfig = {
         destination: "/admin/dashboard",
         permanent: true,
       },
+      // Legacy WooCommerce URLs still indexed by Google. Product slugs were
+      // kept during the migration, so they map 1:1 onto the new routes.
+      { source: "/product/:slug/feed", destination: "/products/:slug", permanent: true },
+      { source: "/product/:slug", destination: "/products/:slug", permanent: true },
+      { source: "/product-category/shop", destination: "/shop", permanent: true },
+      { source: "/product-category/shop/page/:n", destination: "/shop", permanent: true },
+      { source: "/product-category/shop/:slug", destination: "/categories/:slug", permanent: true },
+      { source: "/product-category/shop/:slug/page/:n", destination: "/categories/:slug", permanent: true },
+      { source: "/product-category/serie-a-2", destination: "/categories/serie-a", permanent: true },
+      { source: "/product-category/2tskits-x-brands", destination: "/shop", permanent: true },
+      { source: "/product-category/:slug/page/:n", destination: "/categories/:slug", permanent: true },
+      { source: "/product-category/:slug", destination: "/categories/:slug", permanent: true },
+      { source: "/contatti", destination: "/contact", permanent: true },
+      { source: "/gdpr-compliance", destination: "/conformita-gdpr", permanent: true },
+      // Legacy Shopify URLs
+      { source: "/pages/contact-us", destination: "/contact", permanent: true },
+      { source: "/policies/contact-information", destination: "/contact", permanent: true },
+      { source: "/pages/about-us", destination: "/chi-siamo", permanent: true },
+      { source: "/pages/track-order", destination: "/order-tracking", permanent: true },
+      { source: "/account/register", destination: "/signup", permanent: true },
     ];
   },
   // Rewrite old WordPress spam paths to 410 Gone endpoint
@@ -100,6 +120,14 @@ const nextConfig = {
         { source: "/xmlrpc.php", destination: "/api/gone" },
         { source: "/wp-login.php", destination: "/api/gone" },
         { source: "/wp-cron.php", destination: "/api/gone" },
+        // Injected spam collections and WooCommerce archives with no equivalent
+        { source: "/collections/:path*", destination: "/api/gone" },
+        { source: "/size/:path*", destination: "/api/gone" },
+        { source: "/category/:path*", destination: "/api/gone" },
+        { source: "/shop/pg/:path*", destination: "/api/gone" },
+        { source: "/2025", destination: "/api/gone" },
+        { source: "/airwallex_payment_method_all", destination: "/api/gone" },
+        { source: "/:dir/peri_index.xml", destination: "/api/gone" },
       ],
       afterFiles: [],
       fallback: [],

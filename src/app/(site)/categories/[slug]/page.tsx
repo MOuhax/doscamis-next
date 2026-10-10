@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
 import { sortBySeason } from "@/utils/season";
+import { getCategorySeo } from "@/lib/categorySeo";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
@@ -76,19 +77,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!category) return { title: "Categoria non trovata | 2TSKits" };
 
-  const description =
-    category.description?.replace(/<[^>]*>/g, "").trim() ||
-    `Scopri tutti i prodotti della collezione ${category.title}. Kit calcio di alta qualità su 2TSKits.`;
+  const seo = getCategorySeo(
+    slug,
+    category.title,
+    category.description?.replace(/<[^>]*>/g, "").trim()
+  );
+  const { description } = seo;
   const canonicalUrl = `${SITE_URL}/categories/${slug}`;
 
   return {
-    title: `${category.title} | Kit Calcio | 2TSKits`,
+    title: `${seo.title} | 2TSKits`,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${category.title} | Kit Calcio | 2TSKits`,
+      title: `${seo.title} | 2TSKits`,
       description,
       url: canonicalUrl,
       siteName: "2TSKits",
@@ -97,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${category.title} | 2TSKits`,
+      title: `${seo.title} | 2TSKits`,
       description,
     },
   };
@@ -118,10 +122,11 @@ export default async function CategoryPage({ params }: Props) {
       : null,
     reviews: _count.reviews,
   }));
-  const description = category.description
-    ?.replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const seo = getCategorySeo(
+    slug,
+    category.title,
+    category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  );
 
   // Prepare products for schema
   const schemaProducts = products.map((p) => ({
@@ -137,7 +142,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <CategorySchema
-        category={{ title: category.title, slug, description }}
+        category={{ title: seo.title, slug, description: seo.description }}
         products={schemaProducts}
         siteUrl={SITE_URL}
       />
@@ -145,11 +150,11 @@ export default async function CategoryPage({ params }: Props) {
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
           <header className="mb-10 max-w-3xl">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              {category.title}
+              {seo.title}
             </h1>
-            {description && description.toLowerCase() !== category.title.toLowerCase() && (
+            {seo.intro && (
               <p className="mt-4 text-base leading-7 text-slate sm:text-lg">
-                {description}
+                {seo.intro}
               </p>
             )}
           </header>

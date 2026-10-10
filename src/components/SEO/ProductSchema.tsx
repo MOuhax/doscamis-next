@@ -25,9 +25,49 @@ type ProductSchemaProps = {
   siteUrl: string;
 };
 
+// Mirrors /politica-di-spedizione: free standard shipping, 6–10 business days
+const shippingDetails = {
+  "@type": "OfferShippingDetails",
+  shippingRate: {
+    "@type": "MonetaryAmount",
+    value: "0",
+    currency: "EUR",
+  },
+  shippingDestination: {
+    "@type": "DefinedRegion",
+    addressCountry: "IT",
+  },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 6, maxValue: 9, unitCode: "DAY" },
+  },
+};
+
+// Mirrors /resi-e-rimborsi: 14 days, return shipping paid by the customer
+const returnPolicy = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "IT",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 14,
+  returnMethod: "https://schema.org/ReturnByMail",
+  returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+};
+
+function plainText(html: string | null) {
+  return html?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || "";
+}
+
 export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) {
   const currentPrice = product.discountedPrice ?? product.price;
   const images = product.productImages.map((img) => img.url);
+  const categoryName = product.category?.title || "da calcio";
+  // Many imported products only have their title as description; treat short text as missing
+  const description =
+    [plainText(product.shortDescription), plainText(product.description)].find(
+      (text) => text.length >= 80
+    ) ||
+    `${product.title}: maglia ${categoryName} replica di alta qualità. Spedizione gratuita in Italia, taglie S-XXL, reso entro 14 giorni.`;
 
   // Calculate average rating
   const avgRating = product.reviews.length > 0
@@ -39,7 +79,7 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
-    description: product.shortDescription || product.description || product.title,
+    description,
     image: images.length > 0 ? images : undefined,
     sku: product.sku || product.id,
     brand: {
@@ -59,6 +99,8 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
         "@type": "Organization",
         name: "2TSKits",
       },
+      shippingDetails,
+      hasMerchantReturnPolicy: returnPolicy,
     },
   };
 

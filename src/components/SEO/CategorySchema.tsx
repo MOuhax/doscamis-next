@@ -42,7 +42,9 @@ export default function CategorySchema({
     numberOfItems: products.length,
   };
 
-  // ItemList schema for product listing
+  // ItemList schema for product listing. Summary-page pattern: URLs only, the
+  // full Product markup lives on each product page. Embedding partial Products
+  // here triggers Merchant listing warnings for every item.
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -51,21 +53,7 @@ export default function CategorySchema({
     itemListElement: products.slice(0, 12).map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.title,
-        url: `${siteUrl}/products/${product.slug}`,
-        image: product.productImages[0]?.url,
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "EUR",
-          price: (product.discountedPrice ?? product.price).toFixed(2),
-          availability:
-            product.quantity === undefined || product.quantity > 0
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-        },
-      },
+      url: `${siteUrl}/products/${product.slug}`,
     })),
   };
 

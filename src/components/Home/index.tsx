@@ -43,6 +43,9 @@ export default async function Home() {
             className="h-auto w-full"
           />
         </Link>
+        <h1 className="px-4 pt-5 text-center text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+          Maglie da calcio 2026/27 – Serie A, Nazionali e Retro
+        </h1>
       </section>
 
       <OfferCountdown />
