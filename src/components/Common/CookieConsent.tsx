@@ -14,7 +14,7 @@ export default function CookieConsent() {
 
   useEffect(() => {
     if (!getConsentStatus()) {
-      const t = window.setTimeout(() => setVisible(true), 800);
+      const t = window.setTimeout(() => setVisible(true), 200);
       return () => window.clearTimeout(t);
     }
   }, []);
@@ -44,9 +44,9 @@ export default function CookieConsent() {
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 border border-gray-3 bg-white px-4 py-4 shadow-3 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
         <p className="flex-1 text-xs leading-5 text-slate sm:text-[13px]">
-          Usiamo cookie tecnici e, previo consenso, cookie di analisi e
-          marketing (Google, Meta) per migliorare lo shop. Puoi accettare o
-          rifiutare.{" "}
+          Usiamo i cookie per farti vedere maglie e offerte su misura per te.
+          Con il tuo consenso attiviamo anche cookie di analisi e marketing
+          (Google, Meta). Puoi accettare o rifiutare.{" "}
           <Link
             href="/privacy-policy"
             className="font-semibold text-charcoal underline underline-offset-2 hover:text-coral-dark"

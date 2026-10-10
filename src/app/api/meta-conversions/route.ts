@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
-const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const PIXEL_ID = META_PIXEL_ID;
 const ACCESS_TOKEN = process.env.META_CONVERSIONS_API_TOKEN;
 const API_VERSION = "v21.0"; // Latest stable version
 

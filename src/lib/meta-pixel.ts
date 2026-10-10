@@ -3,8 +3,11 @@
  * Production-ready implementation with client + server-side tracking
  */
 
-// Pixel ID from environment
-const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "";
+// Pixel ID is public (it ships in page source), so fall back to the real ID
+// if the env var is missing at build time — otherwise tracking silently dies.
+export const META_PIXEL_ID =
+  process.env.NEXT_PUBLIC_META_PIXEL_ID || "2108880830025920";
+const PIXEL_ID = META_PIXEL_ID;
 
 // TypeScript declarations for fbq
 declare global {
@@ -12,7 +15,8 @@ declare global {
     fbq: (
       type: "track" | "trackCustom" | "init",
       eventName: string,
-      params?: Record<string, unknown>
+      params?: Record<string, unknown>,
+      options?: { eventID?: string }
     ) => void;
     _fbq: typeof window.fbq;
   }
@@ -57,7 +61,7 @@ export function getMetaCookies(): { fbc?: string; fbp?: string } {
   };
 }
 
-import { hasMarketingConsent } from "@/lib/consent";
+import { getConsentStatus, hasMarketingConsent } from "@/lib/consent";
 
 // Check if pixel is loaded
 function isPixelReady(): boolean {
@@ -65,28 +69,77 @@ function isPixelReady(): boolean {
   return typeof window !== "undefined" && typeof window.fbq === "function";
 }
 
-// Track PageView
-export function trackPageView(): void {
+/**
+ * Install the Meta base code (fbq stub + fbevents.js) and init the pixel.
+ * Runs synchronously so events fired right after consent queue on the stub
+ * instead of being dropped while the script loads. Idempotent.
+ */
+export function loadPixel(): void {
+  if (typeof window === "undefined" || !PIXEL_ID || !hasMarketingConsent()) return;
+  if (typeof window.fbq === "function") return;
+
+  type FbqStub = ((...args: unknown[]) => void) & {
+    callMethod?: (...args: unknown[]) => void;
+    queue: unknown[];
+    push: unknown;
+    loaded: boolean;
+    version: string;
+  };
+  const stub = function (...args: unknown[]) {
+    if (stub.callMethod) stub.callMethod(...args);
+    else stub.queue.push(args);
+  } as FbqStub;
+  stub.queue = [];
+  stub.push = stub;
+  stub.loaded = true;
+  stub.version = "2.0";
+  window.fbq = stub as unknown as Window["fbq"];
+  window._fbq = window.fbq;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(script);
+
+  window.fbq("init", PIXEL_ID);
+}
+
+// Events fired before the visitor answers the cookie banner (e.g. ViewContent
+// on an ad landing page) wait here and are sent once they tap "Accetta".
+type PendingEvent = {
+  eventName: "ViewContent" | "AddToCart";
+  params: ViewContentParams | AddToCartParams;
+  eventId: string;
+};
+let pendingEvents: PendingEvent[] = [];
+
+export function flushPendingEvents(): void {
   if (!isPixelReady()) return;
-  window.fbq("track", "PageView");
+  const events = pendingEvents;
+  pendingEvents = [];
+  for (const e of events) sendEvent(e.eventName, e.params, e.eventId);
+}
+
+export function clearPendingEvents(): void {
+  pendingEvents = [];
+}
+
+// Track PageView
+export function trackPageView(eventId?: string): void {
+  if (!isPixelReady()) return;
+  window.fbq("track", "PageView", {}, eventId ? { eventID: eventId } : undefined);
 }
 
 // Track ViewContent (product page)
 export function trackViewContent(params: ViewContentParams, eventId?: string): void {
   if (!isPixelReady()) return;
-  window.fbq("track", "ViewContent", {
-    ...params,
-    ...(eventId && { eventID: eventId }),
-  });
+  window.fbq("track", "ViewContent", params, eventId ? { eventID: eventId } : undefined);
 }
 
 // Track AddToCart
 export function trackAddToCart(params: AddToCartParams, eventId?: string): void {
   if (!isPixelReady()) return;
-  window.fbq("track", "AddToCart", {
-    ...params,
-    ...(eventId && { eventID: eventId }),
-  });
+  window.fbq("track", "AddToCart", params, eventId ? { eventID: eventId } : undefined);
 }
 
 /**
@@ -131,6 +184,20 @@ export function trackEvent(
 ): void {
   const eventId = generateEventId();
 
+  // Visitor hasn't answered the cookie banner yet: hold the event
+  if (getConsentStatus() === null) {
+    pendingEvents.push({ eventName, params, eventId });
+    return;
+  }
+
+  sendEvent(eventName, params, eventId);
+}
+
+function sendEvent(
+  eventName: "ViewContent" | "AddToCart",
+  params: ViewContentParams | AddToCartParams,
+  eventId: string
+): void {
   // Client-side
   if (eventName === "ViewContent") {
     trackViewContent(params as ViewContentParams, eventId);
