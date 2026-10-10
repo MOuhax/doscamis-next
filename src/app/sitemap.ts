@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
 import { getAllBlogPosts } from "@/lib/blog";
+import { getTeams } from "@/lib/teams";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch all active products
@@ -107,6 +108,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  // Team pages
+  const teams = await getTeams();
+  const teamPages: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/squadre`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    ...teams.map((team) => ({
+      url: `${SITE_URL}/squadre/${team.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ];
+
   // Product pages
   const productPages: MetadataRoute.Sitemap = products.map((product) => ({
     url: `${SITE_URL}/products/${product.slug}`,
@@ -132,5 +150,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...staticPages, ...categoryPages, ...productPages, ...blogPages];
+  return [...staticPages, ...categoryPages, ...teamPages, ...productPages, ...blogPages];
 }

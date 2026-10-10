@@ -16,13 +16,18 @@ type CategorySchemaProps = {
   };
   products: Product[];
   siteUrl: string;
+  // Listing section the page lives under; team pages use /squadre
+  section?: { name: string; path: string };
 };
 
 export default function CategorySchema({
   category,
   products,
   siteUrl,
+  section = { name: "Categorie", path: "/categories" },
 }: CategorySchemaProps) {
+  const pageUrl = `${siteUrl}${section.path}/${category.slug}`;
+
   // CollectionPage schema
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -31,7 +36,7 @@ export default function CategorySchema({
     description:
       category.description ||
       `Scopri tutti i prodotti della collezione ${category.title} su 2TSKits.`,
-    url: `${siteUrl}/categories/${category.slug}`,
+    url: pageUrl,
     isPartOf: {
       "@id": `${siteUrl}/#website`,
     },
@@ -71,14 +76,14 @@ export default function CategorySchema({
       {
         "@type": "ListItem",
         position: 2,
-        name: "Categorie",
-        item: `${siteUrl}/categories`,
+        name: section.name,
+        item: `${siteUrl}${section.path}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: category.title,
-        item: `${siteUrl}/categories/${category.slug}`,
+        item: pageUrl,
       },
     ],
   };

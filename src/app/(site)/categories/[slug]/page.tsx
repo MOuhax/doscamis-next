@@ -1,11 +1,13 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
+import TeamLinks from "@/components/Category/TeamLinks";
 import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
 import { sortBySeason } from "@/utils/season";
 import { getCategorySeo } from "@/lib/categorySeo";
+import { getTeams } from "@/lib/teams";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
@@ -128,6 +130,12 @@ export default async function CategoryPage({ params }: Props) {
     category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
   );
 
+  // Team pages for the clubs in this collection, so the league pages pass links to them
+  const productIds = new Set(products.map((p) => p.id));
+  const teams = (await getTeams())
+    .map((team) => ({ ...team, count: team.productIds.filter((id) => productIds.has(id)).length }))
+    .filter((team) => team.count > 0);
+
   // Prepare products for schema
   const schemaProducts = products.map((p) => ({
     id: p.id,
@@ -160,6 +168,8 @@ export default async function CategoryPage({ params }: Props) {
           </header>
 
           <CategoryContent products={products} />
+
+          {teams.length > 1 && <TeamLinks title="Maglie per squadra" teams={teams} />}
         </div>
       </main>
     </>
