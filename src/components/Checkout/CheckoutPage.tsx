@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { getAttribution } from "@/lib/attribution";
 import { trackGAEvent } from "@/lib/ga";
+import { getMetaCookies } from "@/lib/meta-pixel";
 import { getPatchAddonTotal, getPromotionDiscount, getShippingTotal, getShirtSubtotal } from "@/lib/commerce";
 import { formatPrice } from "@/utils/formatePrice";
 
@@ -54,6 +55,7 @@ export default function CheckoutPage() {
           items,
           checkoutToken: checkoutToken.current,
           attribution: getAttribution(),
+          meta: getMetaCookies(),
         }),
       });
       const result = await response.json();

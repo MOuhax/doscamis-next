@@ -3,6 +3,7 @@ import { PaymentMethod, Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
 import { parseAttribution } from "@/lib/attribution-server";
+import { META_CHECKOUT_ATTRIBUTES } from "@/lib/meta-capi";
 import { prisma } from "@/lib/prismaDB";
 import { getPatchBySlug, MAX_PATCHES_PER_ITEM, PATCH_PRICE } from "@/lib/patches";
 import { buildShopifyCheckoutUrl, getShopifyPatchVariantId, getShopifyPriceVariantMap, priceKey } from "@/lib/shopify";
@@ -27,6 +28,19 @@ class StockError extends Error {}
 function requestIp(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || null;
+}
+
+// Hidden Meta IDs: the checkout runs on another domain, so these ride along
+// to the orders webhook, which sends Purchase to Meta CAPI. Never blocks checkout.
+function metaCheckoutAttributes(meta: unknown, request: NextRequest): Record<string, string> {
+  const m = meta && typeof meta === "object" ? meta as Record<string, unknown> : {};
+  const entries: [string, string][] = [
+    [META_CHECKOUT_ATTRIBUTES.fbc, text(m.fbc, 255)],
+    [META_CHECKOUT_ATTRIBUTES.fbp, text(m.fbp, 255)],
+    [META_CHECKOUT_ATTRIBUTES.externalId, text(m.external_id, 100)],
+    [META_CHECKOUT_ATTRIBUTES.userAgent, text(request.headers.get("user-agent"), 255)],
+  ];
+  return Object.fromEntries(entries.filter(([, value]) => value));
 }
 
 export async function POST(request: NextRequest) {
@@ -159,6 +173,7 @@ export async function POST(request: NextRequest) {
           ]),
       ),
       ...(patchQuantity > 0 ? { patch_addon_quantity: String(patchQuantity) } : {}),
+      ...metaCheckoutAttributes(body.meta, request),
     };
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,

@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { syncProcessingOrderToAirtable } from "@/lib/airtable";
+import { buildHashedUserData, META_CHECKOUT_ATTRIBUTES, sendMetaServerEvents } from "@/lib/meta-capi";
 import { prisma } from "@/lib/prismaDB";
 import { envFlag, verifyShopifyWebhook } from "@/lib/shopify";
 import { sendShopifyPaidEmails } from "@/lib/shopifyEmail";
@@ -42,7 +43,7 @@ type ShopifyOrder = {
   checkout_token?: string;
   token?: string;
   browser_ip?: string | null;
-  client_details?: { browser_ip?: string | null } | null;
+  client_details?: { browser_ip?: string | null; user_agent?: string | null } | null;
   billing_address?: ShopifyAddress | null;
   shipping_address?: ShopifyAddress | null;
   payment_gateway_names?: string[];
@@ -82,6 +83,63 @@ function addressData(order: ShopifyOrder, email: string) {
     country: clean(delivery.country_code || delivery.country, 100),
     postcode: clean(delivery.zip, 30),
   };
+}
+
+function noteAttribute(order: ShopifyOrder, key: string) {
+  const attribute = order.note_attributes?.find(({ name }) => name?.trim() === key);
+  return attribute?.value ? String(attribute.value).trim() : undefined;
+}
+
+type PaidOrder = Prisma.OrderGetPayload<{ include: { items: true } }>;
+
+// Server-side Purchase for Meta. Event ID matches the Shopify custom pixel
+// (purchase_<woo_order_id>) so Meta counts browser + server as one sale.
+async function sendMetaPurchase(order: PaidOrder, payload: ShopifyOrder) {
+  if (!envFlag("META_CAPI_PURCHASE_ENABLED", false)) return;
+  try {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const paidSeconds = order.paidAt ? Math.floor(order.paidAt.getTime() / 1000) : nowSeconds;
+    const userAgent = clean(payload.client_details?.user_agent, 500)
+      || noteAttribute(payload, META_CHECKOUT_ATTRIBUTES.userAgent);
+    await sendMetaServerEvents([{
+      event_name: "Purchase",
+      event_time: Math.min(paidSeconds, nowSeconds),
+      event_id: `purchase_${order.id}`,
+      event_source_url: order.shopifyOrderStatusUrl || order.landingPage || undefined,
+      action_source: "website",
+      user_data: {
+        ...buildHashedUserData({
+          email: order.email,
+          phone: order.phone,
+          firstName: order.firstName,
+          lastName: order.lastName,
+          city: order.city,
+          postcode: order.postcode,
+          country: order.country,
+          externalId: noteAttribute(payload, META_CHECKOUT_ATTRIBUTES.externalId),
+        }),
+        client_ip_address: orderIp(payload) || order.customerIp || undefined,
+        client_user_agent: userAgent || undefined,
+        fbc: noteAttribute(payload, META_CHECKOUT_ATTRIBUTES.fbc),
+        fbp: noteAttribute(payload, META_CHECKOUT_ATTRIBUTES.fbp),
+      },
+      custom_data: {
+        currency: order.currency,
+        value: Number(order.total),
+        content_type: "product",
+        content_ids: order.items.map((item) => item.productId),
+        contents: order.items.map((item) => ({
+          id: item.productId,
+          quantity: item.quantity,
+          item_price: Number(item.unitPrice),
+        })),
+        num_items: order.items.reduce((sum, item) => sum + item.quantity, 0),
+        order_id: order.id,
+      },
+    }]);
+  } catch (error) {
+    console.error("[Meta CAPI] Purchase failed", order.id, error);
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -230,6 +288,7 @@ export async function POST(request: NextRequest) {
         shopifyOrderStatusUrl: updated.shopifyOrderStatusUrl,
       }),
       syncProcessingOrderToAirtable(updated.id),
+      sendMetaPurchase(updated, payload),
     ]);
   });
 

@@ -1,0 +1,265 @@
+{
+ "summary": {
+  "health_score": 67,
+  "business_type": "E-commerce (football kits, Italy)",
+  "top_findings": [
+   "5 spam sitemaps from the hack still registered in GSC (1.5M+ URLs)",
+   "Low indexation: ~3/12 sampled products, 0/5 blog posts indexed",
+   "Thin templated product pages (identical ~480-word boilerplate)",
+   "Contradictory trust claims (5k vs 10k customers; free 15-day vs paid 14-day returns)",
+   "llms.txt still contains 'Ufficiali e Repliche' wording"
+  ],
+  "quick_wins": [
+   "Remove spam sitemaps in GSC",
+   "Rewrite llms.txt",
+   "Fix 5 broken /categories/<club> blog links",
+   "Unify customer count and returns copy",
+   "Add default og:image"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 68,
+   "what_works": [
+    "HTTPS/HSTS, clean redirects",
+    "Spam URLs return 410 + noindex",
+    "All 254 crawled URLs 200 with self-canonical",
+    "robots.txt and sitemap valid"
+   ],
+   "findings": [
+    {
+     "title": "Spam sitemaps still in GSC",
+     "severity": "Critical",
+     "description": "5 peri_index.xml sitemaps listing 97k-1.06M URLs each",
+     "recommendation": "Remove in GSC; check Security issues / Manual actions"
+    },
+    {
+     "title": "Low indexation of real URLs",
+     "severity": "High",
+     "description": "Products 3/12, blog 0/5 indexed in URL Inspection sample",
+     "recommendation": "Unique content, internal links, GSC/IndexNow submission"
+    },
+    {
+     "title": "Broken internal links",
+     "severity": "Medium",
+     "description": "/categories/{inter,juventus,milan,napoli,roma} 404 from blog",
+     "recommendation": "Link to /squadre/<club>"
+    },
+    {
+     "title": "/shop HTML 1.8 MB",
+     "severity": "Medium",
+     "description": "vs ~140 KB product page",
+     "recommendation": "Paginate / trim RSC payload"
+    },
+    {
+     "title": "Duplicate product",
+     "severity": "Low",
+     "description": "training-short-juventus and -2",
+     "recommendation": "Merge + 301"
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 55,
+   "what_works": [
+    "Strong FAQ, policy pages, 10 blog posts",
+    "Hub pages 300-400 words"
+   ],
+   "findings": [
+    {
+     "title": "Thin templated product pages",
+     "severity": "High",
+     "description": "1,439 products share identical body; only a one-line template description",
+     "recommendation": "60-120 unique words per product, top 100 first"
+    },
+    {
+     "title": "Contradictory trust claims",
+     "severity": "High",
+     "description": "5,000 vs 10,000 customers; returns 15 days free vs 14 days paid by customer",
+     "recommendation": "Single source of truth for UI, schema and llms.txt"
+    },
+    {
+     "title": "Weak E-E-A-T business signals",
+     "severity": "Medium",
+     "description": "No P.IVA/address found; email on .store domain",
+     "recommendation": "Add legal entity details and .com email"
+    },
+    {
+     "title": "'AUTENTICA' in product names; third-party brand collabs",
+     "severity": "Medium",
+     "description": "ITALIA FIGC MAGLIA AUTENTICA…; 2TSKits x Corteiz/Stussy/Hello Kitty",
+     "recommendation": "Neutral renaming; review collab naming"
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 78,
+   "what_works": [
+    "1 H1 per page",
+    "Unique titles/descriptions",
+    "lang=it, og:locale it_IT"
+   ],
+   "findings": [
+    {
+     "title": "No og:image outside product pages",
+     "severity": "Medium",
+     "description": "Home, shop, 63 hubs, blog",
+     "recommendation": "Default OG image in root metadata"
+    },
+    {
+     "title": "Product H1 lacks 'Maglia'",
+     "severity": "Medium",
+     "description": "H1 'Inter Home 25/26'",
+     "recommendation": "H1 = full title"
+    },
+    {
+     "title": "Blog titles too long",
+     "severity": "Low",
+     "description": "8/10 over 65 chars",
+     "recommendation": "<=60 chars"
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 82,
+   "what_works": [
+    "Full Product+Offer+shipping+returns",
+    "URL-only ItemList on hubs",
+    "FAQPage, Article, Breadcrumbs"
+   ],
+   "findings": [
+    {
+     "title": "Schema transitTime vs visible copy",
+     "severity": "Medium",
+     "description": "6-9 days vs 6-10 working days",
+     "recommendation": "Align"
+    },
+    {
+     "title": "No aggregateRating",
+     "severity": "Low",
+     "description": "GSC warnings",
+     "recommendation": "Only with real on-site reviews"
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 55,
+   "what_works": [
+    "CLS 0 on all pages",
+    "TTFB < 0.7 s"
+   ],
+   "findings": [
+    {
+     "title": "Product LCP 8.1 s (lab)",
+     "severity": "High",
+     "description": "2.7 s element render delay: image waits for Swiper hydration",
+     "recommendation": "Server-render first image"
+    },
+    {
+     "title": "Shop LCP image lazy-loaded",
+     "severity": "High",
+     "description": "LCP 7.1 s",
+     "recommendation": "priority on first row"
+    },
+    {
+     "title": "Oversized footer Instagram images",
+     "severity": "Medium",
+     "description": "~458 KB waste per page",
+     "recommendation": "next/image with sizes"
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 65,
+   "what_works": [
+    "GPTBot/ClaudeBot/PerplexityBot allowed",
+    "llms.txt present",
+    "Good FAQ/guide passages"
+   ],
+   "findings": [
+    {
+     "title": "llms.txt wording and policy errors",
+     "severity": "Critical",
+     "description": "'Kit Calcio Ufficiali e Repliche', 'express gratuita'",
+     "recommendation": "Rewrite neutrally"
+    },
+    {
+     "title": "Blog not indexed",
+     "severity": "Medium",
+     "description": "0/5 sampled",
+     "recommendation": "Internal links + submission"
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 75,
+   "what_works": [
+    "0 missing alt",
+    "Cloudinary + next/image, lazy below fold"
+   ],
+   "findings": [
+    {
+     "title": "Oversized images",
+     "severity": "Medium",
+     "description": "Footer IG grid; banner requested at w=3840",
+     "recommendation": "Responsive sizes"
+    }
+   ]
+  }
+ ],
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     "Remove spam sitemaps in GSC",
+     "Check Security issues / Manual actions",
+     "Rewrite llms.txt"
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     "Unify trust claims + schema",
+     "Product LCP fix",
+     "Shop LCP + payload",
+     "Fix broken blog links",
+     "Submit priority URLs"
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     "Unique copy for top 100 products",
+     "Business details + .com email",
+     "Default og:image",
+     "Hub to blog internal links",
+     "Rename 'AUTENTICA' items"
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     "Weekly GSC spam-query and index check",
+     "Monthly rank tracker",
+     "CrUX once available"
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/"
+ }
+}

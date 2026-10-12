@@ -1,138 +1,42 @@
-# 2TSKits SEO Action Plan
+# 2TSKits — SEO Action Plan (11 Oct 2026)
 
-## Current Worktree Status (September 19, 2026)
+Score: **67/100**. Details are in `FULL-AUDIT-REPORT.md`.
+None of these items touch checkout. Anything that changes cart, checkout or Shopify behaviour needs separate approval under AGENTS.md.
 
-This status reflects the local worktree and has not yet been committed or deployed.
+## Critical — this week
+| # | Action | Where | Effort |
+|---|---|---|---|
+| 1 | Remove the 5 spam sitemaps (`/PDW/`, `/Rjo/`, `/2i5/`, `/uzU/`, `/uJ5/peri_index.xml`) | GSC → Sitemaps | 5 min |
+| 2 | Check **Security issues** and **Manual actions** in GSC; if either is flagged, request a review | GSC UI | 10 min |
+| 3 | Rewrite `public/llms.txt` in neutral wording (no "ufficiali"/"repliche") and correct the policies | `public/llms.txt` | 15 min |
 
-| Item | Status | Repository evidence |
-|------|--------|---------------------|
-| Product meta descriptions | In progress | `src/app/(site)/products/[slug]/page.tsx` now replaces missing or very short descriptions (under 80 characters) with a richer Italian fallback containing the product, category, price, shipping, returns, and sizes. The representative Inter example is 156 characters. Descriptions already 80-119 characters are still accepted, so final length validation remains. |
-| Default site name | Implemented locally | `src/get-api-data/seo-setting.ts` now falls back to `2TSKits` instead of `Cozy-commerce` when neither the database nor `SITE_NAME` supplies a value. |
-| Category meta descriptions | Partial, pre-existing | A fallback exists, but any non-empty database description is accepted even when it is only the category title. Length-aware validation is still required. |
-| Sitemap double slash | Open | `src/app/robots.ts` appends `/sitemap.xml` directly to `NEXT_PUBLIC_SITE_URL`; a trailing slash in the environment value can still produce `//sitemap.xml`. |
-| H1 coverage | Partial, pre-existing | Homepage hero, product, and category templates contain H1 elements. The shop page still has no H1. |
+## High — within 1–2 weeks
+| # | Action | Where | Effort |
+|---|---|---|---|
+| 4 | One source of truth for trust claims: customer count, returns (14 days, return shipping paid by the customer, or whichever is actually true), shipping times. Use it in the UI, the Product schema (`transitTime`) and `llms.txt`. | Product page trust blocks, homepage, schema | 2 h |
+| 5 | Unique product copy (60–120 words) for the top 100 products, then roll out to the rest | DB product descriptions | 1–2 days for the first 100 |
+| 6 | Fix product LCP: render the first gallery image server-side before Swiper hydrates | `src/components/ProductDetails/ProductDetails.tsx:250` | 2 h |
+| 7 | Shop: make the first row of cards eager/`priority`, and cut the 1.8 MB HTML payload | `src/components/Shop` | 3 h |
+| 8 | Fix the 5 broken blog links `/categories/<club>` → `/squadre/<club>` | `src/lib/blog.ts:174-177` | 5 min |
+| 9 | Submit priority URLs (team hubs, top products, blog) via GSC URL Inspection plus IndexNow (the key file already exists) | GSC / IndexNow | 30 min |
 
-### Next verification
+## Medium — within 1 month
+| # | Action | Effort |
+|---|---|---|
+| 10 | Default `og:image` + `twitter:image` in the root layout; blog cover and hub images per page | 1 h |
+| 11 | Product H1 = full title ("Maglia Inter Home 2025/26") | 15 min |
+| 12 | Resize the footer Instagram images (`next/image` + `sizes`), saving ~458 KB on every page | 30 min |
+| 13 | Add legal business details (company name, P.IVA, address) to the footer/Contact; use an email on the `.com` domain | 30 min |
+| 14 | Rename catalogue items containing "AUTENTICA"; review the "2TSKits x Corteiz/Stüssy/Hello Kitty" naming | 1 h |
+| 15 | Link from category/team hubs to the relevant blog guides (size guide, player vs fan) | 1 h |
 
-- Run lint/type/build checks for the local SEO changes.
-- Test generated metadata with short, medium, long, and missing product descriptions.
-- Confirm production environment URLs do not end in `/`, or normalize them in code.
-- Re-crawl the deployed site after release before closing audit findings.
-
-## Catalog Discovery Phase 1 (Completed Locally — September 19, 2026)
-
-- [x] Standardized 812 product titles without changing any product slugs.
-- [x] Consolidated duplicate tag casing/spelling and inferred controlled team, season, kit-type, audience, edition, and collection tags across the catalog.
-- [x] Assigned 25 genuine uncategorized products; deactivated the remaining `test` placeholder. There are now zero active uncategorized products.
-- [x] Normalized variant sizes such as `xxl`, `xxxl`, and `3XL`.
-- [x] Replaced fake `Image N` color labels with the non-facetable `Default` placeholder.
-- [x] Added Algolia Italian/English jersey synonyms and searchable category, tag, size, and color facets.
-- [x] Added storefront filtering by available size and repaired tag-group matching for tags containing spaces.
-- [x] Rebuilt Algolia with 1,322 active products.
-- [x] Saved a local, gitignored JSON rollback snapshot before applying the database transaction.
-- [x] Verified the migration is idempotent and completed a production build successfully.
-
-## Critical Priority (Fix Immediately)
-
-### 1. Fix Product Meta Descriptions
-**Status:** 🟡 Implemented locally; validation and deployment pending
-
-**Current:** "Inter Away 26/27" (16 characters)
-**Required:** 120-160 characters
-
-**Fix in:** `src/app/(site)/products/[slug]/page.tsx`
-
-```typescript
-// Update generateMetadata to create proper descriptions
-const description = product.shortDescription ||
-  `Acquista ${product.title} su 2TSKits. Kit calcio replica di alta qualità a €${currentPrice.toFixed(2)} con spedizione gratuita in Italia. Disponibile in tutte le taglie.`;
-```
-
-### 2. Fix Category Meta Descriptions
-**Status:** 🟡 Partial; fallback exists, but short database values still bypass it
-
-**Current:** "Serie A" (7 characters)
-**Required:** 120-160 characters
-
-**Fix in:** `src/app/(site)/categories/[slug]/page.tsx`
-
-The description is being set but may be empty from database. Add fallback:
-```typescript
-const description = category.description?.replace(/<[^>]*>/g, "").trim() ||
-  `Scopri tutti i kit ${category.title} su 2TSKits. Maglie di alta qualità a prezzi accessibili con spedizione gratuita in Italia.`;
-```
-
-### 3. Fix Double Slash in Sitemap URL
-**Status:** 🔴 Open
-
-**Current:** `Sitemap: https://2tskitsofficial.com//sitemap.xml`
-**Fix:** Remove double slash
-
-**Check:** `src/app/robots.ts` - ensure no double slashes in template literals
-
----
-
-## High Priority (Fix Within 1 Week)
-
-### 4. Add H1 Tags
-**Status:** 🟡 Partial
-
-Verified in the repository:
-- Homepage hero: H1 present
-- Product template: H1 present
-- Category template: H1 present
-- Shop page: H1 missing
-
-**Shop:** Add visually hidden H1 or visible heading
-
-### 5. Implement Review System
-- Add review collection (post-purchase emails)
-- Store reviews in database
-- Add aggregateRating to Product schema when reviews exist
-
-### 6. 301 Redirects for Old Products
-Create redirect map for old product URLs (2024-25 season) to new versions or category pages.
-
----
-
-## Medium Priority (Fix Within 1 Month)
-
-### 7. Expand Product Descriptions
-- Add 200+ word descriptions to top products
-- Include materials, sizing, care instructions
-- Add keywords naturally
-
-### 8. Create Buying Guides
-Content ideas:
-- "Guida alle taglie: come scegliere la maglia giusta"
-- "Kit originali vs repliche: cosa sapere"
-- "Le migliori maglie retro della Serie A"
-
----
-
-## Implementation Checklist
-
-- [x] Implement richer product meta-description fallback locally
-- [ ] Validate product meta-description lengths and deploy
-- [ ] Fix category meta descriptions
-- [ ] Fix sitemap double slash
-- [x] Verify H1 on homepage
-- [ ] Add H1 to shop page
-- [x] Verify H1 on product template
-- [x] Verify H1 on category template
-- [x] Replace the legacy `Cozy-commerce` site-name fallback with `2TSKits` locally
-- [ ] Set up review collection
-- [ ] Add aggregateRating schema
-- [ ] Create redirect map for old products
-- [ ] Expand top 50 product descriptions
-- [ ] Create 3 buying guide articles
-
----
+## Low — backlog
+- Merge `training-short-juventus-2` into `training-short-juventus` (301)
+- Breadcrumb "Prodotti" → `/shop` instead of `/products`
+- Shorten blog titles to ≤60 characters; expand very short category titles (ASICS, ADIDAS CRAZYFAST)
+- Collect real on-site reviews, then add `aggregateRating`
+- Re-run PageSpeed/CrUX when the quota resets; set a drift baseline for the next audit
 
 ## Monitoring
-
-After fixes, monitor:
-1. **Google Search Console** → Coverage report for indexing
-2. **Google Search Console** → Performance for CTR improvements
-3. **Rich Results Test** → Verify Product schema eligibility
-4. **PageSpeed Insights** → Core Web Vitals
+- Weekly GSC check: spam queries in the query list should drop to zero, and the "Indexed" count for `/products/` should rise
+- Monthly rank tracker run (OpenSEO, about 600 credits)

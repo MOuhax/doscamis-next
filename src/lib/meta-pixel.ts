@@ -16,7 +16,7 @@ declare global {
       type: "track" | "trackCustom" | "init",
       eventName: string,
       params?: Record<string, unknown>,
-      options?: { eventID?: string }
+      options?: { eventID?: string } | Record<string, unknown>
     ) => void;
     _fbq: typeof window.fbq;
   }
@@ -45,19 +45,69 @@ export function generateEventId(): string {
   return `${Date.now()}.${Math.random().toString(36).slice(2, 11)}`;
 }
 
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
+}
+
+function writeCookie(name: string, value: string, days: number): void {
+  const host = window.location.hostname;
+  // Share across apex + www like fbevents.js does; host-only on localhost/IPs.
+  const domain = host.includes(".") && !/^[\d.]+$/.test(host)
+    ? `; domain=.${host.replace(/^www\./, "")}`
+    : "";
+  const maxAge = days * 24 * 60 * 60;
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; SameSite=Lax${domain}`;
+}
+
+const EXTERNAL_ID_COOKIE = "_2ts_eid";
+
+/**
+ * Make sure _fbp, _fbc and our anonymous external_id exist BEFORE the first
+ * event fires. fbevents.js loads async and only creates _fbp/_fbc once it
+ * runs, so without this the first server PageView (the ad landing hit) goes
+ * out with no fbp/fbc. fbevents.js reuses existing cookies, so both sides
+ * end up with the same values — which is what Meta matches on.
+ */
+export function ensureMetaCookies(): void {
+  if (typeof window === "undefined") return;
+  const now = Date.now();
+
+  if (!readCookie("_fbp")) {
+    const rand = Math.floor(Math.random() * 1e10);
+    writeCookie("_fbp", `fb.1.${now}.${rand}`, 90);
+  }
+
+  const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+  if (fbclid) {
+    const current = readCookie("_fbc");
+    if (!current || !current.endsWith(`.${fbclid}`)) {
+      writeCookie("_fbc", `fb.1.${now}.${fbclid}`, 90);
+    }
+  }
+
+  if (!readCookie(EXTERNAL_ID_COOKIE)) {
+    const id =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${now}${Math.random().toString(36).slice(2)}`;
+    writeCookie(EXTERNAL_ID_COOKIE, id, 365);
+  }
+}
+
 // Get Meta cookies for server-side tracking
-export function getMetaCookies(): { fbc?: string; fbp?: string } {
-  if (typeof document === "undefined") return {};
-
-  const cookies = document.cookie.split("; ").reduce((acc, cookie) => {
-    const [key, value] = cookie.split("=");
-    acc[key] = value;
-    return acc;
-  }, {} as Record<string, string>);
-
+export function getMetaCookies(): {
+  fbc?: string;
+  fbp?: string;
+  external_id?: string;
+} {
   return {
-    fbc: cookies._fbc,
-    fbp: cookies._fbp,
+    fbc: readCookie("_fbc"),
+    fbp: readCookie("_fbp"),
+    external_id: readCookie(EXTERNAL_ID_COOKIE),
   };
 }
 
@@ -74,6 +124,8 @@ function isPixelReady(): boolean {
 export function loadPixel(): void {
   if (typeof window === "undefined" || !PIXEL_ID) return;
   if (typeof window.fbq === "function") return;
+
+  ensureMetaCookies();
 
   type FbqStub = ((...args: unknown[]) => void) & {
     callMethod?: (...args: unknown[]) => void;
@@ -98,7 +150,10 @@ export function loadPixel(): void {
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(script);
 
-  window.fbq("init", PIXEL_ID);
+  // external_id is hashed by the pixel; the server sends the same SHA-256,
+  // giving Meta a second key to pair pixel and CAPI events per visitor.
+  const externalId = readCookie(EXTERNAL_ID_COOKIE);
+  window.fbq("init", PIXEL_ID, externalId ? { external_id: externalId } : undefined);
 }
 
 
@@ -130,7 +185,8 @@ export async function sendServerEvent(
   customData?: Record<string, unknown>
 ): Promise<void> {
   try {
-    const { fbc, fbp } = getMetaCookies();
+    ensureMetaCookies();
+    const { fbc, fbp, external_id } = getMetaCookies();
 
     await fetch("/api/meta-conversions", {
       method: "POST",
@@ -141,6 +197,7 @@ export async function sendServerEvent(
         event_source_url: window.location.href,
         fbc,
         fbp,
+        external_id,
         custom_data: customData,
       }),
       // Don't wait for response, fire and forget

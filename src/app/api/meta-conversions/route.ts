@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
@@ -16,6 +17,7 @@ type ConversionEvent = {
     client_user_agent?: string;
     fbc?: string;
     fbp?: string;
+    external_id?: string;
   };
   custom_data?: Record<string, unknown>;
 };
@@ -31,7 +33,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { event_name, event_id, event_source_url, custom_data, fbc, fbp } = body;
+    const { event_name, event_id, event_source_url, custom_data, fbp, external_id } = body;
+    let { fbc } = body;
 
     // Validate required fields
     if (!event_name || !event_id) {
@@ -48,18 +51,37 @@ export async function POST(request: NextRequest) {
       || undefined;
     const userAgent = request.headers.get("user-agent") || undefined;
 
+    const sourceUrl = event_source_url || request.headers.get("referer") || "";
+
+    // Backup: build fbc from the landing URL if the cookie wasn't there yet
+    if (!fbc && sourceUrl) {
+      try {
+        const fbclid = new URL(sourceUrl).searchParams.get("fbclid");
+        if (fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+      } catch {
+        // invalid URL, skip
+      }
+    }
+
+    // Pixel hashes external_id with SHA-256 (trimmed, lowercased); match it
+    const hashedExternalId =
+      typeof external_id === "string" && external_id
+        ? createHash("sha256").update(external_id.trim().toLowerCase()).digest("hex")
+        : undefined;
+
     // Build event payload
     const eventData: ConversionEvent = {
       event_name,
       event_time: Math.floor(Date.now() / 1000),
       event_id,
-      event_source_url: event_source_url || request.headers.get("referer") || "",
+      event_source_url: sourceUrl,
       action_source: "website",
       user_data: {
         ...(clientIp && { client_ip_address: clientIp }),
         ...(userAgent && { client_user_agent: userAgent }),
         ...(fbc && { fbc }),
         ...(fbp && { fbp }),
+        ...(hashedExternalId && { external_id: hashedExternalId }),
       },
       ...(custom_data && { custom_data }),
     };
