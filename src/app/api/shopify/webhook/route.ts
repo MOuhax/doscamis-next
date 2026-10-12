@@ -261,9 +261,17 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const updated = await prisma.order.update({
-    where: { id: order.id },
+  // Shopify sends orders/create and orders/paid almost together. Only the
+  // webhook that flips PENDING -> PROCESSING sends emails/Airtable/Meta.
+  const claimed = await prisma.order.updateMany({
+    where: { id: order.id, status: "PENDING" },
     data: { ...metadata, status: "PROCESSING", paidAt },
+  });
+  if (claimed.count === 0) {
+    return NextResponse.json({ ok: true, orderId: order.id, status: "PROCESSING", duplicate: true });
+  }
+  const updated = await prisma.order.findUniqueOrThrow({
+    where: { id: order.id },
     include: { items: true },
   });
   after(async () => {
