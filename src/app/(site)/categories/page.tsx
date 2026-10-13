@@ -46,7 +46,7 @@ export default async function CategoriesPage() {
   );
 
   return (
-    <main className="py-10 lg:py-16">
+    <main className="py-6 lg:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <header className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">

@@ -27,7 +27,7 @@ export default async function TeamsPage() {
   const teams = (await getTeams()).map((team) => ({ ...team, count: team.productIds.length }));
 
   return (
-    <main className="py-10 lg:py-16">
+    <main className="py-6 lg:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <header className="max-w-3xl">
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">

@@ -144,7 +144,7 @@ export default async function TeamPage({ params }: Props) {
         siteUrl={SITE_URL}
         section={{ name: "Squadre", path: "/squadre" }}
       />
-      <main className="py-10 lg:py-16">
+      <main className="py-6 lg:py-10">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
           <header className="mb-10 max-w-3xl">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
