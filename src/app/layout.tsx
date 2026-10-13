@@ -4,6 +4,7 @@ import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
 import { DM_Sans } from 'next/font/google'
 import ConsentAnalytics from "@/components/Providers/ConsentAnalytics";
 import CookieConsent from "@/components/Common/CookieConsent";
+import PostHogAnalytics from "@/components/Providers/PostHogAnalytics";
 
 const dm_sans = DM_Sans({
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
@@ -42,6 +43,7 @@ export default async function RootLayout({
         {children}
         <CookieConsent />
         <ConsentAnalytics gaId={gaId} gtmId={seoSettings?.gtmId ?? undefined} />
+        <PostHogAnalytics />
       </body>
     </html>
   );

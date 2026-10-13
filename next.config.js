@@ -80,6 +80,9 @@ const nextConfig = {
   },
   redirects: async () => {
     return [
+      // Keep the default trailing-slash redirect for every path except the
+      // PostHog proxy (skipTrailingSlashRedirect disables Next's built-in one).
+      { source: "/:path((?!ingest(?:/|$)).+)/", destination: "/:path", permanent: true },
       {
         source: "/admin",
         destination: "/admin/dashboard",
@@ -130,10 +133,17 @@ const nextConfig = {
         { source: "/airwallex_payment_method_all", destination: "/api/gone" },
         { source: "/:dir/peri_index.xml", destination: "/api/gone" },
       ],
-      afterFiles: [],
+      afterFiles: [
+        // PostHog reverse proxy (US cloud) — keeps analytics first-party
+        { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
+        { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
+        { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
+      ],
       fallback: [],
     };
   },
+  // Required for PostHog's /ingest proxy (API paths end with a slash)
+  skipTrailingSlashRedirect: true,
   experimental: {
     serverActions: {
       bodySizeLimit: "3mb",

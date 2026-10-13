@@ -3,6 +3,8 @@
  * Production-ready implementation with client + server-side tracking
  */
 
+import { captureEvent } from "@/lib/posthog";
+
 // Pixel ID is public (it ships in page source), so fall back to the real ID
 // if the env var is missing at build time — otherwise tracking silently dies.
 export const META_PIXEL_ID =
@@ -219,6 +221,19 @@ export function trackEvent(
   const eventId = generateEventId();
 
   sendEvent(eventName, params, eventId);
+
+  // Mirror to PostHog for funnels (product viewed → added to cart → checkout)
+  const addToCart = params as AddToCartParams;
+  captureEvent(
+    eventName === "ViewContent" ? "product_viewed" : "product_added_to_cart",
+    {
+      product_id: params.content_ids[0],
+      product_name: params.content_name,
+      price: params.value,
+      currency: params.currency,
+      ...(addToCart.quantity ? { quantity: addToCart.quantity } : {}),
+    }
+  );
 }
 
 function sendEvent(
