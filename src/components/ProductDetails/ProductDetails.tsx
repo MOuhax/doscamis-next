@@ -322,7 +322,7 @@ export default function ProductDetails({
                     </span>
                   ))}
                 </span>
-                <span className="leading-tight">Oltre <strong className="font-bold">10 000</strong> clienti soddisfatti</span>
+                <span className="leading-tight">Oltre <strong className="font-bold">5000</strong> clienti soddisfatti</span>
               </div>
 
               <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#1D2939] sm:text-[26px] lg:text-[28px]">
@@ -338,7 +338,7 @@ export default function ProductDetails({
 
               <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
                 <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Spedizione gratis</li>
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso gratuito entro 15 gg</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso entro 14 giorni</li>
               </ul>
 
               <div className="mt-5 rounded-lg border border-[#9ee8bf] bg-[#edf9f2] px-4 py-4 text-[#09ad59]">

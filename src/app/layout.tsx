@@ -23,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],
     },
     icons: {
-      icon: "/2tskits logo.avif",
-      shortcut: "/2tskits logo.avif",
-      apple: "/2tskits logo.avif",
+      icon: "/2tskits-logo.avif",
+      shortcut: "/2tskits-logo.avif",
+      apple: "/2tskits-logo.avif",
     },
   };
 }

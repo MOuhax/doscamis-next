@@ -10,6 +10,9 @@ type CategorySeo = {
   intro: string;
 };
 
+// Collections with fewer active products are thin pages: noindex and left out of the sitemap
+export const MIN_INDEXABLE_PRODUCTS = 3;
+
 export const CATEGORY_SEO: Record<string, CategorySeo> = {
   "serie-a": {
     title: "Maglie Serie A 2026/27",

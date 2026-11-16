@@ -2,11 +2,12 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
 import TeamLinks from "@/components/Category/TeamLinks";
+import ProductLinks from "@/components/Category/ProductLinks";
 import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
 import { sortBySeason } from "@/utils/season";
-import { getCategorySeo } from "@/lib/categorySeo";
+import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
@@ -80,7 +81,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await prisma.category.findUnique({
     where: { slug },
-    select: { title: true, description: true },
+    select: {
+      title: true,
+      description: true,
+      _count: { select: { products: { where: { isActive: true } } } },
+    },
   });
 
   if (!category) return { title: "Categoria non trovata | 2TSKits" };
@@ -99,6 +104,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: canonicalUrl,
     },
+    // Empty or near-empty collections would be thin pages in the index
+    ...(category._count.products < MIN_INDEXABLE_PRODUCTS && {
+      robots: { index: false, follow: true },
+    }),
     openGraph: {
       title: `${seo.title} | 2TSKits`,
       description,
@@ -174,6 +183,8 @@ export default async function CategoryPage({ params }: Props) {
           </header>
 
           <CategoryContent products={products} />
+
+          <ProductLinks products={products} />
 
           {teams.length > 1 && <TeamLinks title="Maglie per squadra" teams={teams} />}
         </div>

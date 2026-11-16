@@ -3,6 +3,13 @@ import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
 import { getAllBlogPosts } from "@/lib/blog";
 import { getTeams } from "@/lib/teams";
+import { MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
+
+// Rebuild hourly so products added in the admin show up without a redeploy
+export const revalidate = 3600;
+
+// Fixed date for pages whose content rarely changes: a lastmod that is always "now" is ignored by Google
+const STATIC_LASTMOD = new Date("2026-11-16");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fetch all active products
@@ -20,88 +27,89 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     select: {
       slug: true,
       updatedAt: true,
+      _count: { select: { products: { where: { isActive: true } } } },
     },
     orderBy: { updatedAt: "desc" },
   });
+
+  // Newest product change, used as lastmod for the listing pages
+  const latestProductUpdate = products[0]?.updatedAt ?? STATIC_LASTMOD;
 
   // Static pages with their priorities
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: new Date(),
+      lastModified: latestProductUpdate,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${SITE_URL}/shop`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/products`,
-      lastModified: new Date(),
+      lastModified: latestProductUpdate,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/categories`,
-      lastModified: new Date(),
+      lastModified: latestProductUpdate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/contact`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${SITE_URL}/chi-siamo`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${SITE_URL}/faq`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${SITE_URL}/order-tracking`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "monthly",
       priority: 0.4,
     },
     {
       url: `${SITE_URL}/privacy-policy`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/conformita-gdpr`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/politica-di-spedizione`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
       url: `${SITE_URL}/resi-e-rimborsi`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "yearly",
       priority: 0.3,
     },
   ];
 
   // Category pages
-  const categoryPages: MetadataRoute.Sitemap = categories.map((category) => ({
+  // Near-empty collections are noindex (see categories/[slug]), so they stay out of the sitemap
+  const categoryPages: MetadataRoute.Sitemap = categories
+    .filter((category) => category._count.products >= MIN_INDEXABLE_PRODUCTS)
+    .map((category) => ({
     url: `${SITE_URL}/categories/${category.slug}`,
     lastModified: category.updatedAt,
     changeFrequency: "weekly" as const,
@@ -113,13 +121,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const teamPages: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/squadre`,
-      lastModified: new Date(),
+      lastModified: latestProductUpdate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     ...teams.map((team) => ({
       url: `${SITE_URL}/squadre/${team.slug}`,
-      lastModified: new Date(),
+      lastModified: latestProductUpdate,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
@@ -138,7 +146,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPages: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/blog`,
-      lastModified: new Date(),
+      lastModified: STATIC_LASTMOD,
       changeFrequency: "daily",
       priority: 0.8,
     },

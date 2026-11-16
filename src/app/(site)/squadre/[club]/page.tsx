@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
 import TeamLinks from "@/components/Category/TeamLinks";
+import ProductLinks from "@/components/Category/ProductLinks";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
@@ -154,6 +155,8 @@ export default async function TeamPage({ params }: Props) {
           </header>
 
           <CategoryContent products={products} />
+
+          <ProductLinks products={products} />
 
           <TeamLinks title="Altre squadre" teams={otherTeams} />
         </div>

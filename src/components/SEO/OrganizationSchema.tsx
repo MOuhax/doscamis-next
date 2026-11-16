@@ -9,7 +9,7 @@ export default function OrganizationSchema() {
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: `${SITE_URL}/2tskits logo.avif`,
+      url: `${SITE_URL}/2tskits-logo.avif`,
       width: 512,
       height: 512,
     },

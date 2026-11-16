@@ -62,7 +62,7 @@ export default function BlogPage() {
       name: "2TSKits",
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/2tskits logo.avif`,
+        url: `${SITE_URL}/2tskits-logo.avif`,
       },
     },
     blogPost: posts.map((post) => ({

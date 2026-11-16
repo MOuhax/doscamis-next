@@ -1,29 +1,35 @@
-# 2TSKits - Kit Calcio Ufficiali e Repliche
+# 2TSKits - Maglie da Calcio
 
-> 2TSKits è un e-commerce italiano specializzato in kit calcio di alta qualità. Offriamo maglie delle migliori squadre a prezzi accessibili con spedizione gratuita in Italia.
+> 2TSKits è un e-commerce italiano di maglie da calcio di qualità a prezzi accessibili: club, nazionali, retro, kit allenamento e completini bambino, con spedizione gratuita in Italia.
 
 ## Chi Siamo
-2TSKits è la casa delle maglie fatta da tifosi, per tifosi. Offriamo kit calcio ufficiali e repliche di alta qualità con:
+2TSKits è la casa delle maglie fatta da tifosi, per tifosi:
 - Oltre 5000 clienti soddisfatti
-- Spedizione express gratuita in Italia
-- Promozione 3x2 su tutti i prodotti
+- Spedizione gratuita in Italia
+- Promozione Prendi 3 Paghi 2 su tutti i prodotti
+- Nome, numero e patch personalizzabili
 - Supporto clienti via Instagram e WhatsApp
 
 ## Prodotti
-Vendiamo kit calcio per le principali squadre di:
-- Serie A (Juventus, Milan, Inter, Roma, Napoli, etc.)
-- Premier League (Manchester United, Liverpool, Chelsea, Arsenal, etc.)
-- La Liga (Real Madrid, Barcelona, Atletico Madrid, etc.)
-- Bundesliga (Bayern Monaco, Borussia Dortmund, etc.)
-- Ligue 1 (PSG, Marsiglia, etc.)
-- Nazionali (Italia, Argentina, Brasile, Francia, etc.)
+Maglie da calcio delle principali squadre e competizioni:
+- Serie A (Juventus, Milan, Inter, Roma, Napoli, ecc.): https://2tskitsofficial.com/categories/serie-a
+- Premier League (Manchester United, Liverpool, Chelsea, Arsenal, ecc.): https://2tskitsofficial.com/categories/premier-league
+- La Liga (Real Madrid, Barcellona, Atletico Madrid, ecc.): https://2tskitsofficial.com/categories/la-liga
+- Bundesliga (Bayern Monaco, Borussia Dortmund, ecc.): https://2tskitsofficial.com/categories/bundesliga
+- Ligue 1 (PSG, Marsiglia, ecc.): https://2tskitsofficial.com/categories/ligue-1
+- Nazionali e Mondiali 2026 (Italia, Argentina, Brasile, Francia, ecc.): https://2tskitsofficial.com/categories/nazionali
+- Maglie retro: https://2tskitsofficial.com/categories/retro
+- Completini bambino: https://2tskitsofficial.com/categories/completini-bambino
+- Tutte le squadre: https://2tskitsofficial.com/squadre
 
 ## Contatti
 - Sito web: https://2tskitsofficial.com
+- Contatti: https://2tskitsofficial.com/contact
 - Instagram: @2tskits.official
 - TikTok: @2tskits
 
 ## Politiche
-- Spedizione: Gratuita in Italia, 6-10 giorni lavorativi
-- Resi: Entro 14 giorni dalla ricezione
+- Spedizione: gratuita in Italia, 6-10 giorni lavorativi (+4-6 giorni per le maglie personalizzate): https://2tskitsofficial.com/politica-di-spedizione
+- Resi: entro 14 giorni dalla ricezione, spedizione di reso a carico del cliente: https://2tskitsofficial.com/resi-e-rimborsi
+- Domande frequenti: https://2tskitsofficial.com/faq
 - Pagamenti: Apple Pay, MasterCard, PayPal, VISA

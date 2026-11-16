@@ -501,6 +501,8 @@ export default function ShopContent({ initialProducts, categories }: Props) {
           {/* Products Grid */}
           {visibleProducts.length > 0 ? (
             <>
+              {/* Keeps the outline H1 > H2 > H3: product cards use H3 titles */}
+              <h2 className="sr-only">Prodotti</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {visibleProducts.map((product) => (
                   <ProductItem key={product.id} item={product} />

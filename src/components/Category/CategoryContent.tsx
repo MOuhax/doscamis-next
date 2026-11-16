@@ -126,6 +126,8 @@ export default function CategoryContent({ products }: Props) {
 
   return (
     <>
+      {/* Keeps the outline H1 > H2 > H3: product cards use H3 titles */}
+      <h2 className="sr-only">Prodotti</h2>
       <div className={`flex items-center justify-between gap-3 ${showClubs ? "mb-4" : "mb-6 border-b border-gray-3 pb-4 sm:mb-8"}`}>
         <p className="text-sm text-slate">
           <span className="font-semibold text-ink">{sortedProducts.length}</span>{" "}

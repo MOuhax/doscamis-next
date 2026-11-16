@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${post.title} | 2TSKits Blog`,
+    title: `${post.title} | 2TSKits`,
     description: post.description,
     alternates: {
       canonical: `${SITE_URL}/blog/${post.slug}`,
