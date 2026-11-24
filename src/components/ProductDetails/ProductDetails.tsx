@@ -14,6 +14,7 @@ import type { Swiper as SwiperType } from "swiper";
 import ProductTrustSection from "./ProductTrustSection";
 import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
 import PatchSelector from "./PatchSelector";
+import BlackFridayOffer from "./BlackFridayOffer";
 import { PATCH_PRICE, type ProductPatch } from "@/lib/patches";
 
 import "swiper/css";
@@ -126,7 +127,9 @@ export default function ProductDetails({
 
   const currentPrice = product.discountedPrice ?? product.price;
   const configuredUnitPrice = currentPrice + selectedPatches.length * PATCH_PRICE;
-  const comparisonPrice = product.discountedPrice ? product.price : Math.max(60, product.price);
+  // Only show a crossed-out price that the shirt really sold at (EU Omnibus rule)
+  const comparisonPrice = product.price;
+  const discountPercent = Math.round((1 - currentPrice / comparisonPrice) * 100);
   const canAddToCart = product.quantity > 0;
 
   // Track ViewContent event for Meta Pixel (client + server)
@@ -232,15 +235,15 @@ export default function ProductDetails({
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
             <div className="relative min-w-0 font-product">
-              {/* Buy 2 Get 3 badge - top left */}
-              <span className="absolute left-2 top-2 z-20 rounded bg-[#000] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                Prendi 3 Paghi 2
+              {/* Black Friday badge - top left */}
+              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1a12] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                Black <span className="text-[#c6f432]">Friday</span>
               </span>
 
               {/* Discount badge - top right */}
               {comparisonPrice > currentPrice && (
                 <span className="absolute right-2 top-2 z-20 rounded bg-[#dc2626] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                  In sconto
+                  -{discountPercent}%
                 </span>
               )}
 
@@ -341,10 +344,11 @@ export default function ProductDetails({
                 <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso entro 14 giorni</li>
               </ul>
 
-              <div className="mt-5 rounded-lg border border-[#9ee8bf] bg-[#edf9f2] px-4 py-4 text-[#09ad59]">
-                <p className="text-[14px] font-bold uppercase leading-[1.2] tracking-[0.04em]">Prendi 3 paga 2</p>
-                <p className="mt-1.5 text-[13px] uppercase tracking-[0.02em]">Acquista 3 maglie: la meno cara è gratis</p>
-              </div>
+              <BlackFridayOffer
+                unitPrice={currentPrice}
+                quantity={quantity}
+                onSelectQuantity={(value) => setQuantity(Math.min(product.quantity, value))}
+              />
 
               {/* Size Selection */}
               <div className="mt-6">

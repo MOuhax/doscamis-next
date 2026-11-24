@@ -76,9 +76,9 @@ const ProductItem = ({ item }: Props) => {
           )}
         </Link>
 
-        {/* Buy 2 Get 3 badge - top left */}
-        <span className="absolute left-1 top-1 z-10 bg-[#000] px-1.5 py-0.5 text-[8px] uppercase tracking-wide text-white">
-          Prendi 3 Paghi 2
+        {/* Black Friday badge - top left */}
+        <span className="absolute left-1 top-1 z-10 bg-[#0f1a12] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white">
+          Black <span className="text-[#c6f432]">Friday</span>
         </span>
 
         {/* Stock/Discount badge - top right */}
