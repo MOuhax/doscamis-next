@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 
+const productRedirects = require("./src/data/product-redirects.json");
+
 // Content Security Policy for production
 // Allows: self, Google Analytics/GTM, Meta Pixel, Stripe, Algolia, Cloudinary, Google Fonts
 const ContentSecurityPolicy = `
@@ -109,6 +111,12 @@ const nextConfig = {
       { source: "/pages/about-us", destination: "/chi-siamo", permanent: true },
       { source: "/pages/track-order", destination: "/order-tracking", permanent: true },
       { source: "/account/register", destination: "/signup", permanent: true },
+      // Duplicate products merged into one (scripts/merge-duplicate-products.ts)
+      ...productRedirects.map(({ from, to }) => ({
+        source: `/products/${from}`,
+        destination: `/products/${to}`,
+        permanent: true,
+      })),
     ];
   },
   // Rewrite old WordPress spam paths to 410 Gone endpoint
