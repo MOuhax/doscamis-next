@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Product } from "@/types/product";
 import ProductItem from "@/components/Common/ProductItem";
 import ClubRail from "@/components/Common/ClubRail";
@@ -154,8 +154,6 @@ export default function ShopContent({ initialProducts, categories }: Props) {
   const [sortBy, setSortBy] = useState<string>("newest");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
-  const [isLoading, setIsLoading] = useState(false);
-  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Title-derived facets, computed once per product
   const facetsById = useMemo(
@@ -338,39 +336,12 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     };
   }, [sheetOpen]);
 
-  // Get visible products (infinite scroll)
+  // Visible products: more are revealed by the "Carica altri" button so the footer stays reachable
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
 
-  // Load more products
-  const loadMore = useCallback(() => {
-    if (isLoading || !hasMore) return;
-
-    setIsLoading(true);
-    // Simulate smooth loading delay
-    setTimeout(() => {
-      setVisibleCount((prev) => Math.min(prev + PRODUCTS_PER_LOAD, filteredProducts.length));
-      setIsLoading(false);
-    }, 300);
-  }, [isLoading, hasMore, filteredProducts.length]);
-
-  // Intersection Observer for infinite scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoading) {
-          loadMore();
-        }
-      },
-      { threshold: 0.1, rootMargin: "100px" }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasMore, isLoading, loadMore]);
+  const loadMore = () =>
+    setVisibleCount((prev) => Math.min(prev + PRODUCTS_PER_LOAD, filteredProducts.length));
 
   const update = (next: Partial<Filters>) => {
     setFilters((current) => ({ ...current, ...next }));
@@ -509,27 +480,23 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                 ))}
               </div>
 
-              {/* Load more trigger & loading indicator */}
-              <div ref={loadMoreRef} className="flex justify-center py-6">
-                {isLoading && (
-                  <div className="flex items-center gap-2 text-[#98a2b3]">
-                    <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      />
-                    </svg>
-                    <span className="text-[13px]">Caricamento...</span>
-                  </div>
-                )}
-                {!hasMore && visibleProducts.length > PRODUCTS_PER_LOAD && (
-                  <p className="text-[12px] text-[#98a2b3]">
-                    Hai visto tutti i {filteredProducts.length} prodotti
+              {/* Manual "load more" instead of infinite scroll, so the footer stays reachable */}
+              {filteredProducts.length > PRODUCTS_PER_LOAD && (
+                <div className="flex flex-col items-center gap-3 py-8">
+                  <p className="text-[13px] text-[#475467]">
+                    Hai visto {visibleProducts.length} di {filteredProducts.length} prodotti
                   </p>
-                )}
-              </div>
+                  {hasMore && (
+                    <button
+                      type="button"
+                      onClick={loadMore}
+                      className="rounded bg-[#1D2939] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                    >
+                      Carica altri
+                    </button>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-16 text-center">
