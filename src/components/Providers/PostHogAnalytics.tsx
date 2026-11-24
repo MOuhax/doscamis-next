@@ -13,6 +13,9 @@ const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_UI_HOST =
   process.env.NEXT_PUBLIC_POSTHOG_UI_HOST || "https://us.posthog.com";
 
+// Local development traffic must not pollute production analytics
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
+
 /**
  * PostHog product analytics + session replay, loaded only after the visitor
  * accepts cookies (same gate as GA). Traffic goes through the /ingest proxy
@@ -20,7 +23,7 @@ const POSTHOG_UI_HOST =
  */
 export default function PostHogAnalytics() {
   useEffect(() => {
-    if (!POSTHOG_KEY) return;
+    if (!POSTHOG_KEY || LOCAL_HOSTS.has(window.location.hostname)) return;
 
     let initialized = false;
     const start = () => {
