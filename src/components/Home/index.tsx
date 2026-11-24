@@ -33,12 +33,12 @@ export default async function Home() {
   return (
     <main className="bg-white pt-[70px] font-product text-[#1D2939]">
       <section className="mx-auto w-full max-w-[1080px]">
-        <Link href="/shop" aria-label="Scopri la promozione prendi 3 paghi 2">
+        <Link href="/shop" aria-label="Scopri la promozione Black Friday">
           <Image
-            src="/home/2tskitofficial banner.webp"
-            alt="Prendi 3 paghi 2, spedizione e personalizzazione gratuite"
-            width={1080}
-            height={1350}
+            src="/home/2tskits black Friday.png"
+            alt="Black Friday per tutto novembre: prendi 3 paghi 2, prendi 5 paghi 3, prendi 7 paghi 4, portachiavi della tua squadra in regalo"
+            width={1122}
+            height={1402}
             priority
             fetchPriority="high"
             // Capped at 1080px wide, so phones get a phone-sized file instead of the 3840px one
