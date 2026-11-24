@@ -6,7 +6,7 @@ import { BLACK_FRIDAY_TIERS as TIERS, getBlackFridayTierStatus } from "@/lib/bla
 
 // Compact on purpose: the countdown lives in the sitewide top bar.
 // Informational only: the discount is applied automatically in the cart.
-export default function BlackFridayOffer() {
+export default function BlackFridayOffer({ className = "mt-4" }: { className?: string }) {
   const { cartCount } = useCart();
   // The cart is restored from browser storage, so wait for mount to read it
   const [mounted, setMounted] = useState(false);
@@ -23,13 +23,13 @@ export default function BlackFridayOffer() {
   } else {
     message = (
       <>
-        {activeTier ? "✓ Attivo. " : ""}Aggiungine <strong className="text-[#c6f432]">{missing}</strong>: ne paghi {nextTier.pay} su {nextTier.take}
+        Aggiungine <strong className="text-[#c6f432]">{missing}</strong>: ne paghi {nextTier.pay} su {nextTier.take}
       </>
     );
   }
 
   return (
-    <div className="mt-4 rounded-md bg-[#0f1a12] px-3 py-2.5 text-white">
+    <div className={`${className} rounded-md bg-[#0f1a12] px-3 py-2.5 text-white`}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em]">
           Black <span className="text-[#c6f432]">Friday</span>
