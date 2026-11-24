@@ -111,10 +111,11 @@ const nextConfig = {
       { source: "/pages/about-us", destination: "/chi-siamo", permanent: true },
       { source: "/pages/track-order", destination: "/order-tracking", permanent: true },
       { source: "/account/register", destination: "/signup", permanent: true },
-      // Duplicate products merged into one (scripts/merge-duplicate-products.ts)
+      // Duplicate products merged into one, or removed (scripts/merge-duplicate-products.ts).
+      // `to` is a product slug, or a site path for products with no equivalent
       ...productRedirects.map(({ from, to }) => ({
         source: `/products/${from}`,
-        destination: `/products/${to}`,
+        destination: to.startsWith("/") ? to : `/products/${to}`,
         permanent: true,
       })),
     ];

@@ -3,7 +3,8 @@
 // our own Italian-titled copies). Per group, one product is kept and retitled, its gallery gets
 // the extra images listed, and every other copy is deactivated (never deleted, so order history
 // stays intact). Reviews move to the kept product, and old slugs are added to
-// src/data/product-redirects.json, which next.config.js turns into 301s.
+// src/data/product-redirects.json, which next.config.js turns into 301s. Products we don't sell
+// at all (`removals`) are deactivated and redirected the same way.
 // Dry run by default; pass --apply to write. A full JSON backup is saved before any write.
 import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -102,10 +103,39 @@ const groups: MergeGroup[] = [
   },
 ];
 
+// Products we don't sell at all (e.g. Authentic versions): deactivated and redirected to the
+// regular version of the shirt. `to` is a product slug, or a site path starting with "/".
+const removals: Array<{ slug: string; to: string }> = [
+  { slug: "ac-milan-25-26-authentic-home-jersey-by-puma-a1118176", to: "2025-2026-ac-milan-home-shirt" },
+  { slug: "christian-pulisic-ac-milan-25-26-authentic-home-jersey-by-puma-rv7023505", to: "2025-2026-ac-milan-home-shirt" },
+  { slug: "ac-milan-25-26-authentic-away-jersey-by-puma-a1119743", to: "25-26-ac-milan-away" },
+  { slug: "christian-pulisic-ac-milan-25-26-authentic-away-jersey-by-puma-rv7025278", to: "25-26-ac-milan-away" },
+  { slug: "santiago-gimenez-ac-milan-25-26-authentic-away-jersey-by-puma-rv7025279", to: "25-26-ac-milan-away" },
+  { slug: "ac-milan-25-26-authentic-third-jersey-by-puma-a1119739", to: "ac-milan-third-25-26" },
+  { slug: "inter-milan-25-26-authentic-third-jersey-by-nike-a1121600", to: "inter-25-26-third" },
+  { slug: "inter-milan-25-26-ucl-authentic-third-jersey-by-nike-rv7026484", to: "inter-25-26-third" },
+  { slug: "inter-milan-26-27-authentic-home-jersey-by-nike-a1130612", to: "inter-milan-home-26-27" },
+  { slug: "inter-milan-26-27-authentic-away-jersey-by-nike-a1135652", to: "inter-away-26-27" },
+  { slug: "inter-milan-26-27-authentic-third-jersey-by-nike-a1135655", to: "inter-milan-26-27-third-jersey-by-nike-a1135663" },
+  { slug: "champions-inter-milan-26-27-authentic-third-jersey-by-nike-rv7032561", to: "inter-milan-26-27-third-jersey-by-nike-a1135663" },
+  { slug: "inter-milan-2026-authentic-fourth-jersey-by-nike-a1128868", to: "inter-milan-2026-fourth-jersey-by-nike-a1128893" },
+  { slug: "juventus-25-26-authentic-away-jersey-by-adidas-a1116762", to: "25-26-juventus-away" },
+  { slug: "juventus-25-26-ucl-authentic-away-jersey-by-adidas-rv7026490", to: "25-26-juventus-away" },
+  { slug: "juventus-26-27-authentic-home-jersey-by-adidas-a1132257", to: "juventus-home-2026-2027" },
+  { slug: "weston-mckennie-juventus-26-27-authentic-home-jersey-by-adidas-rv7032067", to: "juventus-home-2026-2027" },
+  { slug: "juventus-26-27-authentic-away-jersey-by-adidas-a1134740", to: "juventus-away-26-27" },
+  { slug: "men-s-authentic-adidas-juventus-third-jersey-26-27-a1134739", to: "juventus-third-2026-2027" },
+  { slug: "kenan-yildiz-juventus-26-27-authentic-third-jersey-by-adidas-rv7032072", to: "juventus-third-2026-2027" },
+  { slug: "juventus-2026-authentic-studio-sgura-jersey-by-adidas-a1127310", to: "/squadre/juventus" },
+  { slug: "as-roma-26-27-authentic-home-jersey-by-adidas-a1132264", to: "roma-home-26-27" },
+  { slug: "as-roma-26-27-authentic-ucl-home-jersey-by-adidas-rv7032359", to: "roma-home-26-27" },
+];
+
 type Redirect = { from: string; to: string };
 
 async function main() {
-  const allSlugs = groups.flatMap((group) => [group.keep, ...group.merge]);
+  const removalTargets = removals.map((removal) => removal.to).filter((to) => !to.startsWith("/"));
+  const allSlugs = [...groups.flatMap((group) => [group.keep, ...group.merge]), ...removals.map((removal) => removal.slug)];
   const duplicated = allSlugs.filter((slug, index) => allSlugs.indexOf(slug) !== index);
   if (duplicated.length) throw new Error(`Slug listed twice: ${duplicated.join(", ")}`);
 
@@ -122,6 +152,13 @@ async function main() {
   const missing = allSlugs.filter((slug) => !bySlug.has(slug));
   if (missing.length) throw new Error(`Products not found: ${missing.join(", ")}`);
 
+  const activeTargets = await prisma.product.findMany({
+    where: { slug: { in: removalTargets }, isActive: true },
+    select: { slug: true },
+  });
+  const deadTargets = removalTargets.filter((slug) => !activeTargets.some((target) => target.slug === slug));
+  if (deadTargets.length) throw new Error(`Redirect targets not active: ${deadTargets.join(", ")}`);
+
   const existingRedirects: Redirect[] = JSON.parse(await readFile(REDIRECTS_FILE, "utf8").catch(() => "[]"));
   const redirects = new Map(existingRedirects.map((redirect) => [redirect.from, redirect.to]));
 
@@ -136,6 +173,13 @@ async function main() {
     for (const product of merged) redirects.set(product.slug, keep.slug);
   }
 
+  if (removals.length) console.log("\nREMOVE");
+  for (const removal of removals) {
+    const product = bySlug.get(removal.slug)!;
+    console.log(`  off ${product.slug}  (orders=${product._count.orderItems})${product.isActive ? "" : "  [already inactive]"}  -> ${removal.to}`);
+    redirects.set(removal.slug, removal.to);
+  }
+
   // A kept product must never redirect away, and chains collapse onto their final target
   for (const group of groups) redirects.delete(group.keep);
   const resolve = (slug: string, seen = new Set<string>()): string => {
@@ -144,7 +188,7 @@ async function main() {
   };
   const redirectList = [...redirects.keys()].sort().map((from) => ({ from, to: resolve(from) }));
 
-  const deactivated = groups.reduce((sum, group) => sum + group.merge.length, 0);
+  const deactivated = groups.reduce((sum, group) => sum + group.merge.length, 0) + removals.length;
   console.log(`\n${groups.length} groups, ${deactivated} products to deactivate, ${redirectList.length} redirects in total`);
 
   if (!APPLY) {
@@ -191,6 +235,14 @@ async function main() {
       }),
     ]);
     console.log(`Merged ${merged.length} into ${keep.slug}`);
+  }
+
+  if (removals.length) {
+    await prisma.product.updateMany({
+      where: { slug: { in: removals.map((removal) => removal.slug) } },
+      data: { isActive: false },
+    });
+    console.log(`Removed ${removals.length} products`);
   }
 
   await mkdir(path.dirname(REDIRECTS_FILE), { recursive: true });
