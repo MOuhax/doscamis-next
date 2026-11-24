@@ -344,11 +344,7 @@ export default function ProductDetails({
                 <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso entro 14 giorni</li>
               </ul>
 
-              <BlackFridayOffer
-                unitPrice={currentPrice}
-                quantity={quantity}
-                onSelectQuantity={(value) => setQuantity(Math.min(product.quantity, value))}
-              />
+              <BlackFridayOffer unitPrice={currentPrice} />
 
               {/* Size Selection */}
               <div className="mt-6">
