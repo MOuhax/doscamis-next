@@ -7,6 +7,13 @@ import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 const pad = (value: number) => String(value).padStart(2, "0");
 const TIERS = ["Prendi 3 paghi 2", "Prendi 5 paghi 3", "Prendi 7 paghi 4"];
 
+const price = (
+  <span className="flex items-center gap-1.5">
+    Maglie da <span className="text-[#c6f432]">29,99 €</span>
+    <s className="font-semibold text-white/50">34,99 €</s>
+  </span>
+);
+
 // Height must match the spacer under the fixed header (h-8)
 export default function AnnouncementBar() {
   const { days, hours, minutes, seconds } = usePromotionCountdown();
@@ -15,10 +22,11 @@ export default function AnnouncementBar() {
   // Mobile is too narrow for the whole offer, so it rotates one line at a time
   const [slide, setSlide] = useState(0);
   useEffect(() => {
-    const timer = window.setInterval(() => setSlide((value) => (value + 1) % (TIERS.length + 1)), 2500);
+    const timer = window.setInterval(() => setSlide((value) => (value + 1) % (TIERS.length + 2)), 2500);
     return () => window.clearInterval(timer);
   }, []);
-  const mobileText = slide < TIERS.length ? TIERS[slide] : countdown;
+  // Price first: it is the clearest hook for visitors coming from ads
+  const mobileText = slide === 0 ? price : slide <= TIERS.length ? TIERS[slide - 1] : countdown;
 
   return (
     <Link
@@ -30,18 +38,16 @@ export default function AnnouncementBar() {
       </span>
       <span aria-hidden="true" className="text-white/40">·</span>
 
-      <span key={slide} className="tabular-nums sm:hidden">
+      <span key={slide} className="flex tabular-nums sm:hidden">
         {mobileText}
       </span>
 
       <span className="hidden items-center gap-2 sm:flex">
-        {TIERS.map((tier) => (
-          <span key={tier} className="flex items-center gap-2">
-            {tier}
-            <span aria-hidden="true" className="text-white/40">·</span>
-          </span>
-        ))}
-        <span className="tabular-nums text-[#c6f432]">{countdown}</span>
+        {price}
+        <span aria-hidden="true" className="text-white/40">·</span>
+        Prendi 3 paghi 2 · 5 paghi 3 · 7 paghi 4
+        <span aria-hidden="true" className="hidden text-white/40 lg:inline">·</span>
+        <span className="hidden tabular-nums text-[#c6f432] lg:inline">{countdown}</span>
       </span>
     </Link>
   );
