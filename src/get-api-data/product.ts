@@ -19,12 +19,11 @@ export const getProductsIdAndTitle = unstable_cache(
 );
 
 // get new arrival product
-// Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
 export const getNewArrivalsProduct = unstable_cache(
   async () => {
     const products = await prisma.product.findMany({
       where: { isActive: true },
-      orderBy: { updatedAt: "asc" },
+      orderBy: { createdAt: "desc" },
       select: {
         id: true,
         title: true,
