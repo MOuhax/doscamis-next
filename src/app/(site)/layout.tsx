@@ -1,5 +1,6 @@
 import Footer from "../../components/Footer";
 import ScrollToTop from "@/components/Common/ScrollToTop";
+import FloatingWhatsApp from "@/components/Common/FloatingWhatsApp";
 import PreLoader from "@/components/Common/PreLoader";
 import { Toaster } from "react-hot-toast";
 import Providers from "./Providers";
@@ -34,6 +35,7 @@ export default async function SiteLayout({
         </Providers>
 
         <ScrollToTop />
+        <FloatingWhatsApp />
         <Footer />
       </>
     </div>

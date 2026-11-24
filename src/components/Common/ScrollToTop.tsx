@@ -35,7 +35,7 @@ export default function ScrollToTop() {
         <button
           onClick={scrollToTop}
           aria-label="Torna all'inizio della pagina"
-          className={`items-center justify-center size-12 rounded-full border border-[#e5e5e5] bg-white shadow-lg ease-out duration-200 hover:-translate-y-0.5 hover:bg-[#f5f5f5] fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-999 ${
+          className={`items-center justify-center size-12 rounded-full border border-[#e5e5e5] bg-white shadow-lg ease-out duration-200 hover:-translate-y-0.5 hover:bg-[#f5f5f5] fixed bottom-[88px] right-6 sm:bottom-[104px] sm:right-8 z-999 ${
             isVisible ? "flex" : "hidden"
           }`}
         >
