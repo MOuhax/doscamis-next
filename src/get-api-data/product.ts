@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
+import { sortBySeason } from "@/utils/season";
 
 
 // get product for id and title 
@@ -647,10 +648,11 @@ export const getHomepageCollections = unstable_cache(
     const collections = await Promise.all(
       homepageCollectionDefinitions.map(async (definition) => {
         const prioritySlugs = COLLECTION_PRIORITY_SLUGS[definition.title] ?? [];
-        // Fetch more products if we have priority slugs to sort from
-        const take = prioritySlugs.length > 0 ? 30 : 6;
+        const priorityMap = new Map(prioritySlugs.map((slug, index) => [slug, index]));
 
-        const products = await prisma.product.findMany({
+        // Rank the whole category on titles only, then load full rows for the 6 shown.
+        // Newest season first (26/27 before 25/26), best sellers first within a season.
+        const candidates = await prisma.product.findMany({
           where: {
             isActive: true,
             category: {
@@ -661,7 +663,17 @@ export const getHomepageCollections = unstable_cache(
             },
           },
           orderBy: { updatedAt: "asc" },
-          take,
+          select: { id: true, slug: true, title: true },
+        });
+        const byPriority = [...candidates].sort(
+          (a, b) => (priorityMap.get(a.slug) ?? 999) - (priorityMap.get(b.slug) ?? 999)
+        );
+        // Retro is curated classics, so keep it in best-seller order
+        const ranked = definition.title === "RETRO" ? byPriority : sortBySeason(byPriority);
+        const shownIds = ranked.slice(0, 6).map((product) => product.id);
+
+        const rows = await prisma.product.findMany({
+          where: { id: { in: shownIds } },
           select: {
             id: true,
             title: true,
@@ -705,18 +717,9 @@ export const getHomepageCollections = unstable_cache(
           },
         });
 
-        // Sort by priority slugs if defined for this collection
-        let sortedProducts = products;
-        if (prioritySlugs.length > 0) {
-          const priorityMap = new Map(
-            prioritySlugs.map((slug, index) => [slug, index])
-          );
-          sortedProducts = [...products].sort((a, b) => {
-            const priorityA = priorityMap.get(a.slug) ?? 999;
-            const priorityB = priorityMap.get(b.slug) ?? 999;
-            return priorityA - priorityB; // Lower priority number = first
-          });
-        }
+        const products = shownIds
+          .map((id) => rows.find((row) => row.id === id))
+          .filter((row): row is (typeof rows)[number] => Boolean(row));
 
         return {
           title: definition.title,
@@ -725,7 +728,7 @@ export const getHomepageCollections = unstable_cache(
           slug:
             products[0]?.category?.slug ??
             definition.category.toLowerCase().replace(/\s+/g, "-"),
-          products: sortedProducts.slice(0, 6).map(({ _count, ...product }) => ({
+          products: products.map(({ _count, ...product }) => ({
             ...product,
             reviews: _count.reviews,
             price: product.price.toNumber(),
@@ -739,6 +742,6 @@ export const getHomepageCollections = unstable_cache(
 
     return collections.filter((collection) => collection.products.length > 0);
   },
-  ["homepage-collections-v4"],
+  ["homepage-collections-v5"],
   { tags: ["products", "categories"] }
 );
