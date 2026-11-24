@@ -6,7 +6,11 @@ import EmptyCart from "./EmptyCart";
 import SingleItem from "./SingleItem";
 import { formatPrice } from "@/utils/formatePrice";
 import { useRouter } from "next/navigation";
-import { getPatchAddonTotal, getPromotionProgress } from "@/lib/commerce";
+import { getPatchAddonTotal, getPromotionDiscount } from "@/lib/commerce";
+import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus, shirtsLabel } from "@/lib/blackFriday";
+import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
+
+const pad = (value: number) => String(value).padStart(2, "0");
 
 const CartSidebarModal = () => {
   const {
@@ -40,8 +44,10 @@ const CartSidebarModal = () => {
   };
 
   const items = Object.values(cartDetails ?? {});
-  const { freeShirtCount, shirtsUntilNextFree } = getPromotionProgress(items);
   const patchTotal = getPatchAddonTotal(items);
+  const discount = getPromotionDiscount(items);
+  const { activeTier, nextTier, missing } = getBlackFridayTierStatus(cartCount);
+  const { days, hours, minutes, seconds } = usePromotionCountdown();
 
   return (
     <>
@@ -91,32 +97,72 @@ const CartSidebarModal = () => {
 
         {/* Footer */}
         <div className="px-6 py-6 bg-mist border-t border-gray-2">
-          {/* Promo Banner */}
+          {/* Black Friday offer */}
           {cartCount > 0 && (
-            <div className="mb-5 text-center">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-coral text-white text-xs font-semibold tracking-wider uppercase mb-2">
-                <span>🔥</span>
-                <span>Promo Attiva</span>
-              </span>
-              <p className="text-sm text-slate">
-                {freeShirtCount > 0 ? (
-                  <>Hai ottenuto <span className="font-semibold text-coral">{freeShirtCount} {freeShirtCount === 1 ? "maglia gratis" : "maglie gratis"}</span>. Aggiungi altre {shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"} per il prossimo regalo.</>
+            <div className="mb-4 rounded-lg bg-[#0f1a12] p-3 text-white">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[12px] font-extrabold uppercase tracking-[0.06em]">
+                  Black <span className="text-[#c6f432]">Friday</span>
+                </p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-white/70">
+                  Termina tra{" "}
+                  <span className="tabular-nums text-white">
+                    {days}g {pad(hours)}:{pad(minutes)}:{pad(seconds)}
+                  </span>
+                </p>
+              </div>
+              <ul className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                {BLACK_FRIDAY_TIERS.map((tier) => {
+                  const isActive = activeTier?.take === tier.take;
+                  return (
+                    <li
+                      key={tier.take}
+                      className={`rounded px-1 py-1.5 text-[10px] font-bold uppercase leading-tight ${isActive ? "bg-[#c6f432] text-[#0f1a12]" : "bg-white/[0.06]"}`}
+                    >
+                      {tier.take} <span className={isActive ? "" : "text-[#c6f432]"}>paghi {tier.pay}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-[12.5px] leading-snug">
+                {nextTier ? (
+                  <>
+                    Aggiungi ancora <strong className="text-[#c6f432]">{shirtsLabel(missing)}</strong> e ne paghi solo {nextTier.pay} su {nextTier.take}.
+                  </>
                 ) : (
-                  <>Aggiungi <span className="font-semibold text-coral">{shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"}</span>: la meno cara sarà gratis.</>
+                  <>✓ Hai lo sconto massimo: prendi 7, paghi 4.</>
                 )}
               </p>
-              {patchTotal > 0 && <p className="mt-2 text-xs text-slate">Patch: {formatPrice(patchTotal)}</p>}
+              <p className="mt-1 text-[11px] text-white/70">
+                <span aria-hidden="true">🎁</span> In regalo il portachiavi della tua squadra
+              </p>
             </div>
           )}
 
-          {/* Subtotal */}
+          {/* Totals */}
           {cartCount > 0 && (
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm text-slate">Subtotale</span>
-              <span className="text-lg font-bold font-display text-ink">
-                {totalPrice && formatPrice(totalPrice)}
-              </span>
-            </div>
+            <dl className="mb-4 space-y-1.5 text-sm">
+              <div className="flex items-center justify-between text-slate">
+                <dt>Subtotale</dt>
+                <dd>{formatPrice(totalPrice)}</dd>
+              </div>
+              {patchTotal > 0 && (
+                <div className="flex items-center justify-between text-xs text-slate">
+                  <dt>di cui patch</dt>
+                  <dd>{formatPrice(patchTotal)}</dd>
+                </div>
+              )}
+              {discount > 0 && (
+                <div className="flex items-center justify-between font-semibold text-green">
+                  <dt>Sconto Black Friday</dt>
+                  <dd>−{formatPrice(discount)}</dd>
+                </div>
+              )}
+              <div className="flex items-center justify-between pt-1">
+                <dt className="font-semibold text-ink">Totale</dt>
+                <dd className="text-lg font-bold font-display text-ink">{formatPrice(totalPrice - discount)}</dd>
+              </div>
+            </dl>
           )}
 
           {/* Action Buttons */}
