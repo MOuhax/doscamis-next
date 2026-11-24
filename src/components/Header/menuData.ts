@@ -50,6 +50,7 @@ export const menuData: MenuItem[] = [
     submenu: [
       // The tracksuits live in "completi-lunghi"; the "tute" category only holds a handful
       { title: "Tute", path: "/categories/completi-lunghi" },
+      { title: "Giacche", path: "/categories/giacche" },
       { title: "Kit Allenamento", path: "/categories/set-training-kit" },
       { title: "Short da Allenamento", path: "/categories/completi-corti" },
     ],
