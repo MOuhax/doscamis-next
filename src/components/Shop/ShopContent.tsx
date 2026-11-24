@@ -405,7 +405,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       )}
 
       {/* Phones: filter + sort bar that stays under the header */}
-      <div className="sticky top-16 z-30 -mx-4 mb-4 flex items-center gap-3 border-b border-gray-3 bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
+      <div className="sticky top-24 z-30 -mx-4 mb-4 flex items-center gap-3 border-b border-gray-3 bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={() => setSheetOpen(true)}

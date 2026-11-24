@@ -16,6 +16,7 @@ import {
 } from "./icons";
 import { HeaderSetting } from "@prisma/client";
 import { useAppSelector } from "@/redux/store";
+import AnnouncementBar from "./AnnouncementBar";
 
 type IProps = {
   headerData?: HeaderSetting | null;
@@ -69,7 +70,7 @@ const MainHeader = ({ headerData }: IProps) => {
         className={`fixed left-0 top-0 w-full z-50 bg-white transition-all  ease-in-out duration-300 ${stickyMenu && "shadow-sm"
           }`}
       >
-       
+        <AnnouncementBar />
 
         {/* Main Header */}
         <div className="px-4 mx-auto max-w-7xl sm:px-4 lg:px-4">
@@ -137,6 +138,8 @@ const MainHeader = ({ headerData }: IProps) => {
           </div>
         </div>
       </header>
+      {/* Pages offset for the header only, so push them down by the announcement bar height */}
+      <div className="h-8" aria-hidden="true" />
 
       {/* Mobile Menu - Offcanvas */}
 
