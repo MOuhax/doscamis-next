@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/hooks/useCart";
 import { formatPrice } from "@/utils/formatePrice";
+import { getPromotionDiscount } from "@/lib/commerce";
+import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus, shirtsLabel } from "@/lib/blackFriday";
+import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
 const POPUP_COOLDOWN_HOURS = 24;
@@ -17,6 +20,10 @@ export default function ExitIntentPopup() {
 
   const items = Object.values(cartDetails ?? {});
   const firstItem = items[0];
+  const discount = getPromotionDiscount(items);
+  const { activeTier, nextTier, missing } = getBlackFridayTierStatus(cartCount);
+  const { days, hours, minutes, seconds } = usePromotionCountdown();
+  const pad = (value: number) => String(value).padStart(2, "0");
 
   const shouldShowPopup = useCallback(() => {
     // Don't show if no items in cart
@@ -192,19 +199,56 @@ export default function ExitIntentPopup() {
                       {firstItem.name || firstItem.title}
                     </p>
                     <p className="mt-1 text-sm text-[#6b7280]">
-                      Totale: <span className="font-bold text-[#dc2626]">{formatPrice(totalPrice)}</span>
+                      Totale:{" "}
+                      {discount > 0 && <span className="mr-1 line-through">{formatPrice(totalPrice)}</span>}
+                      <span className="font-bold text-[#dc2626]">{formatPrice(totalPrice - discount)}</span>
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Urgency message */}
-              <div className="mb-4 rounded-xl bg-gradient-to-r from-[#fef3c7] to-[#fde68a] p-4 text-center">
-                <p className="font-semibold text-[#92400e]">
-                  🎁 Prendi 3 Paga 2 - Offerta limitata!
+              {/* Black Friday offer */}
+              <div className="mb-4 rounded-xl bg-[#0f1a12] p-4 text-white">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
+                    Black <span className="text-[#c6f432]">Friday</span>
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/70">
+                    Termina tra{" "}
+                    <span className="tabular-nums text-white">
+                      {days}g {pad(hours)}:{pad(minutes)}:{pad(seconds)}
+                    </span>
+                  </p>
+                </div>
+                <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  {BLACK_FRIDAY_TIERS.map((tier) => {
+                    const isActive = activeTier?.take === tier.take;
+                    return (
+                      <li
+                        key={tier.take}
+                        className={`rounded-md px-1 py-2 text-[11px] font-bold uppercase leading-tight ${isActive ? "bg-[#c6f432] text-[#0f1a12]" : "bg-white/[0.06]"}`}
+                      >
+                        Prendi {tier.take}
+                        <br />
+                        <span className={isActive ? "" : "text-[#c6f432]"}>paghi {tier.pay}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-3 text-[13px] leading-snug">
+                  {discount > 0 && (
+                    <>Stai risparmiando <strong className="text-[#c6f432]">{formatPrice(discount)}</strong>. </>
+                  )}
+                  {nextTier ? (
+                    <>
+                      Aggiungi ancora <strong className="text-[#c6f432]">{shirtsLabel(missing)}</strong> e ne paghi solo {nextTier.pay} su {nextTier.take}.
+                    </>
+                  ) : (
+                    <>Hai lo sconto massimo: prendi 7, paghi 4.</>
+                  )}
                 </p>
-                <p className="mt-1 text-sm text-[#a16207]">
-                  Completa l&apos;ordine ora e approfitta della promozione
+                <p className="mt-1.5 text-[12px] text-white/70">
+                  <span aria-hidden="true">🎁</span> In regalo il portachiavi della tua squadra
                 </p>
               </div>
 
@@ -254,7 +298,7 @@ export default function ExitIntentPopup() {
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
-                  Reso gratuito 15gg
+                  Reso entro 14 giorni
                 </span>
               </div>
             </>

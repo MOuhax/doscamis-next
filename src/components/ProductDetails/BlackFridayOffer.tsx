@@ -4,15 +4,9 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 import { formatPrice } from "@/utils/formatePrice";
-
-const TIERS = [
-  { take: 3, pay: 2 },
-  { take: 5, pay: 3 },
-  { take: 7, pay: 4 },
-] as const;
+import { BLACK_FRIDAY_TIERS as TIERS, getBlackFridayTierStatus, shirtsLabel as shirts } from "@/lib/blackFriday";
 
 const pad = (value: number) => String(value).padStart(2, "0");
-const shirts = (count: number) => `${count} ${count === 1 ? "maglia" : "maglie"}`;
 
 // Informational only: the discount is applied automatically in the cart,
 // so the tiers are not buttons and never change the quantity.
@@ -24,8 +18,7 @@ export default function BlackFridayOffer({ unitPrice }: { unitPrice: number }) {
   useEffect(() => setMounted(true), []);
 
   const inCart = mounted ? cartCount : 0;
-  const activeTier = [...TIERS].reverse().find((tier) => inCart >= tier.take);
-  const nextTier = TIERS.find((tier) => inCart < tier.take);
+  const { activeTier, nextTier, missing } = getBlackFridayTierStatus(inCart);
 
   let message: React.ReactNode;
   if (!nextTier) {
@@ -33,7 +26,6 @@ export default function BlackFridayOffer({ unitPrice }: { unitPrice: number }) {
   } else if (inCart === 0) {
     message = <>Aggiungi {shirts(3)} al carrello, anche diverse: lo sconto si applica da solo.</>;
   } else {
-    const missing = nextTier.take - inCart;
     message = (
       <>
         {activeTier ? "✓ Sconto attivo. " : `Hai ${shirts(inCart)} nel carrello. `}
