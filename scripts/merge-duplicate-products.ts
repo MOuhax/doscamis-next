@@ -101,6 +101,20 @@ const groups: MergeGroup[] = [
     ],
     extraImagesFrom: ["ac-milan-completino-bambino-rafael-leao-home-2026-27"],
   },
+
+  // JUVENTUS 2025/26
+  {
+    keep: "25-26-juventus-away",
+    title: "JUVENTUS MAGLIA AWAY 2025/26",
+    merge: [
+      "juventus-25-26-away-jersey-by-adidas-a1116878",
+      "juventus-25-26-ucl-away-jersey-by-adidas-rv7026493",
+      "juventus-25-26-youth-away-jersey-by-adidas-a1117188",
+      "juventus-25-26-ucl-youth-away-jersey-by-adidas-rv7026496",
+      "juventus-25-26-women-s-away-jersey-by-adidas-a1117102",
+    ],
+    extraImagesFrom: ["juventus-25-26-away-jersey-by-adidas-a1116878"],
+  },
 ];
 
 // Products we don't sell at all (e.g. Authentic versions): deactivated and redirected to the
