@@ -87,7 +87,7 @@ export async function POST(request: Request) {
                   <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                     <!-- Header -->
                     <tr>
-                      <td style="background-color: #1D2939; padding: 24px 32px;">
+                      <td style="background-color: #000; padding: 24px 32px;">
                         <h1 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 0.05em;">2TSKITS</h1>
                       </td>
                     </tr>
@@ -95,19 +95,19 @@ export async function POST(request: Request) {
                     <!-- Content -->
                     <tr>
                       <td style="padding: 32px;">
-                        <h2 style="margin: 0 0 24px 0; color: #1D2939; font-size: 18px; font-weight: 600;">Nuovo messaggio dal modulo contatti</h2>
+                        <h2 style="margin: 0 0 24px 0; color: #000; font-size: 18px; font-weight: 600;">Nuovo messaggio dal modulo contatti</h2>
 
                         <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
                           <tr>
                             <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
                               <span style="color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Nome</span>
-                              <p style="margin: 4px 0 0 0; color: #1D2939; font-size: 15px; font-weight: 500;">${firstName} ${lastName}</p>
+                              <p style="margin: 4px 0 0 0; color: #000; font-size: 15px; font-weight: 500;">${firstName} ${lastName}</p>
                             </td>
                           </tr>
                           <tr>
                             <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
                               <span style="color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Email</span>
-                              <p style="margin: 4px 0 0 0; color: #1D2939; font-size: 15px; font-weight: 500;">
+                              <p style="margin: 4px 0 0 0; color: #000; font-size: 15px; font-weight: 500;">
                                 <a href="mailto:${email}" style="color: #dc2626; text-decoration: none;">${email}</a>
                               </p>
                             </td>
@@ -116,14 +116,14 @@ export async function POST(request: Request) {
                           <tr>
                             <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
                               <span style="color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Numero Ordine</span>
-                              <p style="margin: 4px 0 0 0; color: #1D2939; font-size: 15px; font-weight: 500;">${orderNumber}</p>
+                              <p style="margin: 4px 0 0 0; color: #000; font-size: 15px; font-weight: 500;">${orderNumber}</p>
                             </td>
                           </tr>
                           ` : ""}
                           <tr>
                             <td style="padding: 12px 0; border-bottom: 1px solid #e5e7eb;">
                               <span style="color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Argomento</span>
-                              <p style="margin: 4px 0 0 0; color: #1D2939; font-size: 15px; font-weight: 500;">${topic}</p>
+                              <p style="margin: 4px 0 0 0; color: #000; font-size: 15px; font-weight: 500;">${topic}</p>
                             </td>
                           </tr>
                         </table>
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
                         </div>
 
                         <div style="margin-top: 24px;">
-                          <a href="mailto:${email}" style="display: inline-block; background-color: #1D2939; color: #ffffff; padding: 12px 24px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 6px;">Rispondi al cliente</a>
+                          <a href="mailto:${email}" style="display: inline-block; background-color: #000; color: #ffffff; padding: 12px 24px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 6px;">Rispondi al cliente</a>
                         </div>
                       </td>
                     </tr>

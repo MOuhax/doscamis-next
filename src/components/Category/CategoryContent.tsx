@@ -133,7 +133,7 @@ export default function CategoryContent({ products }: Props) {
                 <button
                   type="button"
                   onClick={loadMore}
-                  className="rounded bg-[#1D2939] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                  className="rounded bg-[#000] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 >
                   Carica altri
                 </button>

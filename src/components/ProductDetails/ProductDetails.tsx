@@ -328,7 +328,7 @@ export default function ProductDetails({
                 <span className="leading-tight">Oltre <strong className="font-bold">5000</strong> clienti soddisfatti</span>
               </div>
 
-              <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#1D2939] sm:text-[26px] lg:text-[28px]">
+              <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#000] sm:text-[26px] lg:text-[28px]">
                 {product.title}
               </h1>
 
@@ -348,7 +348,7 @@ export default function ProductDetails({
 
               {/* Size Selection */}
               <div className="mt-6">
-                <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
+                <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
                   {isKidsProduct ? "Taglia Bambino" : "Taglia"}: <span className="font-medium">
                     {selectedSize
                       ? (isKidsProduct
@@ -371,7 +371,7 @@ export default function ProductDetails({
                           className={`rounded border bg-white px-3 py-2 text-[13px] font-medium transition ${
                             isSelected
                               ? "border-black text-black"
-                              : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
+                              : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
                           }`}
                         >
                           {sizeObj.label}
@@ -391,7 +391,7 @@ export default function ProductDetails({
                           className={`min-w-11 rounded border bg-white px-3 py-2 text-[14px] font-medium transition ${
                             isSelected
                               ? "border-black text-black"
-                              : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
+                              : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
                           }`}
                         >
                           {size}
@@ -404,17 +404,17 @@ export default function ProductDetails({
 
               {/* Customization */}
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <label className="text-[13px] font-medium text-[#1D2939]">
+                <label className="text-[13px] font-medium text-[#000]">
                   Nome
                   <input
                     type="text"
                     value={customName}
                     onChange={(event) => setCustomName(event.target.value)}
                     placeholder="Inserisci nome"
-                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
+                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
                   />
                 </label>
-                <label className="text-[13px] font-medium text-[#1D2939]">
+                <label className="text-[13px] font-medium text-[#000]">
                   Numero
                   <input
                     type="text"
@@ -422,7 +422,7 @@ export default function ProductDetails({
                     value={customNumber}
                     onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
                     placeholder="Inserisci numero"
-                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#1D2939] focus:ring-[#1D2939]"
+                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
                   />
                 </label>
               </div>
@@ -439,7 +439,7 @@ export default function ProductDetails({
               {/* Quantity & Add to Cart */}
               <div className="mt-6 flex gap-2">
                 <div className="grid h-11 w-20 shrink-0 grid-cols-[1fr_28px] overflow-hidden rounded border border-[#d0d5dd] bg-white">
-                  <span className="row-span-2 flex items-center justify-center text-[14px] font-medium text-[#1D2939]">{quantity}</span>
+                  <span className="row-span-2 flex items-center justify-center text-[14px] font-medium text-[#000]">{quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.min(product.quantity, value + 1))}
@@ -474,7 +474,7 @@ export default function ProductDetails({
               <button
                 type="button"
                 onClick={() => setShowSizeGuide(true)}
-                className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#1D2939]"
+                className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#000]"
               >
                 <span aria-hidden="true">📋</span> Guida alle taglie adulto e bambino
               </button>
@@ -494,7 +494,7 @@ export default function ProductDetails({
               {/* Product detail accordions */}
               <div className="mt-3">
                 <details className="group border border-b-0 border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 6h11v10H3zM14 9h3l4 4v3h-7z" />
                       <circle cx="7" cy="18" r="2" />
@@ -514,14 +514,14 @@ export default function ProductDetails({
                     <p className="mt-2">
                       <Link
                         href="/politica-di-spedizione"
-                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
                         Dettagli di spedizione
                       </Link>{" "}
                       ·{" "}
                       <Link
                         href="/order-tracking"
-                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
                         Traccia il tuo ordine
                       </Link>
@@ -530,7 +530,7 @@ export default function ProductDetails({
                 </details>
 
                 <details className="group border border-b-0 border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="m7 7-4 4 4 4M3 11h14M17 17l4-4-4-4M21 13H7" />
                     </svg>
@@ -547,14 +547,14 @@ export default function ProductDetails({
                     <p className="mt-2">
                       <Link
                         href="/resi-e-rimborsi"
-                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
                         Resi e rimborsi
                       </Link>{" "}
                       ·{" "}
                       <Link
                         href="/contact"
-                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
                         Richiedi un reso
                       </Link>
@@ -563,7 +563,7 @@ export default function ProductDetails({
                 </details>
 
                 <details className="group border border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#1D2939] marker:hidden [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center text-[18px] font-semibold">€</span>
                     <span className="flex-1">Pagamenti</span>
                     <DetailChevron />
@@ -577,7 +577,7 @@ export default function ProductDetails({
                     <p className="mt-2">
                       <Link
                         href="/faq#pagamenti"
-                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#1D2939]"
+                        className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
                         FAQ pagamenti
                       </Link>

@@ -80,7 +80,7 @@ export default function Pagination({
           disabled={page === "..."}
           className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors ${
             page === currentPage
-              ? "bg-[#1D2939] text-white"
+              ? "bg-[#000] text-white"
               : page === "..."
               ? "cursor-default text-gray-400"
               : "border border-gray-3 text-dark hover:bg-gray-100"

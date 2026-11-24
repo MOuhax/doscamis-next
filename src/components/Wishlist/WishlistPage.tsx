@@ -39,13 +39,13 @@ function EmptyWishlist() {
       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#dc2626]/10 text-[#dc2626]">
         <HeartIcon />
       </div>
-      <h1 className="font-display text-2xl font-semibold text-[#1D2939]">La tua wishlist è vuota</h1>
+      <h1 className="font-display text-2xl font-semibold text-[#000]">La tua wishlist è vuota</h1>
       <p className="mx-auto mt-2 max-w-md text-[#667085]">
         Salva i prodotti che ti piacciono e torna a vederli quando vuoi.
       </p>
       <Link
         href="/shop"
-        className="mt-7 inline-flex bg-[#1D2939] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#dc2626]"
+        className="mt-7 inline-flex bg-[#000] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#dc2626]"
       >
         Esplora prodotti
       </Link>
@@ -85,7 +85,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         <div className="min-w-0">
           <Link
             href={`/products/${item.slug}`}
-            className="line-clamp-2 text-[15px] font-medium text-[#1D2939] transition-colors hover:text-[#dc2626] sm:text-base"
+            className="line-clamp-2 text-[15px] font-medium text-[#000] transition-colors hover:text-[#dc2626] sm:text-base"
           >
             {item.title}
           </Link>
@@ -97,7 +97,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         </div>
       </div>
 
-      <p className="text-right text-[15px] font-medium text-[#1D2939] lg:text-left lg:text-base">
+      <p className="text-right text-[15px] font-medium text-[#000] lg:text-left lg:text-base">
         {formatPrice(item.price)}
       </p>
 
@@ -120,7 +120,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
           href={`/products/${item.slug}`}
           className={`inline-flex w-full items-center justify-center px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:w-auto ${
             isAvailable
-              ? "bg-[#1D2939] text-white hover:bg-[#dc2626]"
+              ? "bg-[#000] text-white hover:bg-[#dc2626]"
               : "cursor-not-allowed bg-gray-300 text-gray-500"
           }`}
         >
@@ -145,7 +145,7 @@ export default function WishlistPage() {
             <div className="mb-8 flex flex-col gap-5 border-b border-gray-3 pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#dc2626]">Salvati per dopo</p>
-                <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-[#1D2939] sm:text-4xl">
+                <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-[#000] sm:text-4xl">
                   La mia wishlist
                 </h1>
                 <p className="mt-2 text-sm text-[#667085]">
@@ -157,7 +157,7 @@ export default function WishlistPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(removeAllItemsFromWishlist())}
-                  className="border border-gray-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#667085] transition-colors hover:border-[#1D2939] hover:text-[#1D2939]"
+                  className="border border-gray-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#667085] transition-colors hover:border-[#000] hover:text-[#000]"
                 >
                   Svuota wishlist
                 </button>
@@ -165,9 +165,9 @@ export default function WishlistPage() {
             </div>
 
             <div className="hidden grid-cols-[minmax(360px,1.8fr)_0.55fr_0.58fr_0.85fr] border-b border-gray-3 pb-3.5 lg:grid">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Prodotto</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Prezzo</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D2939]">Stato</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Prodotto</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Prezzo</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Stato</span>
               <span className="sr-only">Azione</span>
             </div>
 
@@ -176,7 +176,7 @@ export default function WishlistPage() {
             <div className="mt-8 flex justify-center sm:justify-start">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D2939] transition-colors hover:text-[#dc2626]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#000] transition-colors hover:text-[#dc2626]"
               >
                 <span aria-hidden="true">←</span> Continua lo shopping
               </Link>

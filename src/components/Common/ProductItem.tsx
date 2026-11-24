@@ -83,7 +83,7 @@ const ProductItem = ({ item }: Props) => {
 
         {/* Stock/Discount badge - top right */}
         {item.quantity < 1 ? (
-          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#1D2939] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
             Esaurito
           </span>
         ) : hasDiscount ? (
@@ -107,7 +107,7 @@ const ProductItem = ({ item }: Props) => {
       </div>
 
       <div className="mt-2.5">
-        <h3 className="line-clamp-2 text-[13px] font-bold leading-[1.4] text-[#1D2939]">
+        <h3 className="line-clamp-2 text-[13px] font-bold leading-[1.4] text-[#000]">
           <Link href={`/products/${item.slug}`} className="hover:text-[#dc2626]">
             {item.title}
           </Link>

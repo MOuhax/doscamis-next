@@ -57,7 +57,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
       <div className="relative max-h-[90vh] w-full max-w-2xl animate-[slideUp_0.3s_ease-out] overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 className="text-xl font-bold text-[#1D2939]">Guida alle Taglie</h2>
+          <h2 className="text-xl font-bold text-[#000]">Guida alle Taglie</h2>
           <button
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-700"
@@ -75,8 +75,8 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
           <div className="space-y-8">
             {/* Adult Sizes */}
             <div>
-              <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#1D2939]">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1D2939] text-xs text-white">A</span>
+              <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#000]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#000] text-xs text-white">A</span>
                 Taglie Adulto
               </h3>
               <div className="overflow-x-auto">
@@ -92,7 +92,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
                   <tbody className="divide-y divide-gray-100">
                     {ADULT_SIZES.map((row) => (
                       <tr key={row.size} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-semibold text-[#1D2939]">{row.size}</td>
+                        <td className="px-4 py-3 font-semibold text-[#000]">{row.size}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.chest}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.waist}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.height}</td>
@@ -105,7 +105,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
 
             {/* Kids Sizes */}
             <div>
-              <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#1D2939]">
+              <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#000]">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#dc2626] text-xs text-white">B</span>
                 Taglie Bambino
               </h3>
@@ -122,7 +122,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
                   <tbody className="divide-y divide-gray-100">
                     {KIDS_SIZES.map((row) => (
                       <tr key={row.size} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-semibold text-[#1D2939]">{row.size}</td>
+                        <td className="px-4 py-3 font-semibold text-[#000]">{row.size}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.age}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.height}</td>
                         <td className="px-4 py-3 text-[#475467]">{row.chest}</td>
@@ -135,18 +135,18 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
 
             {/* How to measure */}
             <div className="rounded-xl bg-gray-50 p-5">
-              <h3 className="mb-3 text-base font-bold text-[#1D2939]">Come prendere le misure</h3>
+              <h3 className="mb-3 text-base font-bold text-[#000]">Come prendere le misure</h3>
               <ul className="space-y-2 text-sm text-[#475467]">
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1D2939] text-[10px] font-bold text-white">1</span>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#000] text-[10px] font-bold text-white">1</span>
                   <span><strong>Petto:</strong> Misura la circonferenza nel punto più ampio del torace.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1D2939] text-[10px] font-bold text-white">2</span>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#000] text-[10px] font-bold text-white">2</span>
                   <span><strong>Vita:</strong> Misura la circonferenza nel punto più stretto della vita.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1D2939] text-[10px] font-bold text-white">3</span>
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#000] text-[10px] font-bold text-white">3</span>
                   <span><strong>Altezza:</strong> Misura dalla testa ai piedi stando in piedi dritto.</span>
                 </li>
               </ul>

@@ -50,7 +50,7 @@ const Breadcrumb = ({
                     <li key={index} className="flex items-center">
                       {isLast ? (
                         <span
-                          className="font-medium text-custom-sm text-[#1D2939]"
+                          className="font-medium text-custom-sm text-[#000]"
                           aria-current="page"
                         >
                           {item.label}
@@ -59,7 +59,7 @@ const Breadcrumb = ({
                         <>
                           <Link
                             href={item.href}
-                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#1D2939]"
+                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#000]"
                           >
                             {item.label}
                           </Link>
@@ -116,7 +116,7 @@ export const AdminBreadcrumb = ({
                     <li key={index} className="flex items-center">
                       {isLast ? (
                         <span
-                          className="font-medium text-custom-sm text-[#1D2939]"
+                          className="font-medium text-custom-sm text-[#000]"
                           aria-current="page"
                         >
                           {item.label}
@@ -125,7 +125,7 @@ export const AdminBreadcrumb = ({
                         <>
                           <Link
                             href={item.href}
-                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#1D2939]"
+                            className="text-gray-600 transition-colors text-custom-sm hover:text-[#000]"
                           >
                             {item.label}
                           </Link>

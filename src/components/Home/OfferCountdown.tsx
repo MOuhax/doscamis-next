@@ -7,7 +7,7 @@ export default function OfferCountdown() {
 
   return (
     <section className="py-5 text-center font-product" aria-labelledby="offer-countdown-title">
-      <p id="offer-countdown-title" className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#1D2939]">
+      <p id="offer-countdown-title" className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#000]">
         Scadenza sconti tra
       </p>
       <div className="flex justify-center gap-1.5 sm:gap-2">
@@ -19,7 +19,7 @@ export default function OfferCountdown() {
             [remaining.seconds, "Sec"],
           ] as const
         ).map(([value, label]) => (
-          <div key={label} className="w-[62px] rounded bg-[#1D2939] px-2 py-2 text-white sm:w-[72px]">
+          <div key={label} className="w-[62px] rounded bg-[#000] px-2 py-2 text-white sm:w-[72px]">
             <span className="block text-[20px] font-bold tabular-nums leading-tight sm:text-[22px]">{String(value).padStart(2, "0")}</span>
             <span className="block text-[8px] font-semibold uppercase tracking-[0.08em] text-white/70">{label}</span>
           </div>

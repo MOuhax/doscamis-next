@@ -31,7 +31,7 @@ export default async function Home() {
   const lastCollections = collections.slice(5);
 
   return (
-    <main className="bg-white pt-[70px] font-product text-[#1D2939]">
+    <main className="bg-white pt-[70px] font-product text-[#000]">
       <section className="mx-auto w-full max-w-[1080px]">
         <Link href="/shop" aria-label="Scopri la promozione Black Friday">
           <Image
@@ -46,7 +46,7 @@ export default async function Home() {
             className="h-auto w-full"
           />
         </Link>
-        <h1 className="px-4 pt-5 text-center text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+        <h1 className="px-4 pt-5 text-center text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]">
           Maglie da calcio 2026/27 – Serie A, Nazionali e Retro
         </h1>
       </section>
@@ -87,7 +87,7 @@ export default async function Home() {
           {/* Section header with lines */}
           <div className="mb-6 flex items-center gap-4">
             <div className="h-px flex-1 bg-[#e5e7eb]" />
-            <h2 id="instagram-reviews-title" className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+            <h2 id="instagram-reviews-title" className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]">
               Recensioni Instagram
             </h2>
             <div className="h-px flex-1 bg-[#e5e7eb]" />
@@ -145,7 +145,7 @@ function ProductCollection({ collection }: { collection: Collection }) {
       {/* Section header with lines */}
       <div className="mb-6 flex items-center gap-4">
         <div className="h-px flex-1 bg-[#e5e7eb]" />
-        <h2 id={`collection-${collection.slug}`} className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#1D2939]">
+        <h2 id={`collection-${collection.slug}`} className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]">
           {collection.title}
         </h2>
         <div className="h-px flex-1 bg-[#e5e7eb]" />
@@ -163,7 +163,7 @@ function ProductCollection({ collection }: { collection: Collection }) {
       <div className="mt-6 flex justify-center">
         <Link
           href={`/categories/${collection.slug}`}
-          className="rounded bg-[#1D2939] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#dc2626]"
+          className="rounded bg-[#000] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#dc2626]"
         >
           Visualizza tutto
         </Link>
@@ -197,21 +197,21 @@ function TrustpilotSection() {
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-8">
         <div className="text-center">
           <p className="text-[13px] text-[#475467]">2tskits è valutata</p>
-          <h2 id="trustpilot-title" className="mt-1 text-[28px] font-bold text-[#1D2939] sm:text-[32px]">Eccellente</h2>
+          <h2 id="trustpilot-title" className="mt-1 text-[28px] font-bold text-[#000] sm:text-[32px]">Eccellente</h2>
           <p className="mt-1.5 text-[12px] text-[#98a2b3]">Basata su 547 recensioni</p>
           <div className="mt-3 flex justify-center gap-0.5" aria-label="5 stelle su Trustpilot">
             {[1, 2, 3, 4, 5].map((star) => (
               <span key={star} className="flex h-7 w-7 items-center justify-center bg-[#00b67a] text-[16px] text-white">★</span>
             ))}
           </div>
-          <p className="mt-2 text-[13px] font-semibold text-[#1D2939]"><span className="text-[#00b67a]">★</span> Trustpilot</p>
+          <p className="mt-2 text-[13px] font-semibold text-[#000]"><span className="text-[#00b67a]">★</span> Trustpilot</p>
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {trustpilotReviews.map((review) => (
             <article key={review.name} className="border-t border-[#e5e7eb] pt-4">
               <div className="text-[12px] tracking-wide text-[#00b67a]">★★★★★</div>
-              <h3 className="mt-2 text-[13px] font-bold text-[#1D2939]">{review.title}</h3>
+              <h3 className="mt-2 text-[13px] font-bold text-[#000]">{review.title}</h3>
               <p className="mt-1.5 text-[12px] leading-[1.6] text-[#475467]">{review.text}</p>
               <p className="mt-3 text-[11px] font-semibold text-[#98a2b3]">{review.name}</p>
             </article>

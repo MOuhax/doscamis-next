@@ -490,7 +490,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                     <button
                       type="button"
                       onClick={loadMore}
-                      className="rounded bg-[#1D2939] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+                      className="rounded bg-[#000] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                     >
                       Carica altri
                     </button>
@@ -500,11 +500,11 @@ export default function ShopContent({ initialProducts, categories }: Props) {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-16 text-center">
-              <h3 className="mb-1.5 text-[15px] font-bold text-[#1D2939]">Nessuna maglia con questi filtri</h3>
+              <h3 className="mb-1.5 text-[15px] font-bold text-[#000]">Nessuna maglia con questi filtri</h3>
               <p className="mb-4 text-[13px] text-[#475467]">Togli un filtro per vedere più maglie.</p>
               <button
                 onClick={clearFilters}
-                className="rounded bg-[#1D2939] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626]"
+                className="rounded bg-[#000] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626]"
               >
                 Cancella filtri
               </button>

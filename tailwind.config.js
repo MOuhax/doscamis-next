@@ -30,7 +30,7 @@ const config = {
       body: "#6C6F93",
       // 2TSKits Brand Colors
       ink: "#101828",
-      charcoal: "#1D2939",
+      charcoal: "#000",
       slate: "#475467",
       mist: "#F9FAFB",
       coral: {

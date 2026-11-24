@@ -163,7 +163,7 @@ export default function ExitIntentPopup() {
               {/* Header */}
               <div className="mb-4 text-center">
                
-                <h2 className="text-2xl font-bold text-[#1D2939] sm:text-3xl">
+                <h2 className="text-2xl font-bold text-[#000] sm:text-3xl">
                   Aspetta! Non andare via
                 </h2>
                 <p className="mt-2 text-[#6b7280]">
@@ -188,7 +188,7 @@ export default function ExitIntentPopup() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-[#1D2939]">
+                    <p className="truncate font-semibold text-[#000]">
                       {firstItem.name || firstItem.title}
                     </p>
                     <p className="mt-1 text-sm text-[#6b7280]">
@@ -211,7 +211,7 @@ export default function ExitIntentPopup() {
               {/* Email capture form */}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-[#1D2939]">
+                  <label className="mb-2 block text-sm font-medium text-[#000]">
                     Inserisci la tua email per salvare il carrello
                   </label>
                   <input
@@ -236,7 +236,7 @@ export default function ExitIntentPopup() {
                 <Link
                   href="/checkout"
                   onClick={closePopup}
-                  className="inline-flex items-center gap-2 font-semibold text-[#1D2939] underline underline-offset-4 transition hover:text-[#dc2626]"
+                  className="inline-flex items-center gap-2 font-semibold text-[#000] underline underline-offset-4 transition hover:text-[#dc2626]"
                 >
                   Vai direttamente al checkout →
                 </Link>
@@ -262,7 +262,7 @@ export default function ExitIntentPopup() {
             /* Success state */
             <div className="py-8 text-center">
               <span className="mb-4 inline-block text-5xl">✅</span>
-              <h2 className="text-2xl font-bold text-[#1D2939]">Carrello salvato!</h2>
+              <h2 className="text-2xl font-bold text-[#000]">Carrello salvato!</h2>
               <p className="mt-2 text-[#6b7280]">
                 Ti invieremo un promemoria a <strong>{email}</strong>
               </p>

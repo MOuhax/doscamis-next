@@ -35,7 +35,7 @@ function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
       disabled={disabled}
       aria-pressed={isSelected}
       aria-label={`${patch.label}, ${formatPrice(PATCH_PRICE)}`}
-      className={`group/tile relative flex flex-col rounded-lg border bg-white p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939] disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`group/tile relative flex flex-col rounded-lg border bg-white p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000] disabled:cursor-not-allowed disabled:opacity-40 ${
         isSelected ? "border-[#dc2626] bg-[#fff1f2]" : "border-[#eaecf0] hover:border-[#98a2b3]"
       }`}
     >
@@ -63,7 +63,7 @@ function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
         className={`absolute right-1 top-1 flex size-5 items-center justify-center rounded-full text-[12px] font-bold leading-none transition ${
           isSelected
             ? "bg-[#dc2626] text-white"
-            : "border border-[#d0d5dd] bg-white text-[#475467] group-hover/tile:border-[#1D2939] group-hover/tile:text-[#1D2939]"
+            : "border border-[#d0d5dd] bg-white text-[#475467] group-hover/tile:border-[#000] group-hover/tile:text-[#000]"
         }`}
       >
         {isSelected ? "✓" : "+"}
@@ -115,7 +115,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
       {/* The module itself is a patch: a stitched inner border */}
       <div className="rounded-[9px] border-[1.5px] border-dashed border-[#d0d5dd] p-3.5 sm:p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#1D2939]">
+          <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
             Patch
           </h2>
           <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} cad.</span>
@@ -125,10 +125,10 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
         <div className="mt-3 grid grid-cols-4 gap-2">{suggestions.map(renderTile)}</div>
 
         {selected.length > 0 && (
-          <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#1D2939] px-3 py-2.5 text-white" aria-live="polite">
+          <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#000] px-3 py-2.5 text-white" aria-live="polite">
             <div className="flex shrink-0 -space-x-2" aria-hidden="true">
               {selected.slice(0, 4).map((patch) => (
-                <span key={patch.slug} className="relative size-7 overflow-hidden rounded-full border-2 border-[#1D2939] bg-white">
+                <span key={patch.slug} className="relative size-7 overflow-hidden rounded-full border-2 border-[#000] bg-white">
                   <Image src={patch.image} alt="" fill sizes="28px" className="object-contain p-0.5" />
                 </span>
               ))}
@@ -160,7 +160,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
           onClick={() => setCatalogOpen((open) => !open)}
           aria-expanded={catalogOpen}
           aria-controls={catalogId}
-          className="mt-3 flex w-full items-center justify-between border-t border-dashed border-[#d0d5dd] pt-3 text-[12px] font-bold uppercase tracking-[0.06em] text-[#1D2939] hover:text-[#dc2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939]"
+          className="mt-3 flex w-full items-center justify-between border-t border-dashed border-[#d0d5dd] pt-3 text-[12px] font-bold uppercase tracking-[0.06em] text-[#000] hover:text-[#dc2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000]"
         >
           {catalogOpen ? "Nascondi il catalogo" : `Vedi tutte le patch (${TOTAL_PATCHES})`}
           <svg
@@ -194,17 +194,17 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
                     aria-selected={isActive}
                     aria-controls={panelId}
                     onClick={() => setActiveCategory(index)}
-                    className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D2939] ${
+                    className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000] ${
                       isActive
-                        ? "border-[#1D2939] bg-[#1D2939] text-white"
-                        : "border-[#d0d5dd] text-[#475467] hover:border-[#1D2939]"
+                        ? "border-[#000] bg-[#000] text-white"
+                        : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
                     }`}
                   >
                     {item.title}
                     {selectedInCategory > 0 && (
                       <span
                         className={`flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 ${
-                          isActive ? "bg-white text-[#1D2939]" : "bg-[#dc2626] text-white"
+                          isActive ? "bg-white text-[#000]" : "bg-[#dc2626] text-white"
                         }`}
                       >
                         {selectedInCategory}
