@@ -146,7 +146,7 @@ export default function CheckoutPage() {
           <dl className="space-y-4 py-6 text-sm">
             <div className="flex justify-between"><dt className="text-gray-6">Maglie</dt><dd className="font-semibold text-charcoal">{formatPrice(shirtSubtotal)}</dd></div>
             {patchTotal > 0 && <div className="flex justify-between"><dt className="text-gray-6">Patch Add-on</dt><dd className="font-semibold text-charcoal">{formatPrice(patchTotal)}</dd></div>}
-            {discount > 0 && <div className="flex justify-between text-green"><dt>Promozione 3×2 sulle maglie</dt><dd>−{formatPrice(discount)}</dd></div>}
+            {discount > 0 && <div className="flex justify-between text-green"><dt>Promozione Black Friday sulle maglie</dt><dd>−{formatPrice(discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-gray-6">Spedizione</dt><dd className="font-semibold text-charcoal">{shipping === 0 ? "Gratis" : formatPrice(shipping)}</dd></div>
             <div className="flex justify-between border-t border-gray-3 pt-5 text-lg"><dt className="font-bold text-charcoal">Totale</dt><dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd></div>
           </dl>

@@ -223,7 +223,7 @@ export default function CartPage() {
                   {discount > 0 && (
                     <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
                       <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
-                        <span aria-hidden="true">🎁</span> 3×2 sulle maglie
+                        <span aria-hidden="true">🎁</span> Black Friday sulle maglie
                       </dt>
                       <dd className="text-base text-green">−{formatPrice(discount)}</dd>
                     </div>
@@ -242,7 +242,7 @@ export default function CartPage() {
 
             <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-14">
               <p className="font-display text-lg font-bold uppercase leading-tight text-charcoal underline decoration-2 underline-offset-4 sm:text-2xl">
-                Lo sconto 3×2 sulle maglie sarà applicato automaticamente anche su Shopify <span aria-hidden="true">→</span>
+                Lo sconto Black Friday sulle maglie sarà applicato automaticamente anche su Shopify <span aria-hidden="true">→</span>
               </p>
               <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-3.5 border-t border-gray-3 pt-5">
                 {paymentMethods.map((method) => (

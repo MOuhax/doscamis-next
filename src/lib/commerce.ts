@@ -1,6 +1,23 @@
 import type { CartItem } from "@/redux/features/cart-slice";
 
-export const PROMOTION_GROUP_SIZE = 3;
+// Black Friday tiers: buy 3 pay 2, buy 5 pay 3, buy 7 pay 4.
+const PROMOTION_BUNDLES = [
+  { size: 3, free: 1 },
+  { size: 5, free: 2 },
+  { size: 7, free: 3 },
+] as const;
+
+// Most free shirts reachable by splitting the cart into bundles.
+export function getFreeShirtCount(shirtCount: number) {
+  const best = new Array<number>(shirtCount + 1).fill(0);
+  for (let n = 1; n <= shirtCount; n++) {
+    best[n] = best[n - 1];
+    for (const bundle of PROMOTION_BUNDLES) {
+      if (n >= bundle.size) best[n] = Math.max(best[n], best[n - bundle.size] + bundle.free);
+    }
+  }
+  return best[shirtCount];
+}
 
 export function getShirtSubtotal(items: CartItem[]) {
   return items.reduce(
@@ -18,21 +35,18 @@ export function getPatchAddonTotal(items: CartItem[]) {
 
 export function getPromotionProgress(items: CartItem[]) {
   const shirtCount = items.reduce((total, item) => total + item.quantity, 0);
-  const freeShirtCount = Math.floor(shirtCount / PROMOTION_GROUP_SIZE);
-  const remainder = shirtCount % PROMOTION_GROUP_SIZE;
+  const freeShirtCount = getFreeShirtCount(shirtCount);
+  let shirtsUntilNextFree = 1;
+  while (getFreeShirtCount(shirtCount + shirtsUntilNextFree) === freeShirtCount) shirtsUntilNextFree++;
 
-  return {
-    shirtCount,
-    freeShirtCount,
-    shirtsUntilNextFree: remainder === 0 ? PROMOTION_GROUP_SIZE : PROMOTION_GROUP_SIZE - remainder,
-  };
+  return { shirtCount, freeShirtCount, shirtsUntilNextFree };
 }
 
 export function getPromotionDiscount(items: CartItem[]) {
   const unitPrices = items.flatMap((item) =>
     Array.from({ length: item.quantity }, () => item.basePrice ?? item.price)
   );
-  const freeItemCount = Math.floor(unitPrices.length / PROMOTION_GROUP_SIZE);
+  const freeItemCount = getFreeShirtCount(unitPrices.length);
 
   return unitPrices
     .sort((a, b) => a - b)
