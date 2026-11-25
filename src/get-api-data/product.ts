@@ -626,6 +626,15 @@ const COLLECTION_PRIORITY_SLUGS: Record<string, string[]> = {
     "napoli-special-edition", // 9. Napoli Special Edition - 21 sales
     "barcelona-special-edition", // 10. Barcelona special edition - 14 sales
   ],
+  // New category (Nov 2026), no sales yet: one per team and colour so the row isn't all windbreakers
+  "GIACCHE": [
+    "brasile-giacca-antivento-nera",
+    "marocco-giacca-antivento-training-beige-2026-27",
+    "algeria-giacca-antivento-training-nera-2026-27",
+    "brasile-giacca-imbottita-full-zip",
+    "marocco-giacca-antivento-training-rosa-2026-27",
+    "brasile-giacca-antivento-bianca",
+  ],
 };
 
 const homepageCollectionDefinitions = [
@@ -637,7 +646,7 @@ const homepageCollectionDefinitions = [
   { title: "SPECIAL EDITION", category: "SPECIAL EDITION" },
   { title: "COMPLETI BAMBINO", category: "COMPLETINI BAMBINO" },
   { title: "NAZIONALI", category: "NAZIONALI" },
-  { title: "PREMIER LEAGUE", category: "PREMIER LEAGUE" },
+  { title: "GIACCHE", category: "GIACCHE" },
 ] as const;
 
 // Curated homepage rows. Each query is capped so the homepage never serializes
@@ -668,8 +677,8 @@ export const getHomepageCollections = unstable_cache(
         const byPriority = [...candidates].sort(
           (a, b) => (priorityMap.get(a.slug) ?? 999) - (priorityMap.get(b.slug) ?? 999)
         );
-        // Retro is curated classics, so keep it in best-seller order
-        const ranked = definition.title === "RETRO" ? byPriority : sortBySeason(byPriority);
+        // Retro and Giacche are curated rows, so keep them in priority order
+        const ranked = definition.title === "RETRO" || definition.title === "GIACCHE" ? byPriority : sortBySeason(byPriority);
         const shownIds = ranked.slice(0, 6).map((product) => product.id);
 
         const rows = await prisma.product.findMany({
@@ -742,6 +751,6 @@ export const getHomepageCollections = unstable_cache(
 
     return collections.filter((collection) => collection.products.length > 0);
   },
-  ["homepage-collections-v5"],
+  ["homepage-collections-v6"],
   { tags: ["products", "categories"] }
 );
