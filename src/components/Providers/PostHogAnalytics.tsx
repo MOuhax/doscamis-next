@@ -13,8 +13,14 @@ const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_UI_HOST =
   process.env.NEXT_PUBLIC_POSTHOG_UI_HOST || "https://us.posthog.com";
 
-// Local development traffic must not pollute production analytics
+// Local development traffic must not pollute production analytics: this
+// machine, plus LAN addresses used to open the dev server from a phone
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
+const PRIVATE_HOST =
+  /^(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+)$|\.local$/;
+
+const isLocalHost = (hostname: string) =>
+  LOCAL_HOSTS.has(hostname) || PRIVATE_HOST.test(hostname);
 
 /**
  * PostHog product analytics + session replay, loaded only after the visitor
@@ -23,7 +29,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
  */
 export default function PostHogAnalytics() {
   useEffect(() => {
-    if (!POSTHOG_KEY || LOCAL_HOSTS.has(window.location.hostname)) return;
+    if (!POSTHOG_KEY || isLocalHost(window.location.hostname)) return;
 
     let initialized = false;
     const start = () => {
