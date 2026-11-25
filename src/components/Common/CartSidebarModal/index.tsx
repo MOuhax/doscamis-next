@@ -6,7 +6,7 @@ import EmptyCart from "./EmptyCart";
 import SingleItem from "./SingleItem";
 import { formatPrice } from "@/utils/formatePrice";
 import { useRouter } from "next/navigation";
-import { getPatchAddonTotal, getPromotionDiscount } from "@/lib/commerce";
+import { getPatchAddonTotal, getPromotionDiscount, getPromotionProgress } from "@/lib/commerce";
 
 const CartSidebarModal = () => {
   const {
@@ -42,6 +42,7 @@ const CartSidebarModal = () => {
   const items = Object.values(cartDetails ?? {});
   const patchTotal = getPatchAddonTotal(items);
   const discount = getPromotionDiscount(items);
+  const { freeShirtCount, shirtsUntilNextFree } = getPromotionProgress(items);
 
   return (
     <>
@@ -91,6 +92,23 @@ const CartSidebarModal = () => {
 
         {/* Footer */}
         <div className="px-6 py-6 bg-mist border-t border-gray-2">
+          {/* Promo progress: free shirts earned and how many more for the next one */}
+          {cartCount > 0 && (
+            <div className="mb-5 text-center">
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-coral text-white text-xs font-semibold tracking-wider uppercase mb-2">
+                <span>🔥</span>
+                <span>Promo Attiva</span>
+              </span>
+              <p className="text-sm text-slate">
+                {freeShirtCount > 0 ? (
+                  <>Hai ottenuto <span className="font-semibold text-coral">{freeShirtCount} {freeShirtCount === 1 ? "maglia gratis" : "maglie gratis"}</span>. Aggiungi altre {shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"} per il prossimo regalo.</>
+                ) : (
+                  <>Aggiungi <span className="font-semibold text-coral">{shirtsUntilNextFree} {shirtsUntilNextFree === 1 ? "maglia" : "maglie"}</span>: la meno cara sarà gratis.</>
+                )}
+              </p>
+            </div>
+          )}
+
           {/* Totals */}
           {cartCount > 0 && (
             <dl className="mb-4 space-y-1.5 text-sm">
