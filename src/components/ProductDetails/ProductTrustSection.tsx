@@ -58,14 +58,14 @@ export default function ProductTrustSection() {
         <div className="relative mt-8">
           <Swiper
             ref={sliderRef}
-            slidesPerView={1.15}
-            spaceBetween={14}
+            slidesPerView={2.3}
+            spaceBetween={10}
             watchOverflow
             onAfterInit={syncSliderState}
             onSlideChange={syncSliderState}
             onResize={syncSliderState}
             breakpoints={{
-              520: { slidesPerView: 1.7, spaceBetween: 16 },
+              520: { slidesPerView: 2.3, spaceBetween: 14 },
               768: { slidesPerView: 2.6, spaceBetween: 18 },
               1024: { slidesPerView: 4, spaceBetween: 20 },
             }}
@@ -79,7 +79,7 @@ export default function ProductTrustSection() {
                     alt={`Recensione cliente 2tskits ${index + 1} di ${REVIEW_IMAGES.length}`}
                     width={index === 0 ? 296 : 820}
                     height={index === 0 ? 583 : 1600}
-                    sizes="(max-width: 519px) 82vw, (max-width: 767px) 55vw, (max-width: 1023px) 38vw, 300px"
+                    sizes="(max-width: 767px) 42vw, (max-width: 1023px) 38vw, 300px"
                     className="h-auto w-full"
                   />
                 </figure>
