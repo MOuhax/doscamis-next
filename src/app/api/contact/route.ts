@@ -157,7 +157,7 @@ export async function POST(request: Request) {
     if (hasResend) {
       const resend = new Resend(resendApiKey as string);
       await resend.emails.send({
-        from: emailFrom && !emailFrom.includes("your_") ? emailFrom : "2TSKits <noreply@2tskits.com>",
+        from: emailFrom && !emailFrom.includes("your_") ? emailFrom : "2TSKits <noreply@2tskitsofficial.com>",
         to: recipients,
         replyTo: email,
         subject,

@@ -128,9 +128,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <section className="bg-white py-14 lg:py-20">
           <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
             <div className="mb-9">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-coral">
-                Potrebbe interessarti
-              </span>
+              
               <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
                 Prodotti correlati
               </h2>
