@@ -7,7 +7,6 @@ import SingleItem from "./SingleItem";
 import { formatPrice } from "@/utils/formatePrice";
 import { useRouter } from "next/navigation";
 import { getPatchAddonTotal, getPromotionDiscount } from "@/lib/commerce";
-import BlackFridayOffer from "@/components/ProductDetails/BlackFridayOffer";
 
 const CartSidebarModal = () => {
   const {
@@ -92,9 +91,6 @@ const CartSidebarModal = () => {
 
         {/* Footer */}
         <div className="px-6 py-6 bg-mist border-t border-gray-2">
-          {/* Black Friday offer, same strip as the product page */}
-          {cartCount > 0 && <BlackFridayOffer className="mb-4" />}
-
           {/* Totals */}
           {cartCount > 0 && (
             <dl className="mb-4 space-y-1.5 text-sm">
