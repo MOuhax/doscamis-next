@@ -2,7 +2,10 @@
 
 const productRedirects = require("./src/data/product-redirects.json");
 
+const isDev = process.env.NODE_ENV !== "production";
+
 // Content Security Policy for production
+// (dev skips upgrade-insecure-requests so a phone on the LAN can load the http dev server)
 // Allows: self, Google Analytics/GTM, Meta Pixel, Stripe, Algolia, Cloudinary, Google Fonts
 const ContentSecurityPolicy = `
   default-src 'self';
@@ -16,11 +19,13 @@ const ContentSecurityPolicy = `
   base-uri 'self';
   form-action 'self';
   frame-ancestors 'self';
-  upgrade-insecure-requests;
+  ${isDev ? "" : "upgrade-insecure-requests;"}
 `.replace(/\n/g, " ").trim();
 
 const nextConfig = {
   reactStrictMode: false,
+  // Let phones on the local network load dev-server scripts (next dev only)
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "*.local"],
   // Security headers for SEO and security
   async headers() {
     return [
