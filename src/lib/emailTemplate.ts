@@ -252,6 +252,7 @@ export function adminOrderEmailHtml(args: {
 
 export function statusEmailHtml(args: {
   firstName: string;
+  orderNumber?: string | null;
   statusLabel: string;
   trackingUrl: string;
   siteUrl?: string;
@@ -268,10 +269,11 @@ export function statusEmailHtml(args: {
   const items = args.items ?? [];
   const body = `
     <p style="margin:0 0 6px 0;color:${BRAND.charcoal};font-size:15px;">Ciao ${escapeHtml(args.firstName || "campione")},</p>
-    <p style="margin:0 0 16px 0;color:${BRAND.muted};font-size:14.5px;line-height:1.65;">Buone notizie: il tuo ordine è ora <strong style="color:${BRAND.coralDark};">${escapeHtml(args.statusLabel)}</strong>.</p>
+    <p style="margin:0 0 16px 0;color:${BRAND.muted};font-size:14.5px;line-height:1.65;">Buone notizie: il tuo ordine ${args.orderNumber ? `<strong style="color:${BRAND.charcoal};">${escapeHtml(args.orderNumber)}</strong> ` : ""}è ora <strong style="color:${BRAND.coralDark};">${escapeHtml(args.statusLabel)}</strong>.</p>
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background-color:${BRAND.lightBg};border:1px dashed ${BRAND.border};border-radius:12px;padding:18px;">
       <p style="margin:0;color:${BRAND.lightMuted};font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Stato ordine</p>
       <p style="margin:6px 0 0 0;color:${BRAND.charcoal};font-size:22px;font-weight:800;">${escapeHtml(args.statusLabel)}</p>
+      ${args.orderNumber ? `<p style="margin:6px 0 0 0;color:${BRAND.muted};font-size:13px;">${escapeHtml(args.orderNumber)}</p>` : ""}
     </td></tr></table>
     ${items.length ? `
     <p style="margin:22px 0 4px 0;color:${BRAND.charcoal};font-size:14px;font-weight:800;">Il tuo ordine (${items.reduce((n, i) => n + i.quantity, 0)} articoli)</p>
@@ -283,7 +285,7 @@ export function statusEmailHtml(args: {
     </td></tr></table>` : ""}
     ${ctaButton("Traccia il tuo ordine →", args.trackingUrl)}
   `;
-  return layout({ preheader: `Il tuo ordine è ${args.statusLabel}`, title: "Aggiornamento ordine", subtitle: `📦 Ordine ${args.statusLabel}`, body, siteUrl });
+  return layout({ preheader: `Il tuo ordine ${args.orderNumber ? `${args.orderNumber} ` : ""}è ${args.statusLabel}`, title: "Aggiornamento ordine", subtitle: `📦 Ordine ${args.statusLabel}`, body, siteUrl });
 }
 
 export function shopifyPaidEmailHtml(args: {

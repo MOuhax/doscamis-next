@@ -68,6 +68,7 @@ export async function PATCH(
           orderNumber: true,
           email: true,
           firstName: true,
+          shopifyOrderId: true,
           subtotal: true,
           discount: true,
           shipping: true,
@@ -85,7 +86,7 @@ export async function PATCH(
       });
     });
 
-    const { items: _items, ...orderSummary } = order;
+    const { items: _items, shopifyOrderId: _shopifyOrderId, ...orderSummary } = order;
     after(async () => {
       await Promise.allSettled([
         sendOrderStatusEmail(order),

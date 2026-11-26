@@ -217,10 +217,12 @@ const statusTranslations: Record<string, string> = {
   refunded: "rimborsato",
 };
 
-type StatusEmailOrder = Pick<EmailOrder, "status" | "email" | "firstName"> &
+type StatusEmailOrder = Pick<EmailOrder, "orderNumber" | "status" | "email" | "firstName"> & { shopifyOrderId?: string | null } &
   Partial<Pick<EmailOrder, "subtotal" | "discount" | "shipping" | "total" | "currency" | "address" | "apartment" | "city" | "country" | "postcode" | "items">>;
 
-// Customer-facing: never include the internal order number (it doesn't match the Shopify order).
+// Orders synced from the Shopify webhook keep the short email with the order number.
+// Manual orders (customer paid but the webhook never matched) get the item details instead,
+// without the internal order number, since it doesn't match anything the customer received.
 export async function sendOrderStatusEmail(order: StatusEmailOrder) {
   if (process.env.NODE_ENV !== "production" && order.email.endsWith("@example.com")) return;
   const mailer = getMailer();
@@ -228,6 +230,22 @@ export async function sendOrderStatusEmail(order: StatusEmailOrder) {
   const friendlyStatus = statusTranslations[order.status.toLowerCase()] || order.status.toLowerCase().replaceAll("_", " ");
   const siteUrl = getSiteUrl();
   const trackingUrl = `${siteUrl}/order-tracking`;
+
+  if (order.shopifyOrderId) {
+    try {
+      await mailer.transporter.sendMail({
+        from: mailer.from,
+        to: order.email,
+        subject: `Il tuo ordine ${order.orderNumber} è ora ${friendlyStatus}`,
+        text: [`Ciao ${order.firstName},`, "", `Il tuo ordine 2TSKits ${order.orderNumber} è ora ${friendlyStatus}.`, `Traccialo qui: ${trackingUrl}`, "", "Grazie per aver scelto 2TSKits!"].join("\n"),
+        html: statusEmailHtml({ firstName: order.firstName, orderNumber: order.orderNumber, statusLabel: friendlyStatus, trackingUrl, siteUrl }),
+      });
+    } catch (error) {
+      console.error("Order status email failed", error);
+    }
+    return;
+  }
+
   const currency = order.currency || "EUR";
   const items = order.items ?? [];
   const total = order.total != null ? Number(order.total) : null;
