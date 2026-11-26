@@ -250,19 +250,40 @@ export function adminOrderEmailHtml(args: {
   return layout({ preheader: `Nuovo ordine ${args.orderNumber} — ${args.customerName}`, title: "Nuovo ordine", subtitle: `💰 ${args.orderNumber} — ${formatMoney(args.total, currency)}`, body, siteUrl });
 }
 
-export function statusEmailHtml(args: { firstName: string; orderNumber: string; statusLabel: string; trackingUrl: string; siteUrl?: string }) {
+export function statusEmailHtml(args: {
+  firstName: string;
+  statusLabel: string;
+  trackingUrl: string;
+  siteUrl?: string;
+  items?: EmailItem[];
+  subtotal?: number | null;
+  discount?: number | null;
+  shipping?: number | null;
+  total?: number | null;
+  currency?: string;
+  address?: string | null;
+}) {
   const siteUrl = args.siteUrl || getSiteUrl();
+  const currency = args.currency || "EUR";
+  const items = args.items ?? [];
   const body = `
     <p style="margin:0 0 6px 0;color:${BRAND.charcoal};font-size:15px;">Ciao ${escapeHtml(args.firstName || "campione")},</p>
-    <p style="margin:0 0 16px 0;color:${BRAND.muted};font-size:14.5px;line-height:1.65;">Buone notizie: il tuo ordine <strong style="color:${BRAND.charcoal};">${escapeHtml(args.orderNumber)}</strong> è ora <strong style="color:${BRAND.coralDark};">${escapeHtml(args.statusLabel)}</strong>.</p>
+    <p style="margin:0 0 16px 0;color:${BRAND.muted};font-size:14.5px;line-height:1.65;">Buone notizie: il tuo ordine è ora <strong style="color:${BRAND.coralDark};">${escapeHtml(args.statusLabel)}</strong>.</p>
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background-color:${BRAND.lightBg};border:1px dashed ${BRAND.border};border-radius:12px;padding:18px;">
       <p style="margin:0;color:${BRAND.lightMuted};font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Stato ordine</p>
       <p style="margin:6px 0 0 0;color:${BRAND.charcoal};font-size:22px;font-weight:800;">${escapeHtml(args.statusLabel)}</p>
-      <p style="margin:6px 0 0 0;color:${BRAND.muted};font-size:13px;">${escapeHtml(args.orderNumber)}</p>
     </td></tr></table>
+    ${items.length ? `
+    <p style="margin:22px 0 4px 0;color:${BRAND.charcoal};font-size:14px;font-weight:800;">Il tuo ordine (${items.reduce((n, i) => n + i.quantity, 0)} articoli)</p>
+    <table width="100%" cellpadding="0" cellspacing="0">${orderItemsHtml(items, siteUrl, currency)}</table>
+    ${args.total != null ? `<div style="margin-top:14px;border-top:2px solid ${BRAND.charcoal};padding-top:8px;">${totalsBlock({ subtotal: args.subtotal, discount: args.discount, shipping: args.shipping, total: args.total, currency })}</div>` : ""}` : ""}
+    ${args.address ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;"><tr><td valign="top" style="background-color:${BRAND.lightBg};border:1px solid ${BRAND.border};border-radius:10px;padding:14px 15px;">
+      <p style="margin:0 0 8px 0;color:${BRAND.lightMuted};font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">Spedizione</p>
+      <p style="margin:0;color:${BRAND.charcoal};font-size:13.5px;line-height:1.55;">${escapeHtml(args.address)}</p>
+    </td></tr></table>` : ""}
     ${ctaButton("Traccia il tuo ordine →", args.trackingUrl)}
   `;
-  return layout({ preheader: `Il tuo ordine ${args.orderNumber} è ${args.statusLabel}`, title: "Aggiornamento ordine", subtitle: `📦 Ordine ${args.statusLabel}`, body, siteUrl });
+  return layout({ preheader: `Il tuo ordine è ${args.statusLabel}`, title: "Aggiornamento ordine", subtitle: `📦 Ordine ${args.statusLabel}`, body, siteUrl });
 }
 
 export function shopifyPaidEmailHtml(args: {

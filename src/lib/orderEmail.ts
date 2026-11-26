@@ -217,20 +217,53 @@ const statusTranslations: Record<string, string> = {
   refunded: "rimborsato",
 };
 
-export async function sendOrderStatusEmail(order: Pick<EmailOrder, "orderNumber" | "status" | "email" | "firstName">) {
+type StatusEmailOrder = Pick<EmailOrder, "status" | "email" | "firstName"> &
+  Partial<Pick<EmailOrder, "subtotal" | "discount" | "shipping" | "total" | "currency" | "address" | "apartment" | "city" | "country" | "postcode" | "items">>;
+
+// Customer-facing: never include the internal order number (it doesn't match the Shopify order).
+export async function sendOrderStatusEmail(order: StatusEmailOrder) {
   if (process.env.NODE_ENV !== "production" && order.email.endsWith("@example.com")) return;
   const mailer = getMailer();
   if (!mailer) return;
   const friendlyStatus = statusTranslations[order.status.toLowerCase()] || order.status.toLowerCase().replaceAll("_", " ");
   const siteUrl = getSiteUrl();
   const trackingUrl = `${siteUrl}/order-tracking`;
+  const currency = order.currency || "EUR";
+  const items = order.items ?? [];
+  const total = order.total != null ? Number(order.total) : null;
+  const address = order.address
+    ? [order.address, order.apartment, `${order.postcode ?? ""} ${order.city ?? ""}`.trim(), order.country].filter(Boolean).join(", ")
+    : null;
   try {
     await mailer.transporter.sendMail({
       from: mailer.from,
       to: order.email,
-      subject: `Il tuo ordine ${order.orderNumber} è ora ${friendlyStatus}`,
-      text: [`Ciao ${order.firstName},`, "", `Il tuo ordine 2TSKits ${order.orderNumber} è ora ${friendlyStatus}.`, `Traccialo qui: ${trackingUrl}`, "", "Grazie per aver scelto 2TSKits!"].join("\n"),
-      html: statusEmailHtml({ firstName: order.firstName, orderNumber: order.orderNumber, statusLabel: friendlyStatus, trackingUrl, siteUrl }),
+      subject: `Il tuo ordine 2TSKits è ora ${friendlyStatus}`,
+      text: [
+        `Ciao ${order.firstName},`,
+        "",
+        `Il tuo ordine 2TSKits è ora ${friendlyStatus}.`,
+        ...(items.length ? ["", "Il tuo ordine:", ...itemLines(items)] : []),
+        ...(total != null ? [`Totale: ${formatMoneyTpl(total, currency)}`] : []),
+        ...(address ? [`Spedizione: ${address}`] : []),
+        "",
+        `Traccialo qui: ${trackingUrl}`,
+        "",
+        "Grazie per aver scelto 2TSKits!",
+      ].join("\n"),
+      html: statusEmailHtml({
+        firstName: order.firstName,
+        statusLabel: friendlyStatus,
+        trackingUrl,
+        siteUrl,
+        items: toTemplateItems(items),
+        subtotal: order.subtotal != null ? Number(order.subtotal) : null,
+        discount: order.discount != null ? Number(order.discount) : null,
+        shipping: order.shipping != null ? Number(order.shipping) : null,
+        total,
+        currency,
+        address,
+      }),
     });
   } catch (error) {
     console.error("Order status email failed", error);

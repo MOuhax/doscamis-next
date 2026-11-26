@@ -62,17 +62,37 @@ export async function PATCH(
           status: nextStatus,
           stockReleasedAt: nextStatus === "CANCELLED" ? current.stockReleasedAt ?? new Date() : null,
         },
-        select: { id: true, status: true, orderNumber: true, email: true, firstName: true },
+        select: {
+          id: true,
+          status: true,
+          orderNumber: true,
+          email: true,
+          firstName: true,
+          subtotal: true,
+          discount: true,
+          shipping: true,
+          total: true,
+          currency: true,
+          address: true,
+          apartment: true,
+          city: true,
+          country: true,
+          postcode: true,
+          items: {
+            select: { name: true, quantity: true, unitPrice: true, size: true, color: true, customName: true, customNumber: true, image: true, slug: true },
+          },
+        },
       });
     });
 
+    const { items: _items, ...orderSummary } = order;
     after(async () => {
       await Promise.allSettled([
         sendOrderStatusEmail(order),
         ...(order.status === "PROCESSING" ? [syncProcessingOrderToAirtable(order.id)] : []),
       ]);
     });
-    return NextResponse.json({ order });
+    return NextResponse.json({ order: orderSummary });
   } catch (error) {
     const message = error instanceof Error && error.message === "Not enough stock to reopen this order."
       ? error.message
