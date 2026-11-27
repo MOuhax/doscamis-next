@@ -23,10 +23,12 @@ export default async function SiteLayout({
       <>
         <Providers>
           <NextTopLoader
-            color="#000"
+            color="#dc2626"
+            height={3}
             crawlSpeed={300}
             showSpinner={false}
             shadow="none"
+            zIndex={9999}
           />
           <MainHeader headerData={headerSettingData} />
           <Breadcrumb />
