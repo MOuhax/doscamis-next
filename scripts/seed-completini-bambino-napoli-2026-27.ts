@@ -1,5 +1,5 @@
 // SSC Napoli kids home kit 2026/27 from calcioitalia.com/it_IT/products/ssc-napoli-completo-bambino-home-2026-27 (Nov 2026).
-// First image only. Same price, sizes and tags as the other 2026/27 kids kits.
+// First image only. Shirt + shorts without socks, so priced below the full kids kits (39.99 / 34.99).
 // Dry run by default; pass --apply to write.
 import { config } from "dotenv";
 import { Prisma, PrismaClient } from "@prisma/client";
@@ -49,8 +49,8 @@ async function main() {
     slug: SLUG,
     shortDescription: "Completino calcio bambino Napoli - maglia + pantaloncini",
     description: "Completino calcio per bambini Napoli. Include maglia e pantaloncini.",
-    price: new Prisma.Decimal("49.99"),
-    discountedPrice: new Prisma.Decimal("44.99"),
+    price: new Prisma.Decimal("39.99"),
+    discountedPrice: new Prisma.Decimal("34.99"),
     quantity: 100,
     isActive: true,
     tags: ["Kids", "Napoli", "Kit Calcio", "2026-27", "Home"],
