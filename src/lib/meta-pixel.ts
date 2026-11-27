@@ -241,6 +241,11 @@ function sendEvent(
   params: ViewContentParams | AddToCartParams,
   eventId: string
 ): void {
+  // MetaPixelProvider sits in a Suspense boundary and can hydrate after the
+  // product page, so make sure the pixel exists before this event fires —
+  // otherwise the pixel copy is dropped and only the CAPI copy goes out.
+  loadPixel();
+
   // Client-side
   if (eventName === "ViewContent") {
     trackViewContent(params as ViewContentParams, eventId);
