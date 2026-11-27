@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Traccia Ordine | 2TSKits",
   description:
-    "Controlla lo stato del tuo ordine 2TSKits. Inserisci il numero d'ordine per tracciare la spedizione in tempo reale.",
+    "Controlla lo stato del tuo ordine 2TSKits. Inserisci il numero di tracking per seguire la spedizione in tempo reale.",
   alternates: {
     canonical: `${SITE_URL}/order-tracking`,
   },
