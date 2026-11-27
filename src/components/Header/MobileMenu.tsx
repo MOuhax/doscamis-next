@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { MenuItem } from "./types";
 import { CloseIcon } from "./icons";
-import Image from "next/image";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -73,19 +72,7 @@ const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-3">
-            <div>
-              <Link className="block shrink-0" href="/">
-                <Image
-                  src="/LOGO2TSKITS.webp"
-                  alt="2TSKits"
-                  width={56}
-                  height={56}
-                  className="h-14 w-14 object-contain"
-                  priority
-                />
-              </Link>
-            </div>
+          <div className="flex items-center justify-end p-4 border-b border-gray-3">
             <button
               onClick={onClose}
               className="text-gray-500 hover:text-gray-700 focus:outline-none"
