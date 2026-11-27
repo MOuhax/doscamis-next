@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const checkoutToken = text(body.checkoutToken, 64);
     const email = text(body.email, 254).toLowerCase();
-    // Shopify caps checkout attribute values at 255 chars (see buildShopifyCheckoutUrl).
+    // Kept on our Order only; never sent to Shopify.
     const notes = text(body.notes, 255);
     const rawItems: IncomingItem[] = Array.isArray(body.items) ? body.items : [];
 
@@ -176,7 +176,6 @@ export async function POST(request: NextRequest) {
       ),
       ...(patchQuantity > 0 ? { patch_addon_quantity: String(patchQuantity) } : {}),
       ...metaCheckoutAttributes(body.meta, request),
-      ...(notes ? { "Nota cliente": notes } : {}),
     };
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,
