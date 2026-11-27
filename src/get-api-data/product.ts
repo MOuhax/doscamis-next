@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { sortBySeason } from "@/utils/season";
+import { CATEGORY_PRIORITY_SLUGS } from "@/lib/categoryPriority";
 
 
 // get product for id and title 
@@ -578,18 +579,7 @@ const COLLECTION_PRIORITY_SLUGS: Record<string, string[]> = {
     "giappone-24-25", // 9. Giappone 24/25 - 77 sales
     "portogallo-24-25-2", // 10. Portogallo 24/25 - 74 sales
   ],
-  "COMPLETI BAMBINO": [
-    "25-26-kit-bambini-inter", // 1. 25/26 Kit Bambini Inter - 119 sales
-    "kit-bambino-milan-home-2025-26", // 2. Kit Bambino milan Home 2025/26 - 80 sales
-    "25-26-kit-bambino-barcelona-home", // 3. 25/26 Kit Bambino Barcelona Home - 79 sales
-    "kit-bambino-juventus-2024-25-2", // 4. KIT BAMBINO JUVENTUS 2024/25 - 70 sales
-    "kit-bambini-25-26-roma-home", // 5. Kit bambini 25/26 Roma Home - 63 sales
-    "kit-bambino-juventus-2024-25", // 6. KIT BAMBINO JUVENTUS 2024/25 - 45 sales
-    "kit-bambino-italia-trasferta-2024-25", // 7. KIT BAMBINO ITALIA TRASFERTA 2024/25 - 32 sales
-    "2025-kit-bambino-brasile-home", // 8. 2025 Kit Bambino Brasile Home - 31 sales
-    "25-26-kit-bambino-psg-home", // 9. 25/26 Kit Bambino PSG Home - 29 sales
-    "25-26-kit-bambino-real-madrid-third-way", // 10. 25/26 Kit Bambino Real Madrid Third Way - 28 sales
-  ],
+  "COMPLETI BAMBINO": CATEGORY_PRIORITY_SLUGS["completini-bambino"],
   "COMPLETI UOMO": [
     "training-short-real-madrid-3", // 1. Training Short Real Madrid - 56 sales
     "training-short-psg-2", // 2. Training Short PSG - 22 sales

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
 import { sortBySeason } from "@/utils/season";
+import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
 
@@ -130,8 +131,8 @@ export default async function CategoryPage({ params }: Props) {
 
   if (!category) notFound();
 
-  // Newest season first, for both the grid and the ItemList schema Google reads
-  const products = sortBySeason(category.products).map(({ _count, ...product }) => ({
+  // Best sellers pinned first, then newest season, for both the grid and the ItemList schema Google reads
+  const products = pinPriority(sortBySeason(category.products), CATEGORY_PRIORITY_SLUGS[slug]).map(({ _count, ...product }) => ({
     ...product,
     price: Number(product.price),
     discountedPrice: product.discountedPrice
