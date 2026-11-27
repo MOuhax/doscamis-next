@@ -91,7 +91,7 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 |---|---|---|---|---|
 | 01 | 1,000 | 2026-07-04 → 2025-12-21 | 891 | Verified: 958 ok → `wp_batch01_send.csv` · 20 invalid · 21 held · 1 role removed — **Sent 27 Nov 2026** (delivery good in first 20 min; final bounce rate TBD) |
 | 02 | 1,000 | 2025-12-21 → 2025-11-18 | 508 | Verified: 937 ok → `wp_batch02_send.csv` (495 with name) · 44 invalid + 1 disposable dropped · 18 held (15 unknown + 3 catch-all) → `wp_batch02_hold.csv` — **Sent 27 Nov 2026** (Resend segment `BF26 – WP buyers 02`; results TBD) |
-| 03 | 1,000 | 2025-11-18 → 2025-10-27 | 326 | To verify |
+| 03 | 1,000 | 2025-11-18 → 2025-10-27 | 326 | Verified: 922 ok → `wp_batch03_send.csv` (315 with name) · 50 invalid dropped · 27 held (20 unknown + 7 catch-all) → `wp_batch03_hold.csv` · 1 role (`info@orangesquare.it`) removed — ready to send (segment `BF26 – WP buyers 03`) |
 | 04 | 1,000 | 2025-10-27 → 2025-10-10 | 323 | To verify |
 | 05 | 1,000 | 2025-10-10 → 2025-09-28 | 320 | To verify |
 | 06 | 1,000 | 2025-09-28 → 2025-09-18 | 307 | To verify |
