@@ -128,7 +128,7 @@ const MainHeader = ({ headerData }: IProps) => {
 
               {/* Mobile Menu Toggle */}
               <button
-                className="transition lg:hidden focus:outline-none"
+                className="ml-2 -mr-2 flex items-center justify-center p-2 border-l border-gray-3 transition lg:hidden focus:outline-none"
                 onClick={() => setNavigationOpen(!navigationOpen)}
                 aria-label={navigationOpen ? "Chiudi menu" : "Apri menu"}
               >
