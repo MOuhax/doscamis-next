@@ -24,6 +24,7 @@ export default function CheckoutPage() {
   const { cartDetails, totalPrice, cartCount } = useCart();
   const items = useMemo(() => Object.values(cartDetails ?? {}), [cartDetails]);
   const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [placingOrder, setPlacingOrder] = useState(false);
   const checkoutToken = useRef<string | null>(null);
@@ -52,6 +53,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
+          notes,
           items,
           checkoutToken: checkoutToken.current,
           attribution: getAttribution(),
@@ -110,6 +112,16 @@ export default function CheckoutPage() {
             </p>
             <label className="text-sm font-medium text-charcoal">Indirizzo email *
               <input className={fieldClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label className="mt-5 block text-sm font-medium text-charcoal">Note sull&apos;ordine (facoltativo)
+              <textarea
+                className={`${fieldClass} h-auto min-h-24 resize-y py-3`}
+                rows={3}
+                maxLength={255}
+                placeholder="es. dettagli sulla consegna o richieste particolari"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+              />
             </label>
           </div>
         </section>

@@ -48,6 +48,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const checkoutToken = text(body.checkoutToken, 64);
     const email = text(body.email, 254).toLowerCase();
+    // Shopify caps checkout attribute values at 255 chars (see buildShopifyCheckoutUrl).
+    const notes = text(body.notes, 255);
     const rawItems: IncomingItem[] = Array.isArray(body.items) ? body.items : [];
 
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(checkoutToken)) {
@@ -174,6 +176,7 @@ export async function POST(request: NextRequest) {
       ),
       ...(patchQuantity > 0 ? { patch_addon_quantity: String(patchQuantity) } : {}),
       ...metaCheckoutAttributes(body.meta, request),
+      ...(notes ? { "Nota cliente": notes } : {}),
     };
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,
@@ -209,6 +212,7 @@ export async function POST(request: NextRequest) {
           currency: "EUR",
           subtotal: money(subtotal), discount: money(discount), shipping: money(shipping), total: money(total),
           email, firstName: "", lastName: "", phone: "", address: "", city: "", country: "", postcode: "",
+          notes: notes || null,
           recoveryConsent: true,
           termsAcceptedAt: new Date(),
           shopifyCheckoutUrl: checkoutUrl,
