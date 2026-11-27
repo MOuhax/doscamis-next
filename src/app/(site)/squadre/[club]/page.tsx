@@ -7,6 +7,7 @@ import CategorySchema from "@/components/SEO/CategorySchema";
 import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
 import { getTeams } from "@/lib/teams";
+import { isListed } from "@/lib/listingVisibility";
 import { getTeamSeo } from "@/lib/teamSeo";
 import { getClubBySlug } from "@/utils/clubs";
 import { sortBySeason } from "@/utils/season";
@@ -47,6 +48,7 @@ async function getTeamProducts(ids: string[]) {
       slug: true,
       quantity: true,
       updatedAt: true,
+      tags: true,
       category: {
         select: {
           title: true,
@@ -130,6 +132,8 @@ export default async function TeamPage({ params }: Props) {
       : null,
     reviews: _count.reviews,
   }));
+  // Hidden products drop out of the grid and schema but keep their plain link below
+  const listedProducts = products.filter(isListed);
   const seo = getTeamSeo(team.club);
 
   const otherTeams = (await getTeams())
@@ -141,7 +145,7 @@ export default async function TeamPage({ params }: Props) {
     <>
       <CategorySchema
         category={{ title: seo.title, slug: team.slug, description: seo.description }}
-        products={products}
+        products={listedProducts}
         siteUrl={SITE_URL}
         section={{ name: "Squadre", path: "/squadre" }}
       />
@@ -154,7 +158,7 @@ export default async function TeamPage({ params }: Props) {
             <p className="mt-4 text-base leading-7 text-slate sm:text-lg">{seo.intro}</p>
           </header>
 
-          <CategoryContent products={products} />
+          <CategoryContent products={listedProducts} />
 
           <ProductLinks products={products} />
 

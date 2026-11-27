@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { sortBySeason } from "@/utils/season";
 import { CATEGORY_PRIORITY_SLUGS } from "@/lib/categoryPriority";
+import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 
 
 // get product for id and title 
@@ -654,6 +655,7 @@ export const getHomepageCollections = unstable_cache(
         const candidates = await prisma.product.findMany({
           where: {
             isActive: true,
+            NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } },
             category: {
               title: {
                 equals: definition.category,

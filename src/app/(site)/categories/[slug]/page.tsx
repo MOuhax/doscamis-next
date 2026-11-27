@@ -10,6 +10,7 @@ import { sortBySeason } from "@/utils/season";
 import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
+import { isListed } from "@/lib/listingVisibility";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
@@ -41,6 +42,7 @@ async function getCategory(slug: string) {
           slug: true,
           quantity: true,
           updatedAt: true,
+          tags: true,
           category: {
             select: {
               title: true,
@@ -152,8 +154,11 @@ export default async function CategoryPage({ params }: Props) {
     .map((team) => ({ ...team, count: team.productIds.filter((id) => productIds.has(id)).length }))
     .filter((team) => team.count > 0);
 
+  // Hidden products drop out of the grid and schema but keep their plain link below
+  const listedProducts = products.filter(isListed);
+
   // Prepare products for schema
-  const schemaProducts = products.map((p) => ({
+  const schemaProducts = listedProducts.map((p) => ({
     id: p.id,
     title: p.title,
     slug: p.slug,
@@ -183,7 +188,7 @@ export default async function CategoryPage({ params }: Props) {
             )}
           </header>
 
-          <CategoryContent products={products} />
+          <CategoryContent products={listedProducts} />
 
           <ProductLinks products={products} />
 
