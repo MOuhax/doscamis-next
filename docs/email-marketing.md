@@ -1,0 +1,101 @@
+# Email marketing — Black Friday 2026
+
+Running log of the email campaign work. Update this file after every send.
+
+## Setup
+- **Platform:** Resend Broadcasts (marketing), Pro Marketing plan paid 27 Nov 2026 with a second card
+  (Resend/Stripe rejected the virtual card). Upgraded to 10,000 contacts on 27 Nov 2026.
+- **Verification:** MillionVerifier, 10,000-credit pack bought 27 Nov 2026 (covers the WordPress batches).
+  Brevo was considered as a fallback but its Shopify sync marks non-opted-in customers as unsubscribed — not used
+  for marketing. `~/Downloads/brevo_test_import.csv` (3 contacts) was made for that test; can be deleted. Order/status emails go through Brevo — separate.
+- **Sending domain:** `2tskitsofficial.store` (the Shopify `.store` domain, verified in Resend)
+  - From actually used for all sends so far: `2tskits <send@2tskitsofficial.store>` — keep it the same for every batch
+    (the earlier note said `offerte@mail.2tskitsofficial.store`; that was the plan, not what was used)
+  - Reply-to: `info@2tskitsofficial.store` (Namecheap Private Email, real mailbox)
+- **Why not `.com`:** `2tskitsofficial.com` is on Spamhaus (old WordPress hack). Spamhaus DBL checks every
+  link/image in the email too, so email links and images point to `.store` where possible.
+  Removal request for `.com` must be followed up — needed to use the main domain again.
+- `.com` had no DMARC record (caused a Hotmail test bounce). Fix: TXT `_dmarc` = `v=DMARC1; p=none;`
+- `.store` already has DMARC `p=none`.
+- Personalisation: `{{{contact.first_name|a te}}}`
+
+## Offer (ends Mon 30 Nov 2026)
+Up to -40%: prendi 3 paghi 2 / 5 paghi 3 / 7 paghi 4 (17,14 € a maglia), shirts from 29,99 €,
+free team keychain, free shipping in Italy. No blue in the design; use the 2tskits logo.
+
+- **Subject used:** `Mai così basso: 17,14 € a maglia ⚽`
+- **Preview text:** `Prendi 7 paghi 4, maglie da 29,99 € e portachiavi della tua squadra in regalo.`
+- **Reminder (Mon 30):** `Ultime ore: maglie da 17,14 €`
+
+## Lists (in `~/Downloads`)
+Source: Shopify customer export `customers_export b_friday.csv` → cleaned (test emails and risky
+addresses removed) → `customers_b_friday_resend.csv` (~1,394).
+
+| File | Contacts | Content | Status |
+|---|---|---|---|
+| `bf_batch1_1000.csv` | 1,000 | All 628 buyers + 372 most recent non-buyer accounts | **Sent** (Resend free plan) |
+| `bf_batch2_rest.csv` | 394 | Remaining non-buyers | Verified (MillionVerifier) → split below |
+| `bf_batch2_send.csv` | 372 | Batch 2 `ok` only | **Sent 27 Nov 2026** (email 2, separate segment) |
+| `bf_batch2_hold.csv` | 10 | 8 unknown + 2 catch-all | Hold — don't send |
+
+Columns: `email, first_name, last_name`. Files don't overlap.
+
+## Batch 1 results
+| Delivered | Bounced | Unsubscribed | Delayed |
+|---|---|---|---|
+| 964 | 34 (3.4% — too high, target < 2%) | 4 | 75 (Microsoft throttling a new domain) |
+
+First day: 1 sale, 3 checkouts reached (recovery covered).
+
+## Next steps
+1. **Batch 2:** verified 27 Nov 2026 (MillionVerifier): 372 ok / 12 invalid (dropped) / 8 unknown + 2 catch-all (held).
+   **Sent 27 Nov 2026** — email 2 to `bf_batch2_send.csv` (separate segment). Results: TBD.
+2. **Mon 30:** "Ultime ore" reminder to batch 1 + batch 2 recipients.
+3. **Spamhaus:** follow up removal of `2tskitsofficial.com`.
+4. **WordPress list:** see section below. (Old note: — confirm origin (buyers / newsletter OK;
+   account-only is grey area; anything from the hack period: never send). Must be verified before sending.
+   Warm up gradually (2k → 3k → rest), stop if bounces > 3%. Exceeds the 5,000-contact plan.)
+
+## Decisions
+- One Resend account may host both ecommerce stores; keep Certilang in a separate team/account.
+- Don't send anything from Claude — user sends from the Resend dashboard.
+
+## WordPress customer list (added 27 Nov 2026)
+Source: `wp_data/customers.csv` (WooCommerce export, 12,132 emails, gitignored — personal data).
+Customers are recent (last orders 2025-03 → 2026-09); 9,733 paid at least once.
+
+Cleaning: 99 domain typos fixed (gmail.con, gnail.com…), 24 invalid/test removed, 1,281 dropped
+because they're already in the Shopify batches (batch 1 already emailed them).
+
+| File (`~/Downloads`) | Contacts | Status |
+|---|---|---|
+| `wp_buyers_to_verify.csv` | 9,082 | Buyers, newest first — verify, then send |
+| `wp_nonbuyers_to_verify.csv` | 1,722 | Never paid — lower priority, grey area for consent |
+| `wp_removed.csv` | 24 | Invalid / test |
+
+Only ~3,091 buyers have a first name → `{{{contact.first_name|a te}}}` fallback matters.
+Plan: verify buyers (MillionVerifier 10K pack) → warm up the new sending domain in waves, most recent
+buyers first, stop if bounces > 3%. Resend plan must cover the contact count.
+
+## Email 2 (batch 2 + WordPress buyers) — drafted 27 Nov 2026
+- HTML: `docs/emails/black-friday-email-2.html`. UTM campaign `black_friday_2026_b2`.
+- Banner: `public/banners/Blackfriday banner.png` compressed to `~/Downloads/bf-email-banner.jpg` (~230 KB).
+  Host it on the Shopify CDN (`.store`) — not `.com` (Spamhaus). Uploaded: https://cdn.shopify.com/s/files/1/0789/7484/5181/files/bf-email-banner.jpg?v=1795799218
+- Suggested subject: `Ultimi giorni: maglie a 17,14 € ⚽` · preview: `Prendi 7 paghi 4, portachiavi in regalo. Termina lunedì.`
+
+### WordPress buyers — batches (split 27 Nov 2026)
+`~/Downloads/wp_batches/wp_batchNN.csv`, 1,000 each, newest buyers first (columns `email, first_name, last_name`).
+Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend segment → check bounces before next batch.
+
+| Batch | Contacts | Last order range | With name | Status |
+|---|---|---|---|---|
+| 01 | 1,000 | 2026-07-04 → 2025-12-21 | 891 | Verified: 958 ok → `wp_batch01_send.csv` · 20 invalid · 21 held · 1 role removed — **Sent 27 Nov 2026** (delivery good in first 20 min; final bounce rate TBD) |
+| 02 | 1,000 | 2025-12-21 → 2025-11-18 | 508 | Verified: 937 ok → `wp_batch02_send.csv` (495 with name) · 44 invalid + 1 disposable dropped · 18 held (15 unknown + 3 catch-all) → `wp_batch02_hold.csv` — **Sent 27 Nov 2026** (Resend segment `BF26 – WP buyers 02`; results TBD) |
+| 03 | 1,000 | 2025-11-18 → 2025-10-27 | 326 | To verify |
+| 04 | 1,000 | 2025-10-27 → 2025-10-10 | 323 | To verify |
+| 05 | 1,000 | 2025-10-10 → 2025-09-28 | 320 | To verify |
+| 06 | 1,000 | 2025-09-28 → 2025-09-18 | 307 | To verify |
+| 07 | 1,000 | 2025-09-18 → 2025-08-27 | 288 | To verify |
+| 08 | 1,000 | 2025-08-27 → 2025-07-31 | 126 | To verify |
+| 09 | 1,000 | 2025-07-31 → 2025-03-16 | 2 | To verify |
+| 10 | 82 | 2025-03-16 → 2025-03-11 | 0 | To verify |

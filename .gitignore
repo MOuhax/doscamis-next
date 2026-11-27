@@ -46,3 +46,6 @@ next-env.d.ts
 
 
 .env
+
+# WordPress customer export (personal data)
+wp_data/
