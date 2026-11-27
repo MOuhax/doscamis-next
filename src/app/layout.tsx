@@ -1,16 +1,19 @@
 import "./css/style.css";
 import { Metadata } from "next";
 import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
-import { DM_Sans } from 'next/font/google'
+import localFont from "next/font/local";
 import ConsentAnalytics from "@/components/Providers/ConsentAnalytics";
 import CookieConsent from "@/components/Common/CookieConsent";
 import PostHogAnalytics from "@/components/Providers/PostHogAnalytics";
 
-const dm_sans = DM_Sans({
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+// Self-hosted so builds don't depend on fetching from Google Fonts.
+const dm_sans = localFont({
+  src: "./fonts/dm-sans-latin-wght-normal.woff2",
+  weight: "100 1000",
+  style: "normal",
   variable: "--font-body",
-  subsets: ['latin'],
-})
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const seoSettings = await getSeoSettings();
