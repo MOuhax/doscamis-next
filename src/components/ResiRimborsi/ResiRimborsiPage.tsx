@@ -156,6 +156,46 @@ export default function ResiRimborsiPage() {
               </p>
             </div>
           </section>
+
+          <section
+            id="contestazioni"
+            aria-labelledby="contestazioni-title"
+            className="scroll-mt-28"
+          >
+            <h2
+              id="contestazioni-title"
+              className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
+            >
+              Contestazioni di pagamento e chargeback
+            </h2>
+            <div className="mt-4 max-w-3xl space-y-4 text-base leading-7 text-[#333]">
+              <p>
+                Se c&apos;è un problema con il tuo ordine, contattaci prima di
+                aprire una contestazione con la tua banca, PayPal o Klarna:
+                risolviamo ogni richiesta valida con un reso, una sostituzione
+                o un rimborso, senza bisogno di passare dalla banca.
+              </p>
+              <p>
+                Eventuali segnalazioni di mancata consegna devono esserci
+                inviate entro 7 giorni dalla data in cui il tracking risulta
+                consegnato.
+              </p>
+              <p>
+                Per ogni ordine conserviamo la conferma d&apos;ordine, i dati
+                di pagamento, il numero di tracking con la prova di consegna
+                del corriere e tutte le comunicazioni con il cliente. In caso
+                di contestazione o chargeback su un ordine regolarmente
+                consegnato, forniamo questa documentazione alla banca o al
+                circuito di pagamento per contestare la richiesta.
+              </p>
+              <p>
+                In caso di chargeback ritenuto infondato, ci riserviamo il
+                diritto di richiedere il rimborso dell&apos;importo contestato
+                e delle commissioni bancarie sostenute, anche tramite le vie
+                legali, e di non accettare ordini futuri dallo stesso cliente.
+              </p>
+            </div>
+          </section>
         </div>
 
         <section
