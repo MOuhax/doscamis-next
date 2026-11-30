@@ -3,7 +3,7 @@
 Shirts we don't sell yet, found while cleaning up each team page (`/squadre/<club>`).
 Each team section is added when that page is checked. Tick a shirt off once it's live in the shop.
 
-Checked so far: Milan, Napoli
+Checked so far: Milan, Napoli, Roma
 
 ## AC Milan (checked 30 Nov 2026)
 
@@ -21,3 +21,10 @@ To check: "AC Milan Second Away 26/27" (black/orange) isn't one of Milan's offic
 - [ ] **Kids kit Third 26/27** (red).
 - [ ] **Pre-match shirt 26/27**. Released by EA7; we only have older training shirts.
 - [ ] **Training shirts 26/27**: blue, black and white. calcioitalia stocks all three (SSC NAPOLI MAGLIA ALLENAMENTO AZZURRA / NERA / BIANCA 2026-27).
+
+## AS Roma (checked 30 Nov 2026)
+
+- [ ] **Kids shirt Home 26/27**. calcioitalia stocks it (AS ROMA MAGLIA BAMBINO HOME 2026-27). The old "Youth" shirts were removed, so Roma has no 26/27 kids products right now. The Youth Third had 4 orders, so there is demand.
+- [ ] **Kids kits 26/27**: Home, Away and Third (shirt + shorts). Not on calcioitalia; needs another supplier.
+- [ ] **Training shirt 26/27**. Released by adidas (Footy Headlines, Apr 2026).
+- [ ] **Goalkeeper 26/27**. Not found online yet; check again later.
