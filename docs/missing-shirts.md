@@ -3,7 +3,7 @@
 Shirts we don't sell yet, found while cleaning up each team page (`/squadre/<club>`).
 Each team section is added when that page is checked. Tick a shirt off once it's live in the shop.
 
-Checked so far: Milan
+Checked so far: Milan, Napoli
 
 ## AC Milan (checked 30 Nov 2026)
 
@@ -12,3 +12,12 @@ Checked so far: Milan
 - [ ] **x Slam Jam Fourth Red 2026, short sleeve**. We only have the red one in long sleeve; the silver one is in both.
 
 To check: "AC Milan Second Away 26/27" (black/orange) isn't one of Milan's official 2026/27 kits (home, away, third, fourth, goalkeeper). It may be a concept shirt.
+
+## Napoli (checked 30 Nov 2026)
+
+- [ ] **Goalkeeper 26/27** (adult, black). On the official store (store.sscnapoli.it).
+- [ ] **Goalkeeper 26/27 kids** (black). On the official store as a kids jersey.
+- [ ] **Kids kit Away 26/27**. We only have the kids home kit for 26/27.
+- [ ] **Kids kit Third 26/27** (red).
+- [ ] **Pre-match shirt 26/27**. Released by EA7; we only have older training shirts.
+- [ ] **Training shirts 26/27**: blue, black and white. calcioitalia stocks all three (SSC NAPOLI MAGLIA ALLENAMENTO AZZURRA / NERA / BIANCA 2026-27).
