@@ -277,7 +277,7 @@
   },
   {
     "from": "as-roma-26-27-ucl-youth-away-jersey-by-adidas-rv7032400",
-    "to": "as-roma-26-27-ucl-away-jersey-by-adidas-rv7032360"
+    "to": "roma-26-27-away"
   },
   {
     "from": "fc-inter-maglia-match-home-2026-27",
@@ -474,5 +474,105 @@
   {
     "from": "kit-calcio-bambino-napoli-2024-25",
     "to": "kit-calcio-bambino-napoli-casa-2024-2025"
+  },
+  {
+    "from": "as-roma-26-27-home-jersey-by-adidas-a1132255",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-maglia-match-home-2026-27",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-26-27-ucl-home-jersey-by-adidas-rv7032358",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-26-27-away-jersey-by-adidas-a1134744",
+    "to": "roma-26-27-away"
+  },
+  {
+    "from": "as-roma-26-27-ucl-away-jersey-by-adidas-rv7032360",
+    "to": "roma-26-27-away"
+  },
+  {
+    "from": "roma-25-26-home-jersey-by-adidas-a1116784",
+    "to": "2025-2026-as-roma-home-shirt"
+  },
+  {
+    "from": "roma-25-26-home",
+    "to": "2025-2026-as-roma-home-shirt"
+  },
+  {
+    "from": "roma-25-26-uel-home-jersey-by-adidas-rv7026715",
+    "to": "2025-2026-as-roma-home-shirt"
+  },
+  {
+    "from": "roma-25-26-away-jersey-by-adidas-rv7026716",
+    "to": "roma-25-26-away"
+  },
+  {
+    "from": "roma-25-26-away-jersey-by-adidas-a1116786",
+    "to": "roma-25-26-away"
+  },
+  {
+    "from": "kit-calcio-bambino-as-roma-casa-2025-2026",
+    "to": "kit-bambini-25-26-roma-home"
+  },
+  {
+    "from": "as-roma-completino-bambino-home-2025-26",
+    "to": "kit-bambini-25-26-roma-home"
+  },
+  {
+    "from": "as-roma-completino-bambino-away-2024-25",
+    "to": "kit-calcio-bambino-as-roma-trasferta-2024-2025"
+  },
+  {
+    "from": "kit-calcio-bambino-roma-2024-25",
+    "to": "kit-calcio-bambino-roma-casa-2024-25"
+  },
+  {
+    "from": "as-roma-26-27-youth-home-jersey-by-adidas-a1132300",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-26-27-youth-away-jersey-by-adidas-a1134881",
+    "to": "roma-26-27-away"
+  },
+  {
+    "from": "as-roma-26-27-youth-third-jersey-by-adidas-a1134880",
+    "to": "as-roma-26-27-ucl-third-jersey-by-adidas-rv7032361"
+  },
+  {
+    "from": "as-roma-26-27-ucl-youth-home-jersey-by-adidas-rv7032398",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-26-27-ucl-youth-third-jersey-by-adidas-rv7032399",
+    "to": "as-roma-26-27-ucl-third-jersey-by-adidas-rv7032361"
+  },
+  {
+    "from": "roma-25-26-youth-home-jersey-by-adidas-a1117204",
+    "to": "kit-bambini-25-26-roma-home"
+  },
+  {
+    "from": "roma-25-26-youth-uel-home-jersey-by-adidas-rv7026720",
+    "to": "kit-bambini-25-26-roma-home"
+  },
+  {
+    "from": "as-roma-maglia-dybala-home-2026-27",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-maglia-malen-home-2026-27",
+    "to": "roma-home-26-27"
+  },
+  {
+    "from": "as-roma-maglia-dybala-away-2026-27",
+    "to": "roma-26-27-away"
+  },
+  {
+    "from": "as-roma-maglia-malen-away-2026-27",
+    "to": "roma-26-27-away"
   }
 ]
