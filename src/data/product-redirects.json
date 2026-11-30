@@ -97,7 +97,7 @@
   },
   {
     "from": "champions-inter-milan-26-27-authentic-third-jersey-by-nike-rv7032561",
-    "to": "inter-milan-26-27-third-jersey-by-nike-a1135663"
+    "to": "/squadre/inter"
   },
   {
     "from": "christian-pulisic-ac-milan-25-26-authentic-away-jersey-by-puma-rv7025278",
@@ -173,7 +173,7 @@
   },
   {
     "from": "inter-milan-26-27-authentic-third-jersey-by-nike-a1135655",
-    "to": "inter-milan-26-27-third-jersey-by-nike-a1135663"
+    "to": "/squadre/inter"
   },
   {
     "from": "juventus-2026-authentic-studio-sgura-jersey-by-adidas-a1127310",
@@ -302,5 +302,21 @@
   {
     "from": "kit-calcio-bambino-inter-milan-casa-2026-2027",
     "to": "inter-milan-completino-bambino-home-2026-27"
+  },
+  {
+    "from": "inter-milan-26-27-youth-away-jersey-by-nike-a1135690",
+    "to": "inter-milan-completino-bambino-away-2026-27"
+  },
+  {
+    "from": "inter-milan-26-27-youth-third-jersey-by-nike-a1135697",
+    "to": "/squadre/inter"
+  },
+  {
+    "from": "inter-milan-26-27-ucl-third-jersey-by-nike-rv7032442",
+    "to": "/squadre/inter"
+  },
+  {
+    "from": "inter-milan-26-27-third-jersey-by-nike-a1135663",
+    "to": "/squadre/inter"
   }
 ]
