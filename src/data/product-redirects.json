@@ -209,7 +209,7 @@
   },
   {
     "from": "juventus-26-27-authentic-away-jersey-by-adidas-a1134740",
-    "to": "juventus-away-26-27"
+    "to": "juventus-26-27-away-jersey-by-adidas-a1134783"
   },
   {
     "from": "juventus-26-27-authentic-home-jersey-by-adidas-a1132257",
@@ -318,5 +318,69 @@
   {
     "from": "inter-milan-26-27-third-jersey-by-nike-a1135663",
     "to": "/squadre/inter"
+  },
+  {
+    "from": "juventus-26-27-women-s-away-jersey-by-adidas-a1134843",
+    "to": "juventus-26-27-away-jersey-by-adidas-a1134783"
+  },
+  {
+    "from": "juventus-maglia-away-2026-27",
+    "to": "juventus-26-27-away-jersey-by-adidas-a1134783"
+  },
+  {
+    "from": "juventus-away-26-27",
+    "to": "juventus-26-27-away-jersey-by-adidas-a1134783"
+  },
+  {
+    "from": "juventus-26-27-women-s-home-jersey-by-adidas-a1132294",
+    "to": "juventus-home-2026-2027"
+  },
+  {
+    "from": "juventus-maglia-match-home-2026-27",
+    "to": "juventus-home-2026-2027"
+  },
+  {
+    "from": "women-s-replica-adidas-juventus-third-jersey-26-27-a1134842",
+    "to": "juventus-third-2026-2027"
+  },
+  {
+    "from": "juventus-maglia-match-3rd-2026-27",
+    "to": "juventus-third-2026-2027"
+  },
+  {
+    "from": "juventus-maglia-3rd-2026-27",
+    "to": "juventus-third-2026-2027"
+  },
+  {
+    "from": "juventus-maglia-home-maniche-lunghe-2026-27",
+    "to": "juventus-26-27-long-sleeve-home-jersey-by-adidas-a1132273"
+  },
+  {
+    "from": "juventus-26-27-youth-away-jersey-by-adidas-a1134871",
+    "to": "juventus-completino-bambino-away-2026-27"
+  },
+  {
+    "from": "juventus-26-27-youth-home-jersey-by-adidas-a1132305",
+    "to": "kit-calcio-bambino-juventus-casa-2026-2027"
+  },
+  {
+    "from": "juventus-25-26-ucl-youth-home-jersey-by-adidas-rv7026495",
+    "to": "kit-calcio-bambino-juventus-casa-2025-2026"
+  },
+  {
+    "from": "juventus-25-26-youth-home-jersey-by-adidas-a1117186",
+    "to": "kit-calcio-bambino-juventus-casa-2025-2026"
+  },
+  {
+    "from": "juventus-25-26-ucl-youth-third-jersey-by-adidas-rv7026497",
+    "to": "juventus-completino-bambino-third-2025-26"
+  },
+  {
+    "from": "kit-calcio-bambino-juventus-terza-2025-2026",
+    "to": "juventus-completino-bambino-third-2025-26"
+  },
+  {
+    "from": "juventus-25-26-women-s-home-jersey-by-adidas-a1117100",
+    "to": "2025-2026-juventus-home-shirt"
   }
 ]
