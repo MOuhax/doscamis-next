@@ -8,6 +8,7 @@ import { formatPrice } from "@/utils/formatePrice";
 import { getPromotionDiscount } from "@/lib/commerce";
 import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus, shirtsLabel } from "@/lib/blackFriday";
 import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
+import { generateEventId, sendServerEvent } from "@/lib/meta-pixel";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
 const POPUP_COOLDOWN_HOURS = 24;
@@ -53,15 +54,18 @@ export default function ExitIntentPopup() {
     e.preventDefault();
     if (!email) return;
 
-    // Track the email capture (using direct fbq for Lead event)
+    // Track the email capture (pixel + CAPI, same eventID for dedup)
+    const leadData = {
+      content_name: "Exit Intent Popup",
+      content_category: "Cart Recovery",
+      value: totalPrice,
+      currency: "EUR",
+    };
+    const leadEventId = generateEventId();
     if (typeof window !== "undefined" && typeof window.fbq === "function") {
-      window.fbq("track", "Lead", {
-        content_name: "Exit Intent Popup",
-        content_category: "Cart Recovery",
-        value: totalPrice,
-        currency: "EUR",
-      });
+      window.fbq("track", "Lead", leadData, { eventID: leadEventId });
     }
+    sendServerEvent("Lead", leadEventId, leadData);
 
     // Store email for potential recovery
     try {

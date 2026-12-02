@@ -193,7 +193,7 @@ export function trackAddToCart(params: AddToCartParams, eventId?: string): void 
  * This ensures tracking even with ad blockers
  */
 export async function sendServerEvent(
-  eventName: "PageView" | "ViewContent" | "AddToCart",
+  eventName: "PageView" | "ViewContent" | "AddToCart" | "Lead",
   eventId: string,
   customData?: Record<string, unknown>
 ): Promise<void> {
