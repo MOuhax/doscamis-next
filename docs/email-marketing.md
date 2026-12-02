@@ -107,7 +107,7 @@ Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shippi
 - HTML: `docs/emails/black-friday-extended.html`. UTM campaign `black_friday_2026_ext` (`utm_medium=email`).
 - Banner: same as email 2 (no dates on it): https://cdn.shopify.com/s/files/1/0789/7484/5181/files/bf-email-banner.jpg?v=1795799218 — the "prorogato" headline is HTML text above it.
 - Subject: `Prorogato: il Black Friday continua fino a lunedì ⚽` · preview: `Prendi 7 paghi 4: 17,14 € a maglia, portachiavi in regalo. Il regalo di Natale perfetto per chi ama il calcio.`
-- Alt subject for WP batches 03–08 (first email from us): `Black Friday fino a lunedì 7: maglie da 17,14 € ⚽`
+- Alt subject for WP batches 03–08 (first email from us): `Black Friday fino a lunedì 7: prendi 7 paghi 4 ⚽`
 - No 34,99 € strikethrough this time: in December the "was" price must be the lowest of the last 30 days (Omnibus).
 - **Don't send until the Shopify 3x2 discount is fixed** (it only applied on 5/7-shirt orders on 2 Dec).
 - No Christmas order deadlines in this email (owner's choice): only a generic Christmas gift box.
