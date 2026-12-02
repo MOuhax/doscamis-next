@@ -101,3 +101,17 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 | 08 | 1,000 | 2025-08-27 → 2025-07-31 | 126 | Verified: 940 ok → `wp_batch08_send.csv` (121 with name) · 45 invalid dropped · 14 unknown held → `wp_batch08_hold.csv` · 1 role (`info@longodomenico.it`) removed — ready to send (segment `BF26 – WP buyers 08`) |
 | 09 | 1,000 | 2025-07-31 → 2025-03-16 | 2 | To verify |
 | 10 | 82 | 2025-03-16 → 2025-03-11 | 0 | To verify |
+
+## Email 3 — Black Friday prorogato (drafted 2 Dec 2026)
+Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shipping). Christmas phase 1 starts Tue 8 Dec.
+- HTML: `docs/emails/black-friday-extended.html`. UTM campaign `black_friday_2026_ext` (`utm_medium=email`).
+- Banner: `public/home/2tskits black friday prorogato.png` → `~/Downloads/bf-prorogato-email-banner.jpg` (900 px, ~200 KB).
+  Upload to Shopify Files and replace `BANNER_URL` in the HTML with the CDN link (not `.com`, it's on Spamhaus).
+- Subject: `Prorogato: il Black Friday continua fino a lunedì ⚽` · preview: `Prendi 7 paghi 4: 17,14 € a maglia, portachiavi in regalo. Con nome e numero per Natale: ordina entro venerdì 4.`
+- Alt subject for WP batches 03–08 (first email from us): `Black Friday fino a lunedì 7: maglie da 17,14 € ⚽`
+- No 34,99 € strikethrough this time: in December the "was" price must be the lowest of the last 30 days (Omnibus).
+- **Don't send until the Shopify 3x2 discount is fixed** (it only applied on 5/7-shirt orders on 2 Dec).
+- Send: Thu 3 Dec 08:00–10:00 (one day before the personalised cutoff). Warmed lists (Shopify batch 1+2, WP 01–02)
+  in one go; WP 03–08 in waves, 1–2 batches a day, check bounces < 3% before the next.
+- Planned follow-up: Mon 7 Dec, engaged only, `Ultimo giorno: il Black Friday finisce stanotte`.
+- Results: TBD.
