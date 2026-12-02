@@ -575,7 +575,7 @@ const COLLECTION_PRIORITY_SLUGS: Record<string, string[]> = {
     "italia-125-anniversario", // 4. Italia 125 Anniversario - 108 sales
     "portogallo-24-25", // 5. Portogallo 24/25 - 94 sales
     "brasile-24-25-2", // 6. Brasile 24/25 - 92 sales
-    "italia-home-2026", // 7. Italia Home 2026 - 90 sales
+    "maglia-italia-uomo-casa-2026-2027", // 7. Italy Home 26/27 (was italia-home-2026) - 90 sales
     "italia-24-25-2", // 8. Italia 24/25 - 83 sales
     "giappone-24-25", // 9. Giappone 24/25 - 77 sales
     "portogallo-24-25-2", // 10. Portogallo 24/25 - 74 sales

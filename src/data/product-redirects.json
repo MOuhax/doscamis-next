@@ -574,5 +574,13 @@
   {
     "from": "as-roma-maglia-malen-away-2026-27",
     "to": "roma-26-27-away"
+  },
+  {
+    "from": "italia-home-2026",
+    "to": "maglia-italia-uomo-casa-2026-2027"
+  },
+  {
+    "from": "italy-2026-home",
+    "to": "maglia-italia-uomo-casa-2026-2027"
   }
 ]

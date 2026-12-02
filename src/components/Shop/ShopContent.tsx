@@ -74,9 +74,7 @@ const FEATURED_CURRENT_SHIRTS = [
   "ac-milan-away-26-27",
   "maglia-italia-uomo-casa-2026-2027",
   "inter-milan-home-26-27",
-  "italia-home-2026",
   "napoli-home-26-27",
-  "italy-2026-home",
   "roma-home-26-27",
   "como-home-court-26-27",
 ] as const;
