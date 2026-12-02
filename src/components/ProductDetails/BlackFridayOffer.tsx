@@ -34,7 +34,9 @@ export default function BlackFridayOffer({ className = "mt-4" }: { className?: s
     <div className={`${className} rounded-md bg-[#0f1a12] px-3 py-2.5 text-white`}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em]">
-          Black <span className="text-[#c6f432]">Friday</span> prorogato
+          Black <span className="text-[#c6f432]">Friday</span>
+          {/* Phones: the chips would wrap, and the top bar already says it */}
+          <span className="hidden sm:inline"> prorogato</span>
         </span>
         {TIERS.map((tier) => {
           const isActive = activeTier?.take === tier.take;

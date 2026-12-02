@@ -8,8 +8,8 @@ export default function OfferCountdown() {
 
   return (
     <section className="py-5 text-center font-product" aria-labelledby="offer-countdown-title">
-      <p id="offer-countdown-title" className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#000]">
-        Black Friday prorogato fino a lunedì 7 · Scade tra
+      <p id="offer-countdown-title" className="mb-2.5 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#000]">
+        Prorogato fino a lunedì 7 · Scade tra
       </p>
       <div className="flex justify-center gap-1.5 sm:gap-2">
         {(
