@@ -1,5 +1,7 @@
 # Email marketing — Black Friday 2026
 
+Long-term strategy (segments, cadence, automations, metrics): `docs/email-strategy.md`. December calendar: `docs/marketing-dec-2026.md`.
+
 Running log of the email campaign work. Update this file after every send.
 
 ## Setup
@@ -92,10 +94,10 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 | 01 | 1,000 | 2026-07-04 → 2025-12-21 | 891 | Verified: 958 ok → `wp_batch01_send.csv` · 20 invalid · 21 held · 1 role removed — **Sent 27 Nov 2026** (delivery good in first 20 min; final bounce rate TBD) |
 | 02 | 1,000 | 2025-12-21 → 2025-11-18 | 508 | Verified: 937 ok → `wp_batch02_send.csv` (495 with name) · 44 invalid + 1 disposable dropped · 18 held (15 unknown + 3 catch-all) → `wp_batch02_hold.csv` — **Sent 27 Nov 2026** (Resend segment `BF26 – WP buyers 02`; results TBD) |
 | 03 | 1,000 | 2025-11-18 → 2025-10-27 | 326 | Verified: 922 ok → `wp_batch03_send.csv` (315 with name) · 50 invalid dropped · 27 held (20 unknown + 7 catch-all) → `wp_batch03_hold.csv` · 1 role (`info@orangesquare.it`) removed — ready to send (segment `BF26 – WP buyers 03`) |
-| 04 | 1,000 | 2025-10-27 → 2025-10-10 | 323 | To verify |
-| 05 | 1,000 | 2025-10-10 → 2025-09-28 | 320 | To verify |
-| 06 | 1,000 | 2025-09-28 → 2025-09-18 | 307 | To verify |
-| 07 | 1,000 | 2025-09-18 → 2025-08-27 | 288 | To verify |
-| 08 | 1,000 | 2025-08-27 → 2025-07-31 | 126 | To verify |
+| 04 | 1,000 | 2025-10-27 → 2025-10-10 | 323 | Verified: 936 ok → `wp_batch04_send.csv` (317 with name) · 46 invalid dropped · 18 held (15 unknown + 3 catch-all) → `wp_batch04_hold.csv` — ready to send (segment `BF26 – WP buyers 04`) |
+| 05 | 1,000 | 2025-10-10 → 2025-09-28 | 320 | Verified: 881 ok → `wp_batch05_send.csv` (295 with name) · 43 invalid dropped · 20 held (17 unknown + 3 catch-all) · 1 role (`info@fmangiaracina.it`) removed · **55 unverified** (46 iCloud, 4 alice.it, 3 me.com, 2 tim.it — MillionVerifier got no answer) → `wp_batch05_recheck.csv`, re-verify later — ready to send (segment `BF26 – WP buyers 05`) |
+| 06 | 1,000 | 2025-09-28 → 2025-09-18 | 307 | Verified: 932 ok → `wp_batch06_send.csv` (301 with name) · 50 invalid dropped · 17 held (13 unknown + 4 catch-all) · 1 unverified (tin.it) → `wp_batch06_recheck.csv` — ready to send (segment `BF26 – WP buyers 06`) |
+| 07 | 1,000 | 2025-09-18 → 2025-08-27 | 288 | Verified: 940 ok → `wp_batch07_send.csv` (279 with name) · 42 invalid + 1 disposable dropped · 16 held (14 unknown + 2 catch-all) · 1 role (`producer@chrislapolla.com`) removed — ready to send (segment `BF26 – WP buyers 07`) |
+| 08 | 1,000 | 2025-08-27 → 2025-07-31 | 126 | Verified: 940 ok → `wp_batch08_send.csv` (121 with name) · 45 invalid dropped · 14 unknown held → `wp_batch08_hold.csv` · 1 role (`info@longodomenico.it`) removed — ready to send (segment `BF26 – WP buyers 08`) |
 | 09 | 1,000 | 2025-07-31 → 2025-03-16 | 2 | To verify |
 | 10 | 82 | 2025-03-16 → 2025-03-11 | 0 | To verify |
