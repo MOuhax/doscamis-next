@@ -95,7 +95,7 @@ type PaidOrder = Prisma.OrderGetPayload<{ include: { items: true } }>;
 // Server-side Purchase for Meta. Event ID matches the Shopify custom pixel
 // (purchase_<woo_order_id>) so Meta counts browser + server as one sale.
 async function sendMetaPurchase(order: PaidOrder, payload: ShopifyOrder) {
-  if (!envFlag("META_CAPI_PURCHASE_ENABLED", false)) return;
+  if (!envFlag("META_CAPI_PURCHASE_ENABLED", true)) return;
   try {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const paidSeconds = order.paidAt ? Math.floor(order.paidAt.getTime() / 1000) : nowSeconds;
