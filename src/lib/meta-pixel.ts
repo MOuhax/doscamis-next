@@ -155,6 +155,10 @@ export function loadPixel(): void {
   // external_id is hashed by the pixel; the server sends the same SHA-256,
   // giving Meta a second key to pair pixel and CAPI events per visitor.
   const externalId = readCookie(EXTERNAL_ID_COOKIE);
+  // Stop the pixel from inferring events (e.g. AddToCart from "Aggiungi al
+  // carrello" clicks) on its own. Those go out pixel-only with no eventID, so
+  // CAPI can't cover or dedupe them. Every real event is tracked explicitly.
+  (window.fbq as (...args: unknown[]) => void)("set", "autoConfig", false, PIXEL_ID);
   window.fbq("init", PIXEL_ID, externalId ? { external_id: externalId } : undefined);
 }
 

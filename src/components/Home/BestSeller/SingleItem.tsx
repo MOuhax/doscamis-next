@@ -1,6 +1,7 @@
 "use client";
 import { useModalContext } from "@/app/context/QuickViewModalContext";
 import { useCart } from "@/hooks/useCart";
+import { trackEvent } from "@/lib/meta-pixel";
 import { updateQuickView } from "@/redux/features/quickView-slice";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import { AppDispatch, useAppSelector } from "@/redux/store";
@@ -65,6 +66,17 @@ const SingleItem = ({ item }: { item: Product }) => {
     if (item.quantity > 0) {
       // @ts-ignore
       addItem(cartItem);
+
+      // Track AddToCart event for Meta Pixel (client + server)
+      trackEvent("AddToCart", {
+        content_ids: [item.id],
+        content_name: item.title,
+        content_type: "product",
+        value: cartItem.price,
+        currency: "EUR",
+        quantity: 1,
+      });
+
       toast.success("Prodotto aggiunto al carrello!");
     } else {
       toast.error("Prodotto esaurito!");
