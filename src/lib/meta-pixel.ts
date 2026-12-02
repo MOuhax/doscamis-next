@@ -135,6 +135,8 @@ export function loadPixel(): void {
     push: unknown;
     loaded: boolean;
     version: string;
+    disablePushState?: boolean;
+    allowDuplicatePageViews?: boolean;
   };
   const stub = function (...args: unknown[]) {
     if (stub.callMethod) stub.callMethod(...args);
@@ -144,6 +146,11 @@ export function loadPixel(): void {
   stub.push = stub;
   stub.loaded = true;
   stub.version = "2.0";
+  // On client-side navigation fbevents.js fires its own PageView (no eventID)
+  // and then drops ours for the same URL as a duplicate, so CAPI PageViews
+  // never pair up. Turn that off; MetaPixelProvider tracks every route change.
+  stub.disablePushState = true;
+  stub.allowDuplicatePageViews = true;
   window.fbq = stub as unknown as Window["fbq"];
   window._fbq = window.fbq;
 
