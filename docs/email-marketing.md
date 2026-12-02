@@ -99,8 +99,8 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 | 06 | 1,000 | 2025-09-28 → 2025-09-18 | 307 | Verified: 932 ok → `wp_batch06_send.csv` (301 with name) · 50 invalid dropped · 17 held (13 unknown + 4 catch-all) · 1 unverified (tin.it) → `wp_batch06_recheck.csv` — ready to send (segment `BF26 – WP buyers 06`) |
 | 07 | 1,000 | 2025-09-18 → 2025-08-27 | 288 | Verified: 940 ok → `wp_batch07_send.csv` (279 with name) · 42 invalid + 1 disposable dropped · 16 held (14 unknown + 2 catch-all) · 1 role (`producer@chrislapolla.com`) removed — ready to send (segment `BF26 – WP buyers 07`) |
 | 08 | 1,000 | 2025-08-27 → 2025-07-31 | 126 | Verified: 940 ok → `wp_batch08_send.csv` (121 with name) · 45 invalid dropped · 14 unknown held → `wp_batch08_hold.csv` · 1 role (`info@longodomenico.it`) removed — ready to send (segment `BF26 – WP buyers 08`) |
-| 09 | 1,000 | 2025-07-31 → 2025-03-16 | 2 | To verify |
-| 10 | 82 | 2025-03-16 → 2025-03-11 | 0 | To verify |
+| 09 | 1,000 | 2025-07-31 → 2025-03-16 | 2 | Verified 2 Dec 2026: 895 ok → `wp_batch09_send.csv` · 69 invalid dropped (6.9%, highest so far: oldest list) · 33 held (27 unknown + 6 catch-all) → `wp_batch09_hold.csv` · 3 role removed — ready to send BF prorogato email (segment `BF26 – WP buyers 09`) |
+| 10 | 82 | 2025-03-16 → 2025-03-11 | 0 | To verify (upload `wp_batches/wp_batch10.csv` to MillionVerifier) |
 
 ## Email 3 — Black Friday prorogato (drafted 2 Dec 2026)
 Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shipping). Christmas phase 1 starts Tue 8 Dec.
