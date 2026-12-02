@@ -106,11 +106,12 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shipping). Christmas phase 1 starts Tue 8 Dec.
 - HTML: `docs/emails/black-friday-extended.html`. UTM campaign `black_friday_2026_ext` (`utm_medium=email`).
 - Banner: same as email 2 (no dates on it): https://cdn.shopify.com/s/files/1/0789/7484/5181/files/bf-email-banner.jpg?v=1795799218 — the "prorogato" headline is HTML text above it.
-- Subject: `Prorogato: il Black Friday continua fino a lunedì ⚽` · preview: `Prendi 7 paghi 4: 17,14 € a maglia, portachiavi in regalo. Con nome e numero per Natale: ordina entro venerdì 4.`
+- Subject: `Prorogato: il Black Friday continua fino a lunedì ⚽` · preview: `Prendi 7 paghi 4: 17,14 € a maglia, portachiavi in regalo. Il regalo di Natale perfetto per chi ama il calcio.`
 - Alt subject for WP batches 03–08 (first email from us): `Black Friday fino a lunedì 7: maglie da 17,14 € ⚽`
 - No 34,99 € strikethrough this time: in December the "was" price must be the lowest of the last 30 days (Omnibus).
 - **Don't send until the Shopify 3x2 discount is fixed** (it only applied on 5/7-shirt orders on 2 Dec).
-- Send: Thu 3 Dec 08:00–10:00 (one day before the personalised cutoff). Warmed lists (Shopify batch 1+2, WP 01–02)
+- No Christmas order deadlines in this email (owner's choice): only a generic Christmas gift box.
+- Send: Thu 3 Dec 08:00–10:00. Warmed lists (Shopify batch 1+2, WP 01–02)
   in one go; WP 03–08 in waves, 1–2 batches a day, check bounces < 3% before the next.
 - Planned follow-up: Mon 7 Dec, engaged only, `Ultimo giorno: il Black Friday finisce stanotte`.
 - Results: TBD.
