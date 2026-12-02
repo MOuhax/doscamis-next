@@ -1,14 +1,15 @@
 "use client";
 
-import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
+import { useChristmasDeliveryNote, usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 
 export default function OfferCountdown() {
   const remaining = usePromotionCountdown();
+  const christmasNote = useChristmasDeliveryNote();
 
   return (
     <section className="py-5 text-center font-product" aria-labelledby="offer-countdown-title">
       <p id="offer-countdown-title" className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#000]">
-        Scadenza sconti tra
+        Black Friday prorogato fino a lunedì 7 · Scade tra
       </p>
       <div className="flex justify-center gap-1.5 sm:gap-2">
         {(
@@ -25,6 +26,11 @@ export default function OfferCountdown() {
           </div>
         ))}
       </div>
+      {christmasNote && (
+        <p className="mt-2.5 px-4 text-[12px] font-semibold text-[#000]">
+          <span aria-hidden="true">🎄</span> {christmasNote}
+        </p>
+      )}
     </section>
   );
 }

@@ -33,10 +33,10 @@ export default async function Home() {
   return (
     <main className="bg-white pt-[70px] font-product text-[#000]">
       <section className="mx-auto w-full max-w-[1080px]">
-        <Link href="/shop" aria-label="Scopri la promozione Black Friday">
+        <Link href="/shop" aria-label="Scopri la promozione Black Friday, prorogata fino a lunedì 7 dicembre">
           <Image
-            src="/home/2tskits black Friday.png"
-            alt="Black Friday per tutto novembre: prendi 3 paghi 2, prendi 5 paghi 3, prendi 7 paghi 4, portachiavi della tua squadra in regalo"
+            src="/home/2tskits black friday prorogato.png"
+            alt="Black Friday prorogato fino a lunedì 7 dicembre: prendi 3 paghi 2, prendi 5 paghi 3, prendi 7 paghi 4, portachiavi della tua squadra in regalo"
             width={1122}
             height={1402}
             priority
