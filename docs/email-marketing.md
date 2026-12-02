@@ -105,8 +105,7 @@ Flow per batch: verify on MillionVerifier → send only `ok` → separate Resend
 ## Email 3 — Black Friday prorogato (drafted 2 Dec 2026)
 Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shipping). Christmas phase 1 starts Tue 8 Dec.
 - HTML: `docs/emails/black-friday-extended.html`. UTM campaign `black_friday_2026_ext` (`utm_medium=email`).
-- Banner: `public/home/2tskits black friday prorogato.png` → `~/Downloads/bf-prorogato-email-banner.jpg` (900 px, ~200 KB).
-  Upload to Shopify Files and replace `BANNER_URL` in the HTML with the CDN link (not `.com`, it's on Spamhaus).
+- Banner: same as email 2 (no dates on it): https://cdn.shopify.com/s/files/1/0789/7484/5181/files/bf-email-banner.jpg?v=1795799218 — the "prorogato" headline is HTML text above it.
 - Subject: `Prorogato: il Black Friday continua fino a lunedì ⚽` · preview: `Prendi 7 paghi 4: 17,14 € a maglia, portachiavi in regalo. Con nome e numero per Natale: ordina entro venerdì 4.`
 - Alt subject for WP batches 03–08 (first email from us): `Black Friday fino a lunedì 7: maglie da 17,14 € ⚽`
 - No 34,99 € strikethrough this time: in December the "was" price must be the lowest of the last 30 days (Omnibus).
