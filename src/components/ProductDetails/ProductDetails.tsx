@@ -236,8 +236,8 @@ export default function ProductDetails({
             {/* Image Gallery */}
             <div className="relative min-w-0 font-product">
               {/* Saldi badge - top left */}
-              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1a12] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                Saldi <span className="text-[#c6f432]">invernali</span>
+              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1f39] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                Saldi <span className="text-[#73d5fc]">invernali</span>
               </span>
 
               {/* Discount badge - top right */}

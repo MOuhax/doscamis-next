@@ -48,13 +48,13 @@ export default async function Home() {
         </Link>
         <Link
           href="/shop"
-          className="block bg-[#0f1a12] px-4 py-3 text-center text-[13px] font-bold uppercase leading-snug tracking-[0.06em] text-white sm:text-[15px]"
+          className="block bg-[#0f1f39] px-4 py-3 text-center text-[13px] font-bold uppercase leading-snug tracking-[0.06em] text-white sm:text-[15px]"
         >
-          Maglie da <span className="text-[#c6f432]">29,99 €</span>{" "}
+          Maglie da <span className="text-[#73d5fc]">29,99 €</span>{" "}
           <s className="font-semibold text-white/50">34,99 €</s>
           <span className="block text-[11px] font-semibold text-white/80 sm:inline sm:text-[13px]">
             <span className="hidden sm:inline"> · </span>
-            Con prendi 7 paghi 4 solo <span className="text-[#c6f432]">17,14 € a maglia</span>
+            Con prendi 7 paghi 4 solo <span className="text-[#73d5fc]">17,14 € a maglia</span>
           </span>
         </Link>
         <h1 className="px-4 pt-5 text-center text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]">

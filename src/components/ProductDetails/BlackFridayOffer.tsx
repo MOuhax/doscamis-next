@@ -25,23 +25,23 @@ export default function BlackFridayOffer({ className = "mt-4" }: { className?: s
   } else {
     message = (
       <>
-        Aggiungine <strong className="text-[#c6f432]">{missing}</strong>: ne paghi {nextTier.pay} su {nextTier.take}
+        Aggiungine <strong className="text-[#73d5fc]">{missing}</strong>: ne paghi {nextTier.pay} su {nextTier.take}
       </>
     );
   }
 
   return (
-    <div className={`${className} rounded-md bg-[#0f1a12] px-3 py-2.5 text-white`}>
+    <div className={`${className} rounded-md bg-[#0f1f39] px-3 py-2.5 text-white`}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-0.5 text-[11px] font-extrabold uppercase tracking-[0.06em]">
-          Saldi <span className="text-[#c6f432]">invernali</span>
+          Saldi <span className="text-[#73d5fc]">invernali</span>
         </span>
         {TIERS.map((tier) => {
           const isActive = activeTier?.take === tier.take;
           return (
             <span
               key={tier.take}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${isActive ? "bg-[#c6f432] text-[#0f1a12]" : "bg-white/10"}`}
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${isActive ? "bg-[#73d5fc] text-[#0f1f39]" : "bg-white/10"}`}
             >
               {tier.take} paghi {tier.pay}
             </span>
@@ -52,7 +52,7 @@ export default function BlackFridayOffer({ className = "mt-4" }: { className?: s
         {message} · <span aria-hidden="true">🎁</span> Portachiavi gratis
       </p>
       {christmasNote && (
-        <p className="mt-1 text-[12px] leading-snug text-[#c6f432]">
+        <p className="mt-1 text-[12px] leading-snug text-[#73d5fc]">
           <span aria-hidden="true">🎄</span> {christmasNote}
         </p>
       )}

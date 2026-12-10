@@ -20,7 +20,7 @@ export default function OfferCountdown() {
             [remaining.seconds, "Sec"],
           ] as const
         ).map(([value, label]) => (
-          <div key={label} className="w-[62px] rounded bg-[#000] px-2 py-2 text-white sm:w-[72px]">
+          <div key={label} className="w-[62px] rounded bg-[#0f1f39] px-2 py-2 text-white sm:w-[72px]">
             <span className="block text-[20px] font-bold tabular-nums leading-tight sm:text-[22px]">{String(value).padStart(2, "0")}</span>
             <span className="block text-[8px] font-semibold uppercase tracking-[0.08em] text-white/70">{label}</span>
           </div>

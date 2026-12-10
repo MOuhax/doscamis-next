@@ -77,8 +77,9 @@ const ProductItem = ({ item }: Props) => {
         </Link>
 
         {/* Saldi badge - top left */}
-        <span className="absolute left-1 top-1 z-10 bg-[#0f1a12] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white">
-          Saldi <span className="text-[#c6f432]">invernali</span>
+        <span className="absolute left-1 top-1 z-10 bg-[#0f1f39] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white">
+          {/* Phones: the full label runs into the right-hand badge */}
+          Saldi<span className="hidden text-[#73d5fc] sm:inline"> invernali</span>
         </span>
 
         {/* Stock/Discount badge - top right */}
