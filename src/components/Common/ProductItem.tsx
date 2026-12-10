@@ -88,7 +88,7 @@ const ProductItem = ({ item }: Props) => {
             Esaurito
           </span>
         ) : hasDiscount ? (
-          <span className="absolute right-1.5 top-1.5 z-10 rounded bg-[#dc2626] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="absolute right-1 top-1 z-10 bg-[#dc2626] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-white">
             Sconto
           </span>
         ) : isNewSeason ? (
