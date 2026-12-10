@@ -1,10 +1,9 @@
 "use client";
 
-import { useChristmasDeliveryNote, usePromotionCountdown } from "@/hooks/usePromotionCountdown";
+import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 
 export default function OfferCountdown() {
   const remaining = usePromotionCountdown();
-  const christmasNote = useChristmasDeliveryNote();
 
   return (
     <section className="py-5 text-center font-product" aria-labelledby="offer-countdown-title">
@@ -26,11 +25,6 @@ export default function OfferCountdown() {
           </div>
         ))}
       </div>
-      {christmasNote && (
-        <p className="mt-2.5 px-4 text-[12px] font-semibold text-[#000]">
-          <span aria-hidden="true">🎄</span> {christmasNote}
-        </p>
-      )}
     </section>
   );
 }
