@@ -7,7 +7,6 @@ import { useCart } from "@/hooks/useCart";
 import { formatPrice } from "@/utils/formatePrice";
 import { getPromotionDiscount } from "@/lib/commerce";
 import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus, shirtsLabel } from "@/lib/blackFriday";
-import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 import { generateEventId, sendServerEvent } from "@/lib/meta-pixel";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
@@ -23,8 +22,6 @@ export default function ExitIntentPopup() {
   const firstItem = items[0];
   const discount = getPromotionDiscount(items);
   const { activeTier, nextTier, missing } = getBlackFridayTierStatus(cartCount);
-  const { days, hours, minutes, seconds } = usePromotionCountdown();
-  const pad = (value: number) => String(value).padStart(2, "0");
 
   const shouldShowPopup = useCallback(() => {
     // Don't show if no items in cart
@@ -211,19 +208,11 @@ export default function ExitIntentPopup() {
                 </div>
               )}
 
-              {/* Black Friday offer */}
+              {/* Saldi invernali offer */}
               <div className="mb-4 rounded-xl bg-[#0f1a12] p-4 text-white">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
-                    Black <span className="text-[#c6f432]">Friday</span> prorogato
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/70">
-                    Termina tra{" "}
-                    <span className="tabular-nums text-white">
-                      {days}g {pad(hours)}:{pad(minutes)}:{pad(seconds)}
-                    </span>
-                  </p>
-                </div>
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
+                  Saldi <span className="text-[#c6f432]">invernali</span>
+                </p>
                 <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
                   {BLACK_FRIDAY_TIERS.map((tier) => {
                     const isActive = activeTier?.take === tier.take;
