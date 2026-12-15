@@ -139,7 +139,6 @@ Paid = status PROCESSING (owner: processed means paid). Matched order emails aga
 ## Christmas E1 — Speciale Natale (drafted 15 Dec 2026)
 - HTML: `docs/emails/xmas26-e1-speciale-natale.html`, UTM `xmas26_e1`. Offer = BF tiers + keychain until Thu 31 Dec 23:59.
 - No Christmas delivery promise (cutoffs passed), no strikethrough prices (Omnibus). No printable gift card (owner's choice).
-- Banner: `~/Downloads/xmas-email-banner.jpg` (cropped from `public/home/2tskits speciale natale.jpg`, offer text removed like the BF banner) → upload to Shopify Files,
-  replace `BANNER_URL` in the HTML.
+- Banner: `~/Downloads/xmas-email-banner.jpg` (cropped from `public/home/2tskits speciale natale.jpg`, offer text removed like the BF banner) → uploaded: https://cdn.shopify.com/s/files/1/0789/7484/5181/files/xmas-email-banner.jpg?v=1797358051
 - Subject: `Speciale Natale: le offerte del Black Friday fino al 31 dicembre 🎄` · preview: `Prendi 3 paghi 2, 5 paghi 3, 7 paghi 4 + portachiavi della tua squadra in regalo.`
 - Audience: existing Resend segments that already received BF emails (Shopify batch 1+2, WP 01–08 as sent). Results: TBD.
