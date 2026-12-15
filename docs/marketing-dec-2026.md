@@ -107,3 +107,16 @@ not on revenue. AOV in Dec–Jan was €96–97 on the old shop.
 | 2 Dec 2026 | **Meta tracking fixed and live.** Server Purchase had been off since 12 Oct (flag never set); PageView coverage 11% (pixel's own SPA PageViews); AddToCart partly pixel-only. Ads since 1 Aug: $553 spent, 46 Meta checkouts → 5 paid (€324.80). Only purchase-optimised campaign ("Anas1 ads 2") made sales (~$25 each). Next: Shopify custom pixel minus PageView, test order, Dec campaigns on Purchase only. Judge coverage after 7 days | live |
 | 10 Dec 2026 | **Saldi invernali live on the site** (owner's banner: 3x2 / 5x3 / 7x4 + free keychain, no end date). Home hero swapped; BF "prorogato" texts and the expired countdowns removed from top bar, home, exit popup, PDP, product badges, cart sidebar. Christmas note shows until 10 Dec 23:59, then nothing. Cart page + checkout still say "Black Friday" (checkout gate, waiting for approval) | site committed, owner deploys |
 | 10 Dec 2026 | Owner decision: **keep the BF tiers (3x2 / 5x3 / 7x4 + keychain) until Thu 31 Dec 23:59**, then a new banner for January. Countdown back on top bar, home and exit popup, ending 31 Dec. Shopify automatic discount must run to the same date | site committed, owner deploys |
+
+## Instagram stories, Speciale Natale (planned 15 Dec 2026)
+Made in Canva (no AI credits left: built by editing designs, 1080×1920). One story per request.
+No Christmas delivery promise, no "replica/ufficiali", no strikethrough prices.
+
+| # | Post | Story | IG sticker | Status |
+|---|---|---|---|---|
+| 1 | Wed 16 Dec | Speciale Natale launch: 3x2 / 5x3 / 7x4, keychain, until 31 Dec | Link → /shop | **Done**: Canva design DAHd1XZfSCg ("2TSKits Speciale Natale – Hero Banner" copy) |
+| 2 | Fri 18 Dec | Personalisation: "Con il suo nome e numero" (name/number print) | Link | — |
+| 3 | Sun 20 Dec | "Quale maglia vuoi sotto l'albero?" by team | Poll / quiz | — |
+| 4 | Tue 22 Dec | Keychain close-up: "Il regalo nel regalo" | Link | — |
+| 5 | Sun 27 Dec | "I soldi di Natale hanno trovato casa ⚽" | Link | — |
+| 6 | Wed 30 Dec | "Ultimi 2 giorni" | Countdown to 31 Dec 23:59 + link | — |
