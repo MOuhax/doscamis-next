@@ -115,3 +115,23 @@ Offer extended once, to **Mon 7 Dec 23:59** (same 3 tiers, keychain, free shippi
   in one go; WP 03–08 in waves, 1–2 batches a day, check bounces < 3% before the next.
 - Planned follow-up: Mon 7 Dec, engaged only, `Ultimo giorno: il Black Friday finisce stanotte`.
 - Results: TBD.
+
+## Black Friday results (checked 15 Dec 2026 from the site DB, 20 Nov → 14 Dec)
+Paid = status PROCESSING (owner: processed means paid). Matched order emails against the sent lists.
+
+| List | Paid orders | Revenue |
+|---|---|---|
+| Shopify batch 1 | 7 | €409.87 |
+| Shopify batch 2 | 0 | — |
+| WP 01 | 3 | €242.41 |
+| WP 02 | 5 | €532.31 |
+| WP 04 | 1 | €64.98 |
+| WP 07 | 2 | €124.96 |
+| WP 03, 05, 06, 08, 09–10 | 0 | — (send status unclear) |
+
+- People on an email list: **18 paid orders, €1,374.53 = 63% of all paid revenue** (€2,179.23, 32 orders).
+- Only 6 of those carry the email UTM (`black_friday_2026` / `_b2`); the rest show as direct/Google, so they read the
+  email and came back on their own. UTM undercounts email by about 3×. No orders at all with `black_friday_2026_ext`.
+- **Checkout leak:** 51 orders still PENDING (26 people, 17 of them never paid anything). The site's recovery sequence
+  already ran on 50 of them (`recoveryStep` 3). Spikes: 28 Nov 19 orders → 2 paid, 4 Dec 12 → 2 paid
+  (likely the 3x2 discount bug found on 2 Dec).
