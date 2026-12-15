@@ -115,7 +115,7 @@ No Christmas delivery promise, no "replica/ufficiali", no strikethrough prices.
 | # | Post | Story | IG sticker | Status |
 |---|---|---|---|---|
 | 1 | Wed 16 Dec | Speciale Natale launch: 3x2 / 5x3 / 7x4, keychain, until 31 Dec | Link → /shop | **Done**: Canva design DAHd1XZfSCg ("2TSKits Speciale Natale – Hero Banner" copy) |
-| 2 | Fri 18 Dec | Personalisation: "Con il suo nome e numero" (name/number print) | Link | — |
+| 2 | Fri 18 Dec | Personalisation: "Con il suo nome e numero" (name/number print) | Link | **Done**: Canva design DAHd1Xqc4xc |
 | 3 | Sun 20 Dec | "Quale maglia vuoi sotto l'albero?" by team | Poll / quiz | — |
 | 4 | Tue 22 Dec | Keychain close-up: "Il regalo nel regalo" | Link | — |
 | 5 | Sun 27 Dec | "I soldi di Natale hanno trovato casa ⚽" | Link | — |
