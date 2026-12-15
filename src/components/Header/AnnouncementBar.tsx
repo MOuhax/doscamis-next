@@ -11,7 +11,7 @@ const GIFT = "Portachiavi in regalo";
 
 const price = (
   <span className="flex items-center gap-1.5">
-    Maglie da <span className="text-[#73d5fc]">29,99 €</span>
+    Maglie da <span className="text-[#f5c542]">29,99 €</span>
     <s className="font-semibold text-white/50">34,99 €</s>
   </span>
 );
@@ -34,10 +34,10 @@ export default function AnnouncementBar() {
   return (
     <Link
       href="/shop"
-      className="flex h-8 items-center justify-center gap-2 bg-[#0f1f39] px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#172d52]"
+      className="flex h-8 items-center justify-center gap-2 bg-[#b3121f] px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#8f0e19]"
     >
       <span>
-        Saldi <span className="text-[#73d5fc]">invernali</span>
+        Speciale <span className="text-[#f5c542]">Natale</span>
       </span>
       <span aria-hidden="true" className="text-white/40">·</span>
 
@@ -50,7 +50,7 @@ export default function AnnouncementBar() {
         <span aria-hidden="true" className="text-white/40">·</span>
         Prendi 3 paghi 2 · 5 paghi 3 · 7 paghi 4
         <span aria-hidden="true" className="hidden text-white/40 lg:inline">·</span>
-        <span className="hidden tabular-nums text-[#73d5fc] lg:inline">Fino al 31 dicembre · {countdown}</span>
+        <span className="hidden tabular-nums text-[#f5c542] lg:inline">Fino al 31 dicembre · {countdown}</span>
       </span>
     </Link>
   );

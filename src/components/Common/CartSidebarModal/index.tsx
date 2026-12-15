@@ -124,7 +124,7 @@ const CartSidebarModal = () => {
               )}
               {discount > 0 && (
                 <div className="flex items-center justify-between font-semibold text-green">
-                  <dt>Sconto saldi invernali</dt>
+                  <dt>Sconto Speciale Natale</dt>
                   <dd>−{formatPrice(discount)}</dd>
                 </div>
               )}

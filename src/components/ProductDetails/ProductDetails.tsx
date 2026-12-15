@@ -235,9 +235,9 @@ export default function ProductDetails({
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
             <div className="relative min-w-0 font-product">
-              {/* Saldi badge - top left */}
-              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1f39] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                Saldi <span className="text-[#73d5fc]">invernali</span>
+              {/* Speciale Natale badge - top left */}
+              <span className="absolute left-2 top-2 z-20 rounded bg-[#b3121f] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                Speciale <span className="text-[#f5c542]">Natale</span>
               </span>
 
               {/* Discount badge - top right */}

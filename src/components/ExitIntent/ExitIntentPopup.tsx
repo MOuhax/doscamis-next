@@ -211,11 +211,11 @@ export default function ExitIntentPopup() {
                 </div>
               )}
 
-              {/* Saldi invernali offer */}
-              <div className="mb-4 rounded-xl bg-[#0f1f39] p-4 text-white">
+              {/* Speciale Natale offer */}
+              <div className="mb-4 rounded-xl bg-[#b3121f] p-4 text-white">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
-                    Saldi <span className="text-[#73d5fc]">invernali</span>
+                    Speciale <span className="text-[#f5c542]">Natale</span>
                   </p>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/70">
                     Termina tra{" "}
@@ -230,22 +230,22 @@ export default function ExitIntentPopup() {
                     return (
                       <li
                         key={tier.take}
-                        className={`rounded-md px-1 py-2 text-[11px] font-bold uppercase leading-tight ${isActive ? "bg-[#73d5fc] text-[#0f1f39]" : "bg-white/[0.06]"}`}
+                        className={`rounded-md px-1 py-2 text-[11px] font-bold uppercase leading-tight ${isActive ? "bg-[#f5c542] text-[#b3121f]" : "bg-white/[0.06]"}`}
                       >
                         Prendi {tier.take}
                         <br />
-                        <span className={isActive ? "" : "text-[#73d5fc]"}>paghi {tier.pay}</span>
+                        <span className={isActive ? "" : "text-[#f5c542]"}>paghi {tier.pay}</span>
                       </li>
                     );
                   })}
                 </ul>
                 <p className="mt-3 text-[13px] leading-snug">
                   {discount > 0 && (
-                    <>Stai risparmiando <strong className="text-[#73d5fc]">{formatPrice(discount)}</strong>. </>
+                    <>Stai risparmiando <strong className="text-[#f5c542]">{formatPrice(discount)}</strong>. </>
                   )}
                   {nextTier ? (
                     <>
-                      Aggiungi ancora <strong className="text-[#73d5fc]">{shirtsLabel(missing)}</strong> e ne paghi solo {nextTier.pay} su {nextTier.take}.
+                      Aggiungi ancora <strong className="text-[#f5c542]">{shirtsLabel(missing)}</strong> e ne paghi solo {nextTier.pay} su {nextTier.take}.
                     </>
                   ) : (
                     <>Hai lo sconto massimo: prendi 7, paghi 4.</>
