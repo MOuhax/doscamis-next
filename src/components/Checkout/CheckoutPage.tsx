@@ -97,7 +97,7 @@ export default function CheckoutPage() {
   return (
     <main className="bg-gray-1 py-10 sm:py-14">
       <form onSubmit={placeOrder} className="mx-auto grid w-full max-w-7xl gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,0.8fr)] xl:px-0">
-        <section className="bg-white p-6 sm:p-9" aria-labelledby="billing-title">
+        <section className="bg-white" aria-labelledby="billing-title">
           <div className="mb-8 flex items-end justify-between gap-4 border-b border-gray-3 pb-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">Checkout sicuro</p>
@@ -126,7 +126,7 @@ export default function CheckoutPage() {
           </div>
         </section>
 
-        <aside className="self-start bg-white p-6 sm:p-8 lg:sticky lg:top-32" aria-labelledby="order-title">
+        <aside className="self-start bg-white lg:sticky lg:top-32" aria-labelledby="order-title">
           <h2 id="order-title" className="font-display text-xl font-bold uppercase tracking-[0.12em] text-charcoal">Il tuo ordine</h2>
           <div className="mt-6 divide-y divide-gray-3 border-y border-gray-3">
             {items.map((item) => {

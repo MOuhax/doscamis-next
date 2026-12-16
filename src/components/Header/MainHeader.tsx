@@ -77,13 +77,23 @@ const MainHeader = ({ headerData }: IProps) => {
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
             <div className="shrink-0">
-              <Link className="block py-2" href="/">
+              <Link className="relative block py-2" href="/">
                 <Image
                   src="/LOGO2TSKITS.webp"
                   alt="2TSKits"
                   width={56}
                   height={56}
                   className="h-12 w-12 object-contain"
+                  priority
+                />
+                {/* Christmas hat — remove after the holidays */}
+                <Image
+                  src="/santa-hat.webp"
+                  alt=""
+                  aria-hidden
+                  width={200}
+                  height={152}
+                  className="pointer-events-none absolute -left-2.5 top-0 z-10 w-9 -rotate-[20deg]"
                   priority
                 />
               </Link>
