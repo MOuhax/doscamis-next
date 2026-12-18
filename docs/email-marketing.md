@@ -151,6 +151,7 @@ Paid = status PROCESSING (owner: processed means paid). Matched order emails aga
   on 18 Dec 2026 (~4,000 contacts). Italian version made the same day: `~/Downloads/winter-email-banner-it.jpg`
   (badge, CTA and trust row repainted in Italian, same size). Fix: Shopify Files → Replace file on `winter-email-banner.jpg`,
   so the same URL serves the Italian banner to people who open later. Rule: every email image must be fully Italian.
+  Owner's own Italian banner uploaded 18 Dec 2026 and now used in the HTML: https://cdn.shopify.com/s/files/1/0789/7484/5181/files/winter-email-banner-it.jpg?v=1797617547
   Uploaded: https://cdn.shopify.com/s/files/1/0789/7484/5181/files/winter-email-banner.jpg?v=1797599835
 - Subject: `Offerta d'inverno: prendi 7 paghi 4 ❄️` · preview: `Maglie da 29,99 €, portachiavi della tua squadra in regalo. Fino al 31 dicembre.`
 - No Christmas delivery promise, no strikethrough prices (Omnibus). Audience: same segments as E1. Results: TBD.
