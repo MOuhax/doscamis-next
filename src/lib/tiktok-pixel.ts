@@ -1,7 +1,9 @@
 /**
- * TikTok Pixel (client-side only).
+ * TikTok Pixel + Events API.
  * Mirrors the Meta Pixel setup: runs for every visitor, PageView on each
  * route change, ViewContent / AddToCart / Lead fired alongside Meta events.
+ * Each event also goes to /api/tiktok-events with the same event_id so
+ * TikTok deduplicates the browser and server copies.
  */
 
 // Pixel ID is public (it ships in page source), so fall back to the real ID
@@ -17,6 +19,7 @@ type Ttq = {
     options?: { event_id?: string }
   ) => void;
   load: (id: string, options?: Record<string, unknown>) => void;
+  identify: (params: Record<string, string>) => void;
 };
 
 declare global {
@@ -24,6 +27,28 @@ declare global {
     ttq?: Ttq;
     TiktokAnalyticsObject?: string;
   }
+}
+
+const TTCLID_COOKIE = "_2ts_ttclid";
+const EXTERNAL_ID_COOKIE = "_2ts_eid"; // set by ensureMetaCookies()
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie
+    .split("; ")
+    .find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
+}
+
+/** Keep the ad click ID from the landing URL for later events (7 days). */
+function storeClickId(): void {
+  const ttclid = new URLSearchParams(window.location.search).get("ttclid");
+  if (!ttclid) return;
+  const host = window.location.hostname;
+  const domain = host.includes(".") && !/^[\d.]+$/.test(host)
+    ? `; domain=.${host.replace(/^www\./, "")}`
+    : "";
+  document.cookie = `${TTCLID_COOKIE}=${encodeURIComponent(ttclid)}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax${domain}`;
 }
 
 type ContentParams = {
@@ -82,6 +107,37 @@ export function loadTikTokPixel(): void {
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
   ttq.load(TIKTOK_PIXEL_ID);
+
+  storeClickId();
+  // Same visitor ID the server sends (hashed), so TikTok can pair events.
+  const externalId = readCookie(EXTERNAL_ID_COOKIE);
+  if (externalId) (ttq as Ttq).identify({ external_id: externalId });
+}
+
+function sendServerEvent(
+  event: "ViewContent" | "AddToCart" | "Lead",
+  eventId: string,
+  properties: Record<string, unknown>,
+  email?: string
+): void {
+  fetch("/api/tiktok-events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      event,
+      event_id: eventId,
+      url: window.location.href,
+      referrer: document.referrer || undefined,
+      properties,
+      ttp: readCookie("_ttp"),
+      ttclid: readCookie(TTCLID_COOKIE),
+      external_id: readCookie(EXTERNAL_ID_COOKIE),
+      email,
+    }),
+    keepalive: true,
+  }).catch(() => {
+    // Silent fail - the pixel copy is the backup
+  });
 }
 
 export function trackTikTokPageView(): void {
@@ -89,36 +145,39 @@ export function trackTikTokPageView(): void {
   window.ttq?.page();
 }
 
-/** ViewContent / AddToCart in TikTok's `contents` format. */
+/** ViewContent / AddToCart in TikTok's `contents` format (pixel + server). */
 export function trackTikTokEvent(
   eventName: "ViewContent" | "AddToCart",
   params: ContentParams,
-  eventId?: string
+  eventId: string
 ): void {
   loadTikTokPixel();
   // `value` is already the line total (unit price × quantity).
   const quantity = params.quantity ?? 1;
-  window.ttq?.track(
-    eventName,
-    {
-      contents: params.content_ids.map((id) => ({
-        content_id: id,
-        content_type: "product",
-        content_name: params.content_name,
-        quantity,
-        price: Math.round((params.value / quantity) * 100) / 100,
-      })),
-      value: params.value,
-      currency: params.currency,
-    },
-    eventId ? { event_id: eventId } : undefined
-  );
+  const properties = {
+    contents: params.content_ids.map((id) => ({
+      content_id: id,
+      content_type: "product",
+      content_name: params.content_name,
+      quantity,
+      price: Math.round((params.value / quantity) * 100) / 100,
+    })),
+    content_type: "product",
+    value: params.value,
+    currency: params.currency,
+  };
+  window.ttq?.track(eventName, properties, { event_id: eventId });
+  sendServerEvent(eventName, eventId, properties);
 }
 
 export function trackTikTokLead(
-  params: { value: number; currency: string },
-  eventId?: string
+  params: { value: number; currency: string; email?: string },
+  eventId: string
 ): void {
   loadTikTokPixel();
-  window.ttq?.track("Lead", params, eventId ? { event_id: eventId } : undefined);
+  const { email, ...properties } = params;
+  // Pixel hashes the email before sending; the server hashes its copy too.
+  if (email) window.ttq?.identify({ email });
+  window.ttq?.track("Lead", properties, { event_id: eventId });
+  sendServerEvent("Lead", eventId, properties, email);
 }

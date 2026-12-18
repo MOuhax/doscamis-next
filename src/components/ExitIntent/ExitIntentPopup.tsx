@@ -73,7 +73,7 @@ export default function ExitIntentPopup() {
       window.fbq("track", "Lead", leadData, { eventID: leadEventId });
     }
     sendServerEvent("Lead", leadEventId, leadData);
-    trackTikTokLead({ value: totalPrice, currency: "EUR" }, leadEventId);
+    trackTikTokLead({ value: totalPrice, currency: "EUR", email }, leadEventId);
 
     // Store email for potential recovery
     try {
