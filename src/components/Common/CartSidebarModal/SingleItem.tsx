@@ -1,10 +1,16 @@
+import { usePrice, useCopy, useCatalogue } from "@/i18n/client";
+import { useLocale } from "use-intl";
+import { localPath, type Locale } from "@/i18n/routes";
 import Image from "next/image";
 import { useCart } from "@/hooks/useCart";
 import { useRouter } from "next/navigation";
-import { formatPrice } from "@/utils/formatePrice";
 
 const SingleItem = ({ item }: any) => {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
   const { removeItem, incrementItem, decrementItem, handleCartClick } = useCart();
+  const locale = useLocale() as Locale;
   const router = useRouter();
 
   const handleRemoveFromCart = () => {
@@ -24,7 +30,7 @@ const SingleItem = ({ item }: any) => {
   };
 
   const handleProductClick = () => {
-    router.push(`/products/${item.slug}`);
+    router.push(localPath(`/products/${item.slug}`, locale));
     setTimeout(() => {
       handleCartClick();
     }, 500);
@@ -32,13 +38,13 @@ const SingleItem = ({ item }: any) => {
 
   // Kids sizes mapping for display
   const KIDS_SIZE_LABELS: Record<string, string> = {
-    "16": "16 (3/4 ANNI)",
-    "18": "18 (4/5 ANNI)",
-    "20": "20 (5/6 ANNI)",
-    "22": "22 (6/7 ANNI)",
-    "24": "24 (7/8 ANNI)",
-    "26": "26 (8/9 ANNI)",
-    "28": "28 (10/13 ANNI)",
+    "16": copy.label1634YEARS,
+    "18": copy.label1845YEARS,
+    "20": copy.label2056YEARS,
+    "22": copy.label2267YEARS,
+    "24": copy.label2478YEARS,
+    "26": copy.label2689YEARS,
+    "28": copy.label281013YEARS,
   };
 
   // Format size display (show kids label if applicable)
@@ -46,7 +52,7 @@ const SingleItem = ({ item }: any) => {
 
   // Secondary line: color plus personalisation, e.g. "DDD / 12"
   const customization = item.attribute;
-  const metaLabel = [item.color, customization?.name, customization?.number]
+  const metaLabel = [item.color && catalogue(item.color), customization?.name, customization?.number]
     .filter(Boolean)
     .join(" / ");
 
@@ -59,7 +65,7 @@ const SingleItem = ({ item }: any) => {
       >
         <Image
           src={item.image}
-          alt={item.name}
+          alt={catalogue(item.name || item.title || "")}
           fill
           sizes="64px"
           className="object-contain p-1"
@@ -75,15 +81,15 @@ const SingleItem = ({ item }: any) => {
               onClick={handleProductClick}
               className="text-left transition-colors hover:text-electric"
             >
-              {item.name}
-              {formattedSize && <span className="text-slate"> - {formattedSize}</span>}
+              {catalogue(item.name || item.title || "")}
+              {formattedSize && <span className="text-slate"> - {catalogue(formattedSize)}</span>}
             </button>
           </h3>
 
           {/* Remove button */}
           <button
             onClick={handleRemoveFromCart}
-            aria-label="Rimuovi articolo"
+            aria-label={copy.removeItem}
             className="flex-shrink-0 -mt-0.5 p-1 text-slate transition-colors hover:text-coral"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -98,7 +104,7 @@ const SingleItem = ({ item }: any) => {
 
         {item.patches?.length > 0 && (
           <p className="mt-0.5 text-xs text-slate line-clamp-1">
-            Patch: {item.patches.map((patch: { label: string }) => patch.label).join(", ")}
+            Patch: {item.patches.map((patch: { label: string }) => catalogue(patch.label)).join(", ")}
           </p>
         )}
 
@@ -109,7 +115,7 @@ const SingleItem = ({ item }: any) => {
               onClick={handleDecrement}
               disabled={item.quantity <= 1}
               className="flex items-center justify-center w-6 h-full text-slate transition-colors hover:bg-gray-1 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Riduci quantità"
+              aria-label={copy.decreaseQuantity}
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
@@ -124,7 +130,7 @@ const SingleItem = ({ item }: any) => {
               onClick={handleIncrement}
               disabled={item.quantity >= item.availableQuantity}
               className="flex items-center justify-center w-6 h-full text-slate transition-colors hover:bg-gray-1 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Aumenta quantità"
+              aria-label={copy.increaseQuantity}
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

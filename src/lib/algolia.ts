@@ -1,3 +1,5 @@
+import { englishTitle, productDescription } from "../i18n/catalogue";
+import type { Locale } from "../i18n/routes";
 import algoliasearch from "algoliasearch";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prismaDB";
@@ -45,10 +47,14 @@ type SearchProduct = Prisma.ProductGetPayload<{
   select: typeof searchProductSelect;
 }>;
 
-function getAlgoliaIndex() {
+function getAlgoliaIndex(locale: Locale) {
   const appId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID;
   const writeApiKey = process.env.ALGOLIA_WRITE_API_KEY;
-  const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
+  const italian = process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
+  const indexName = locale === "en" ? process.env.NEXT_PUBLIC_ALGOLIA_INDEX_EN : italian;
+  if (locale === "en" && indexName && indexName === italian) {
+    throw new Error("The English Algolia index must have a distinct name.");
+  }
 
   if (!appId || !writeApiKey || !indexName) return null;
 
@@ -109,35 +115,57 @@ export function productToAlgoliaRecord(
   };
 }
 
+function localisedRecord(product: SearchProduct, locale: Locale) {
+  const record = productToAlgoliaRecord(product);
+  if (locale === "it") return record;
+  return {
+    ...record,
+    title: englishTitle(record.title),
+    category: record.category && englishTitle(record.category),
+    shortDescription: productDescription(record.title),
+    tags: record.tags.map(englishTitle),
+    colors: record.colors.map(englishTitle),
+  };
+}
+
+function configuredIndexes() {
+  return (["it", "en"] as const).flatMap(locale => {
+    const index = getAlgoliaIndex(locale);
+    return index ? [{ locale, index }] : [];
+  });
+}
+
 /** Keeps one Algolia record aligned with the database after an admin mutation. */
 export async function syncProductToAlgolia(productId: string) {
-  const index = getAlgoliaIndex();
-  if (!index) return { configured: false } as const;
+  const indexes = configuredIndexes();
+  if (!indexes.length) return { configured: false } as const;
 
   const product = await prisma.product.findUnique({
     where: { id: productId },
     select: searchProductSelect,
   });
 
-  if (!product || !product.isActive) {
-    await index.deleteObject(productId);
-  } else {
-    await index.saveObject(productToAlgoliaRecord(product));
+  for (const { index, locale } of indexes) {
+    if (!product || !product.isActive) {
+      await index.deleteObject(productId);
+    } else {
+      await index.saveObject(localisedRecord(product, locale));
+    }
   }
 
   return { configured: true } as const;
 }
 
 export async function removeProductFromAlgolia(productId: string) {
-  const index = getAlgoliaIndex();
-  if (!index) return { configured: false } as const;
-  await index.deleteObject(productId);
+  const indexes = configuredIndexes();
+  if (!indexes.length) return { configured: false } as const;
+  for (const { index } of indexes) await index.deleteObject(productId);
   return { configured: true } as const;
 }
 
 /** Replaces the index with the current public catalog and applies search settings. */
-export async function rebuildAlgoliaProductIndex() {
-  const index = getAlgoliaIndex();
+export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
+  const index = getAlgoliaIndex(locale);
   if (!index) {
     throw new Error(
       "Algolia is not configured. Set NEXT_PUBLIC_ALGOLIA_PROJECT_ID, ALGOLIA_WRITE_API_KEY, and NEXT_PUBLIC_ALGOLIA_INDEX.",
@@ -177,7 +205,7 @@ export async function rebuildAlgoliaProductIndex() {
   });
 
   await index.clearObjects().wait();
-  await index.saveObjects(products.map(productToAlgoliaRecord)).wait();
+  await index.saveObjects(products.map(product => localisedRecord(product, locale))).wait();
 
   return products.length;
 }

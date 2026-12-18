@@ -1,22 +1,17 @@
 "use client";
+import { useLanguageTransfer } from "@/i18n/transfer";
+import { useCopy } from "@/i18n/client";
 
 import { useMemo, useState, useEffect } from "react";
 import ClubRail from "@/components/Common/ClubRail";
 import ProductItem from "@/components/Common/ProductItem";
 import SortControl from "@/components/Common/SortControl";
-import { Product } from "@/types/product";
+import type { ProductCard as Product } from "@/lib/productCard";
 import { getClub } from "@/utils/clubs";
 
 type Props = {
   products: Product[];
 };
-
-const SORT_OPTIONS = [
-  { value: "newest", label: "Più recenti", byPrice: false },
-  { value: "popular", label: "Più popolari", byPrice: false },
-  { value: "price-low", label: "Prezzo crescente", byPrice: true },
-  { value: "price-high", label: "Prezzo decrescente", byPrice: true },
-] as const;
 
 const PRODUCTS_PER_LOAD = 12;
 const MIN_CLUBS_FOR_SHORTCUTS = 3;
@@ -24,6 +19,14 @@ const MIN_CLUBS_FOR_SHORTCUTS = 3;
 const getPrice = (product: Product) => product.discountedPrice || product.price;
 
 export default function CategoryContent({ products }: Props) {
+  const copy = useCopy();
+  const SORT_OPTIONS = [
+    { value: "newest", label: copy.newest, byPrice: false },
+    { value: "popular", label: copy.mostPopular, byPrice: false },
+    { value: "price-low", label: copy.priceLowToHigh, byPrice: true },
+    { value: "price-high", label: copy.priceHighToLow, byPrice: true },
+  ] as const;
+
   const [sortBy, setSortBy] = useState("newest");
   const [club, setClub] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
@@ -54,6 +57,13 @@ export default function CategoryContent({ products }: Props) {
     const match = clubs.find((c) => c.name.toLowerCase() === requested?.toLowerCase());
     if (match) setClub(match.name);
   }, [clubs]);
+
+  useLanguageTransfer("collection", { sortBy, visibleCount }, draft => {
+    if (sortOptions.some(option => option.value === draft.sortBy)) setSortBy(draft.sortBy);
+    if (Number.isInteger(draft.visibleCount) && draft.visibleCount > 0) {
+      setVisibleCount(Math.max(PRODUCTS_PER_LOAD, Math.min(products.length, draft.visibleCount)));
+    }
+  });
 
   const sortedProducts = useMemo(() => {
     const inClub = club ? products.filter((product) => getClub(product.title) === club) : products;
@@ -99,11 +109,11 @@ export default function CategoryContent({ products }: Props) {
   return (
     <>
       {/* Keeps the outline H1 > H2 > H3: product cards use H3 titles */}
-      <h2 className="sr-only">Prodotti</h2>
+      <h2 className="sr-only">{copy.products}</h2>
       <div className={`flex items-center justify-between gap-3 ${showClubs ? "mb-4" : "mb-6 border-b border-gray-3 pb-4 sm:mb-8"}`}>
         <p className="text-sm text-slate">
           <span className="font-semibold text-ink">{sortedProducts.length}</span>{" "}
-          {sortedProducts.length === 1 ? "prodotto" : "prodotti"}
+          {sortedProducts.length === 1 ? copy.productAlt : copy.productsAlt}
         </p>
 
         <SortControl options={sortOptions} value={sortBy} onChange={changeSort} />
@@ -127,7 +137,7 @@ export default function CategoryContent({ products }: Props) {
           {sortedProducts.length > PRODUCTS_PER_LOAD && (
             <div className="flex flex-col items-center gap-3 py-8">
               <p className="text-sm text-slate">
-                Hai visto {visibleProducts.length} di {sortedProducts.length} prodotti
+                {copy.showing} {visibleProducts.length} {copy.of} {sortedProducts.length} {copy.productsAlt}
               </p>
               {hasMore && (
                 <button
@@ -135,7 +145,7 @@ export default function CategoryContent({ products }: Props) {
                   onClick={loadMore}
                   className="rounded bg-[#000] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 >
-                  Carica altri
+                  {copy.loadMore}
                 </button>
               )}
             </div>
@@ -143,8 +153,8 @@ export default function CategoryContent({ products }: Props) {
         </>
       ) : (
         <div className="rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-20 text-center">
-          <h2 className="text-xl font-semibold text-ink">Nessun prodotto in questa collezione</h2>
-          <p className="mt-2 text-sm text-slate">Nuove maglie in arrivo a breve.</p>
+          <h2 className="text-xl font-semibold text-ink">{copy.noProductsInThisCollection}</h2>
+          <p className="mt-2 text-sm text-slate">{copy.newShirtsComingSoon}</p>
         </div>
       )}
     </>

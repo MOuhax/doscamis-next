@@ -8,12 +8,13 @@ import { AppDispatch, useAppSelector } from "@/redux/store";
 import { Product } from "@/types/product";
 import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useCopy } from "@/i18n/client";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import ActionBtn from "./ActionBtn";
 
 const SingleItem = ({ item }: { item: Product }) => {
+  const copy = useCopy();
   const defaultVariant = item?.productVariants.find(
     (variant) => variant.isDefault
   );
@@ -77,13 +78,14 @@ const SingleItem = ({ item }: { item: Product }) => {
         quantity: 1,
       });
 
-      toast.success("Prodotto aggiunto al carrello!");
+      toast.success(copy.productAddedToYourCart);
     } else {
-      toast.error("Prodotto esaurito!");
+      toast.error(copy.productSoldOut);
     }
   };
 
   const handleItemToWishList = () => {
+    toast.success(isAlradyWishListed ? copy.removedFromWishlist : copy.addedToWishlist);
     dispatch(
       addItemToWishlist({
         id: item.id,
@@ -150,7 +152,7 @@ const SingleItem = ({ item }: { item: Product }) => {
 
           <ActionBtn
             handleClick={handleItemToWishList}
-            text="Aggiungi alla wishlist"
+            text={copy.addToWishlist}
             icon="wishlist"
             addedToWishlist={isAlradyWishListed}
           />

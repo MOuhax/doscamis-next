@@ -1,3 +1,4 @@
+import { productCard } from "@/lib/productCard";
 import ProductItem from "@/components/Common/ProductItem";
 import { getNewArrivalsProduct } from "@/get-api-data/product";
 import Link from "next/link";
@@ -40,7 +41,7 @@ const NewArrival = async () => {
         {/* Products grid */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {newProducts.map((item, key) => (
-            <ProductItem item={item} key={key} />
+            <ProductItem item={productCard(item)} key={key} />
           ))}
         </div>
       </div>

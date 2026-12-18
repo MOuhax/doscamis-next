@@ -1,5 +1,7 @@
+import { messages, type Locale } from "@/i18n/messages";
 import Image from "next/image";
-import Link from "next/link";
+import LanguageSwitch from "@/i18n/LanguageSwitch";
+import { Link } from "@/i18n/client";
 
 const customerPhotos = [
   { src: "/instagram/footer1.webp", position: "50% 58%" },
@@ -8,27 +10,6 @@ const customerPhotos = [
   { src: "/instagram/footer3.webp", position: "50% 50%" },
   { src: "/instagram/footer2.webp", position: "50% 50%" },
   { src: "/instagram/footer1.webp", position: "50% 58%" },
-];
-
-const footerGroups = [
-  {
-    title: "INFO",
-    links: [
-      { label: "FAQ", href: "/faq" },
-      { label: "Contatti", href: "/contact" },
-      { label: "Chi Siamo", href: "/chi-siamo" },
-      { label: "Pagamenti", href: "/faq#pagamenti" },
-    ],
-  },
-  {
-    title: "LEGALE",
-    links: [
-      { label: "Politica di Spedizione", href: "/politica-di-spedizione" },
-      { label: "Resi e Rimborsi", href: "/resi-e-rimborsi" },
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Conformità GDPR", href: "/conformita-gdpr" },
-    ],
-  },
 ];
 
 function TikTokIcon() {
@@ -49,7 +30,29 @@ function InstagramIcon() {
   );
 }
 
-const Footer = () => {
+const Footer = ({ locale = "it" }: { locale?: Locale }) => {
+  const copy = messages[locale];
+  const footerGroups = [
+    {
+      title: "INFO",
+      links: [
+        { label: "FAQ", href: "/faq" },
+        { label: copy.contact, href: "/contact" },
+        { label: copy.aboutUs, href: "/chi-siamo" },
+        { label: copy.payments, href: "/faq#pagamenti" },
+      ],
+    },
+    {
+      title: copy.legal,
+      links: [
+        { label: copy.shippingPolicy, href: "/politica-di-spedizione" },
+        { label: copy.returnsAndRefunds, href: "/resi-e-rimborsi" },
+        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: copy.gdprCompliance, href: "/conformita-gdpr" },
+      ],
+    },
+  ];
+
   const year = new Date().getFullYear();
 
   return (
@@ -61,7 +64,7 @@ const Footer = () => {
               id="customer-gallery-title"
               className="mb-7 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
             >
-              +5000 clienti soddisfatti!
+              {copy.over5000HappyCustomers}
             </h2>
 
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
@@ -74,9 +77,9 @@ const Footer = () => {
                 >
                   <Image
                     src={photo.src}
-                    alt="Recensione fotografica di un cliente 2tskits"
+                    alt={copy.photoReviewFromA2TSKitsCustomer}
                     fill
-                    loading="eager"
+                    loading="lazy"
                     unoptimized
                     sizes="(max-width: 639px) 30vw, (max-width: 1023px) 15vw, 8vw"
                     className="object-cover"
@@ -92,7 +95,7 @@ const Footer = () => {
               id="newsletter-title"
               className="mb-6 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
             >
-              Resta aggiornato!
+              {copy.stayInTheLoop}
             </h2>
 
             <form className="space-y-3" action="#">
@@ -112,7 +115,7 @@ const Footer = () => {
                 type="submit"
                 className="h-13 w-full rounded-[8px] bg-white text-sm font-medium uppercase tracking-[0.18em] text-[#000000] transition-colors hover:bg-[#e5e5e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Iscriviti
+                {copy.subscribe}
               </button>
             </form>
           </section>
@@ -142,7 +145,7 @@ const Footer = () => {
 
             <section className="sm:mx-auto sm:min-w-[220px]">
               <h2 className="mb-7 text-xl font-extrabold tracking-[-0.02em]">
-                SEGUICI
+                {copy.followUs}
               </h2>
               <ul className="flex flex-col gap-4">
                 <li>
@@ -173,9 +176,10 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-[#525252] py-5 text-center sm:text-right">
-          <p className="text-xs text-[#d4d4d4] sm:text-sm">
-            © {year} 2tskits Official | Tutti i diritti riservati.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#d4d4d4] sm:justify-end sm:text-sm">
+            <LanguageSwitch footer />
+            <span>© {year} {copy.copyright}</span>
+          </div>
         </div>
       </div>
     </footer>

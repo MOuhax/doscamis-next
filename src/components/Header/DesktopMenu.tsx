@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { useState } from "react";
 import type { MenuItem } from "./types";
+import { unprefixedPath } from "@/i18n/routes";
 import { usePathname } from "next/navigation";
 
 interface DesktopMenuProps {
@@ -12,7 +13,7 @@ interface DesktopMenuProps {
 
 const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
   const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
-  const pathname = usePathname();
+  const pathname = unprefixedPath(usePathname());
 
   const handleMouseEnter = (index: number) => {
     setActiveDropdown(index);
@@ -24,7 +25,7 @@ const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
 
   return (
     <nav className="w-full">
-      <ul className="flex flex-wrap items-center justify-center gap-x-8">
+      <ul className="flex flex-wrap items-center justify-center gap-x-4">
         {menuData.map((menuItem, i) => (
           <li
             key={i}

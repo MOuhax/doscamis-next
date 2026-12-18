@@ -1,3 +1,4 @@
+import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import ChiSiamoPage from "@/components/ChiSiamo/ChiSiamoPage";
 import { SITE_URL } from "@/lib/constants";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
     "Scopri 2TSKits: maglie da calcio di qualità, prezzi onesti, +5000 clienti soddisfatti e supporto dedicato via WhatsApp e Instagram.",
   alternates: {
     canonical: `${SITE_URL}/chi-siamo`,
+    languages: languages(`${SITE_URL}/chi-siamo`),
   },
   openGraph: {
     title: "Chi Siamo | 2TSKits",

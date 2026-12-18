@@ -1,3 +1,4 @@
+import { languages } from "@/i18n/routes";
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
@@ -158,5 +159,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...staticPages, ...categoryPages, ...teamPages, ...productPages, ...blogPages];
+  const pages = [...staticPages, ...categoryPages, ...teamPages, ...productPages];
+  const localised = pages.flatMap((entry) => {
+    const urls = languages(entry.url);
+    const alternates = { languages: urls };
+    return [{ ...entry, alternates }, { ...entry, url: urls.en, alternates }];
+  });
+  return [...localised, ...blogPages];
 }

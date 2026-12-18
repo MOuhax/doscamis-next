@@ -159,6 +159,7 @@ const nextConfig = {
   // Required for PostHog's /ingest proxy (API paths end with a slash)
   skipTrailingSlashRedirect: true,
   experimental: {
+    globalNotFound: true,
     serverActions: {
       bodySizeLimit: "3mb",
     },

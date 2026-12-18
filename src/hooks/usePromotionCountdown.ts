@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// Speciale Natale (Black Friday tiers kept for Christmas): end Thu 31 Dec 2026
+// Saldi invernali (Black Friday tiers kept for Christmas): end Thu 31 Dec 2026
 // at 23:59:59 Italian time (CET, UTC+1)
 export const PROMOTION_END = Date.parse("2026-12-31T23:59:59+01:00");
 

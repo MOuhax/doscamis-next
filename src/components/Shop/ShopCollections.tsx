@@ -1,4 +1,5 @@
 "use client";
+import { useCopy } from "@/i18n/client";
 
 import { useId, useState } from "react";
 
@@ -13,10 +14,11 @@ type Props = {
 
 // Collapsible row of text pills; swipes sideways on phones
 export default function ShopCollections({ collections, total, selected, onChange }: Props) {
+  const copy = useCopy();
   const [open, setOpen] = useState(true);
   const panelId = useId();
-  const cards = [{ slug: "", title: "Tutto", count: total }, ...collections];
-  const selectedTitle = cards.find((card) => card.slug === selected)?.title ?? "Tutto";
+  const cards = [{ slug: "", title: copy.allAlt, count: total }, ...collections];
+  const selectedTitle = cards.find((card) => card.slug === selected)?.title ?? copy.allAlt;
 
   return (
     <div>
@@ -27,7 +29,7 @@ export default function ShopCollections({ collections, total, selected, onChange
         onClick={() => setOpen((value) => !value)}
         className="mb-2 flex w-full items-center gap-2 py-1 text-left sm:mb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric focus-visible:ring-offset-2"
       >
-        <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink sm:text-sm sm:tracking-wide">Collezioni</span>
+        <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink sm:text-sm sm:tracking-wide">{copy.collections}</span>
         {/* Collapsed, the header still says what is selected */}
         {!open && <span className="truncate text-sm text-slate">· {selectedTitle}</span>}
         <svg
@@ -45,7 +47,7 @@ export default function ShopCollections({ collections, total, selected, onChange
       <div id={panelId} hidden={!open} className="relative -mx-4 sm:mx-0">
         <div
           role="radiogroup"
-          aria-label="Collezione"
+          aria-label={copy.collection}
           className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:scroll-px-1 sm:px-1 [&::-webkit-scrollbar]:hidden"
         >
           {cards.map((card) => {

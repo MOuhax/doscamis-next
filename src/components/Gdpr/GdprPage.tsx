@@ -1,20 +1,20 @@
-import Link from "next/link";
+import { messages, type Locale } from "@/i18n/messages";
+import { Link } from "@/i18n/client";
 
-export default function GdprPage() {
+export default function GdprPage({ locale = "it" }: { locale?: Locale }) {
+  const copy = messages[locale];
   return (
     <main className="bg-white pb-16 pt-14 text-black sm:pb-24 sm:pt-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="max-w-2xl border-b border-black pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">
-            Conformità GDPR
+            {copy.gdprCompliance}
           </p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
-            Conformità GDPR
+            {copy.gdprCompliance}
           </h1>
           <p className="mt-4 text-base leading-7 text-[#555]">
-            Come proteggiamo i tuoi dati personali, in conformità con il
-            Regolamento Generale sulla Protezione dei Dati (GDPR – Reg. UE
-            2016/679).
+            {copy.howWeProtectYourPersonalDataUnderTheGene}
           </p>
         </header>
 
@@ -24,15 +24,10 @@ export default function GdprPage() {
               id="introduzione-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              1. Introduzione
+              {copy.label1Introduction}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Noi di 2TSKITS prendiamo molto sul serio la protezione dei tuoi
-              dati personali. Ci impegniamo a garantire che tutte le
-              informazioni fornite siano trattate in modo sicuro e trasparente,
-              nel rispetto delle normative vigenti, inclusi il Regolamento
-              Generale sulla Protezione dei Dati (GDPR – Reg. UE 2016/679) e
-              altre leggi sulla privacy applicabili.
+              {copy.at2TSKITSWeTakeYourPrivacySeriouslyWeAim}
             </p>
           </section>
 
@@ -41,28 +36,23 @@ export default function GdprPage() {
               id="dati-raccolti-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              2. Quali dati raccogliamo?
+              {copy.label2WhatDataDoWeCollect}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Durante l&apos;uso del nostro sito, possiamo raccogliere e
-              trattare i seguenti dati personali:
+              {copy.whenYouUseOurSiteWeMayCollectAndProcessT}
             </p>
             <ul className="mt-4 space-y-3 text-base leading-7 text-[#333]">
               <li className="border-l-2 border-black pl-4">
-                <strong>Dati di identificazione:</strong> nome, cognome,
-                indirizzo email, numero di telefono.
+                <strong>{copy.identityAndContactDetails}</strong> {copy.firstNameSurnameEmailAddressAndPhoneNumb}
               </li>
               <li className="border-l-2 border-black pl-4">
-                <strong>Dati di pagamento:</strong> dettagli della carta di
-                credito/debito (elaborati da fornitori di pagamento sicuri).
+                <strong>{copy.paymentDetails}</strong> {copy.creditOrDebitCardDetailsProcessedBySecur}
               </li>
               <li className="border-l-2 border-black pl-4">
-                <strong>Dati di spedizione:</strong> indirizzo di consegna e
-                fatturazione.
+                <strong>{copy.shippingDetailsAlt}</strong> {copy.deliveryAndBillingAddresses}
               </li>
               <li className="border-l-2 border-black pl-4">
-                <strong>Dati di navigazione:</strong> indirizzo IP,
-                informazioni sul dispositivo, cookie e preferenze.
+                <strong>{copy.browsingData}</strong> {copy.iPAddressDeviceInformationCookiesAndPref}
               </li>
             </ul>
           </section>
@@ -72,17 +62,17 @@ export default function GdprPage() {
               id="finalita-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              3. Perché raccogliamo i tuoi dati?
+              {copy.label3WhyDoWeCollectYourData}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Utilizziamo i tuoi dati personali per:
+              {copy.weUseYourPersonalDataForTheFollowingPurp}
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-[#333]">
-              <li>Elaborare e spedire i tuoi ordini.</li>
-              <li>Fornire assistenza clienti.</li>
-              <li>Inviarti offerte e aggiornamenti (solo con il tuo consenso).</li>
-              <li>Migliorare la tua esperienza di navigazione sul nostro sito.</li>
-              <li>Assicurare la sicurezza del sito e prevenire frodi.</li>
+              <li>{copy.processAndShipYourOrders}</li>
+              <li>{copy.provideCustomerSupport}</li>
+              <li>{copy.sendYouOffersAndUpdatesWithYourConsent}</li>
+              <li>{copy.improveYourBrowsingExperience}</li>
+              <li>{copy.keepTheSiteSecureAndPreventFraud}</li>
             </ul>
           </section>
 
@@ -91,17 +81,16 @@ export default function GdprPage() {
               id="sicurezza-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              4. Come proteggiamo i tuoi dati?
+              {copy.label4HowDoWeProtectYourData}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Abbiamo implementato misure di sicurezza avanzate per proteggere
-              i tuoi dati, tra cui:
+              {copy.weUseSeveralSecurityMeasuresToProtectYou}
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-[#333]">
-              <li>Crittografia SSL per proteggere le transazioni online.</li>
-              <li>Accesso limitato ai dati solo a personale autorizzato.</li>
+              <li>{copy.sSLEncryptionForOnlineTransactions}</li>
+              <li>{copy.accessRestrictedToAuthorisedStaff}</li>
               <li>
-                Collaborazione con fornitori di pagamento certificati PCI-DSS.
+                {copy.partnershipsWithPCIDSSCertifiedPaymentPr}
               </li>
             </ul>
           </section>
@@ -111,22 +100,20 @@ export default function GdprPage() {
               id="condivisione-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              5. Con chi condividiamo i tuoi dati?
+              {copy.label5WhoDoWeShareYourDataWith}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              I tuoi dati personali possono essere condivisi esclusivamente
-              con:
+              {copy.weMayShareYourPersonalDataOnlyWithTheFol}
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-[#333]">
-              <li>Corrieri per la consegna degli ordini.</li>
-              <li>Fornitori di pagamento per processare le transazioni.</li>
+              <li>{copy.carriersDeliveringYourOrders}</li>
+              <li>{copy.paymentProvidersProcessingTransactions}</li>
               <li>
-                Piattaforme di marketing e analisi (se hai dato il consenso).
+                {copy.marketingAndAnalyticsPlatformsWithYourCo}
               </li>
             </ul>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Non vendiamo né cediamo i tuoi dati a terzi per scopi di
-              marketing non autorizzati.
+              {copy.weDoNotSellOrTransferYourDataToThirdPart}
             </p>
           </section>
 
@@ -135,21 +122,19 @@ export default function GdprPage() {
               id="diritti-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              6. I tuoi diritti
+              {copy.label6YourRights}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Hai il diritto di:
+              {copy.youHaveTheFollowingRights}
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-[#333]">
               <li>
-                Accedere ai tuoi dati personali e richiederne la modifica o
-                cancellazione.
+                {copy.accessYourPersonalDataAndRequestChangesO}
               </li>
-              <li>Ritirare il consenso per il marketing in qualsiasi momento.</li>
-              <li>Richiedere la portabilità dei tuoi dati.</li>
+              <li>{copy.withdrawMarketingConsentAtAnyTime}</li>
+              <li>{copy.requestDataPortability}</li>
               <li>
-                Presentare un reclamo all&apos;autorità competente in materia
-                di protezione dei dati.
+                {copy.lodgeAComplaintWithTheRelevantDataProtec}
               </li>
             </ul>
           </section>
@@ -163,11 +148,10 @@ export default function GdprPage() {
               id="contatti-title"
               className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] sm:text-3xl"
             >
-              7. Contatti
+              {copy.label7Contact}
             </h2>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Per qualsiasi domanda sulla protezione dei tuoi dati, puoi
-              contattarci:
+              {copy.ifYouHaveQuestionsAboutDataProtectionPle}
             </p>
             <ul className="mt-4 space-y-2 text-base leading-7 text-[#333]">
               <li>
@@ -180,12 +164,12 @@ export default function GdprPage() {
                 </a>
               </li>
               <li>
-                <strong>Indirizzo:</strong> FLAT 1 19 THE GARDENS, LONDON,
+                <strong>{copy.address}</strong> FLAT 1 19 THE GARDENS, LONDON,
                 ENGLAND SE22 9QE
               </li>
             </ul>
             <p className="mt-4 text-base leading-7 text-[#333]">
-              Per maggiori dettagli, consulta la nostra{" "}
+              {copy.forMoreDetailsSeeOur}{" "}
               <Link
                 href="/privacy-policy"
                 className="font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"

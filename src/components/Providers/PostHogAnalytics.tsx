@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import posthog from "posthog-js";
-import {
-  CONSENT_EVENT,
-  hasMarketingConsent,
-  type ConsentStatus,
-} from "@/lib/consent";
-import { flushPendingEvents } from "@/lib/posthog";
+import type { PostHog } from "posthog-js";
+import { CONSENT_EVENT, hasMarketingConsent, type ConsentStatus } from "@/lib/consent";
+import { setAnalyticsClient } from "@/lib/posthog";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const POSTHOG_UI_HOST =
-  process.env.NEXT_PUBLIC_POSTHOG_UI_HOST || "https://us.posthog.com";
+const POSTHOG_UI_HOST = process.env.NEXT_PUBLIC_POSTHOG_UI_HOST || "https://us.posthog.com";
 
 // Local development traffic must not pollute production analytics: this
 // machine, plus LAN addresses used to open the dev server from a phone
@@ -19,8 +14,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
 const PRIVATE_HOST =
   /^(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+)$|\.local$/;
 
-const isLocalHost = (hostname: string) =>
-  LOCAL_HOSTS.has(hostname) || PRIVATE_HOST.test(hostname);
+const isLocalHost = (hostname: string) => LOCAL_HOSTS.has(hostname) || PRIVATE_HOST.test(hostname);
 
 /**
  * PostHog product analytics + session replay, loaded only after the visitor
@@ -31,13 +25,17 @@ export default function PostHogAnalytics() {
   useEffect(() => {
     if (!POSTHOG_KEY || isLocalHost(window.location.hostname)) return;
 
-    let initialized = false;
-    const start = () => {
-      if (initialized) {
-        posthog.opt_in_capturing();
+    let disposed = false;
+    let client: PostHog | undefined;
+    const start = async () => {
+      const { default: posthog } = await import("posthog-js");
+      // Consent can change while the SDK is in flight.
+      if (disposed || !hasMarketingConsent()) return;
+      if (client) {
+        client.opt_in_capturing();
+        setAnalyticsClient(client);
         return;
       }
-      initialized = true;
       posthog.init(POSTHOG_KEY, {
         api_host: "/ingest",
         ui_host: POSTHOG_UI_HOST,
@@ -53,18 +51,26 @@ export default function PostHogAnalytics() {
           maskAllInputs: true,
         },
       });
-      flushPendingEvents();
+      client = posthog;
+      setAnalyticsClient(posthog);
     };
 
-    if (hasMarketingConsent()) start();
+    const load = () => void start().catch(() => setAnalyticsClient(undefined));
+    if (hasMarketingConsent()) load();
 
     const onChange = (e: Event) => {
       const status = (e as CustomEvent<ConsentStatus>).detail;
-      if (status === "accepted") start();
-      else if (initialized) posthog.opt_out_capturing();
+      if (status === "accepted") load();
+      else {
+        setAnalyticsClient(undefined);
+        client?.opt_out_capturing();
+      }
     };
     window.addEventListener(CONSENT_EVENT, onChange);
-    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+    return () => {
+      disposed = true;
+      window.removeEventListener(CONSENT_EVENT, onChange);
+    };
   }, []);
 
   return null;

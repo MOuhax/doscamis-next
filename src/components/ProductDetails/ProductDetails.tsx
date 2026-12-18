@@ -1,9 +1,8 @@
 "use client";
+import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import { useCart } from "@/hooks/useCart";
-import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
-import Link from "next/link";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { trackEvent } from "@/lib/meta-pixel";
@@ -15,7 +14,8 @@ import ProductTrustSection from "./ProductTrustSection";
 import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
 import PatchSelector from "./PatchSelector";
 import BlackFridayOffer from "./BlackFridayOffer";
-import { PATCH_PRICE, type ProductPatch } from "@/lib/patches";
+import { useLanguageTransfer } from "@/i18n/transfer";
+import { getPatchBySlug, MAX_PATCHES_PER_ITEM, PATCH_PRICE, type ProductPatch } from "@/lib/patches";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -84,15 +84,6 @@ export type ProductDetailsData = {
 };
 
 // Kids sizes with age labels
-const KIDS_SIZES = [
-  { value: "16", label: "16 (3/4 ANNI)" },
-  { value: "18", label: "18 (4/5 ANNI)" },
-  { value: "20", label: "20 (5/6 ANNI)" },
-  { value: "22", label: "22 (6/7 ANNI)" },
-  { value: "24", label: "24 (7/8 ANNI)" },
-  { value: "26", label: "26 (8/9 ANNI)" },
-  { value: "28", label: "28 (10/13 ANNI)" },
-];
 
 // Adult sizes
 const ADULT_SIZES = ["S", "M", "L", "XL", "XXL"];
@@ -113,6 +104,19 @@ export default function ProductDetails({
   product: ProductDetailsData;
   patchUpsellEnabled?: boolean;
 }) {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
+  const KIDS_SIZES = [
+    { value: "16", label: copy.label1634YEARS },
+    { value: "18", label: copy.label1845YEARS },
+    { value: "20", label: copy.label2056YEARS },
+    { value: "22", label: copy.label2267YEARS },
+    { value: "24", label: copy.label2478YEARS },
+    { value: "26", label: copy.label2689YEARS },
+    { value: "28", label: copy.label281013YEARS },
+  ];
+
   // Check if this is a kids product (computed before hooks)
   const isKidsProduct = checkIsKidsProduct(product.category);
 
@@ -174,14 +178,32 @@ export default function ProductDetails({
   // Use variant sizes if available, otherwise use defaults based on product type
   const sizes = variantSizes.length > 0 ? variantSizes : (isKidsProduct ? KIDS_SIZES.map(s => s.value) : ADULT_SIZES);
 
+  useLanguageTransfer(`product:${product.id}`, {
+    size: selectedSize, name: customName, number: customNumber, quantity,
+    patches: selectedPatches.map(patch => patch.slug),
+  }, draft => {
+    const availableSizes = isKidsProduct ? KIDS_SIZES.map(s => s.value) : sizes;
+    if (availableSizes.includes(draft.size)) setSelectedSize(draft.size);
+    if (typeof draft.name === "string") setCustomName(draft.name);
+    if (typeof draft.number === "string" && /^\d{0,2}$/.test(draft.number)) setCustomNumber(draft.number);
+    if (Number.isInteger(draft.quantity) && canAddToCart) {
+      setQuantity(Math.max(1, Math.min(draft.quantity, product.quantity)));
+    }
+    if (patchUpsellEnabled && Array.isArray(draft.patches)) {
+      const patches = [...new Set(draft.patches)].slice(0, MAX_PATCHES_PER_ITEM)
+        .map(getPatchBySlug).filter((patch): patch is ProductPatch => Boolean(patch));
+      setSelectedPatches(patches);
+    }
+  });
+
   const addToCart = () => {
     if (!canAddToCart) {
-      toast.error("Prodotto esaurito.");
+      toast.error(copy.productSoldOutAlt);
       return;
     }
 
     if (!selectedSize) {
-      toast.error("Seleziona una taglia.");
+      toast.error(copy.selectASize);
       return;
     }
 
@@ -224,7 +246,7 @@ export default function ProductDetails({
       quantity,
     });
 
-    toast.success(`${quantity} ${quantity === 1 ? "articolo aggiunto" : "articoli aggiunti"} al carrello.`);
+    toast.success(`${quantity} ${quantity === 1 ? copy.itemAdded : copy.itemsAdded} ${copy.toYourCart}`);
     handleCartClick();
   };
 
@@ -235,9 +257,9 @@ export default function ProductDetails({
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
             <div className="relative min-w-0 font-product">
-              {/* Speciale Natale badge - top left */}
-              <span className="absolute left-2 top-2 z-20 rounded bg-[#b3121f] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                Speciale <span className="text-[#f5c542]">Natale</span>
+              {/* Saldi badge - top left */}
+              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1f39] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                {copy.christmas} <span className="text-[#73d5fc]">{copy.special}</span>
               </span>
 
               {/* Discount badge - top right */}
@@ -262,7 +284,7 @@ export default function ProductDetails({
                         <div className="flex h-full w-full items-center justify-center">
                           <Image
                             src={img.url}
-                            alt={img.alt || `${product.title} - Image ${index + 1}`}
+                            alt={(img.alt && catalogue(img.alt)) || `${catalogue(product.title)} - Image ${index + 1}`}
                             width={760}
                             height={760}
                             priority={index === 0}
@@ -289,7 +311,7 @@ export default function ProductDetails({
                         <div className="aspect-square overflow-hidden border-2 border-transparent hover:border-black transition-colors">
                           <Image
                             src={img.url}
-                            alt={img.alt || `Thumbnail ${index + 1}`}
+                            alt={(img.alt && catalogue(img.alt)) || `Thumbnail ${index + 1}`}
                             width={150}
                             height={150}
                             className="h-full w-full object-cover"
@@ -304,7 +326,7 @@ export default function ProductDetails({
                 <div className="flex aspect-square items-center justify-center overflow-hidden bg-white">
                   <Image
                     src={primaryImage}
-                    alt={product.title}
+                    alt={catalogue(product.title)}
                     width={760}
                     height={760}
                     priority
@@ -318,18 +340,18 @@ export default function ProductDetails({
             {/* Product Info */}
             <div className="min-w-0 pt-0 font-product lg:pt-0.5">
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
-                <span className="flex gap-0.5" aria-label="5 stelle su 5">
+                <span className="flex gap-0.5" aria-label={copy.label5OutOf5Stars}>
                   {[0, 1, 2, 3, 4].map((star) => (
                     <span key={star} className="flex size-5 items-center justify-center bg-[#00b67a] text-[11px] leading-none text-white">
                       ★
                     </span>
                   ))}
                 </span>
-                <span className="leading-tight">Oltre <strong className="font-bold">5000</strong> clienti soddisfatti</span>
+                <span className="leading-tight">{copy.over} <strong className="font-bold">5000</strong> {copy.happyCustomers}</span>
               </div>
 
               <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#000] sm:text-[26px] lg:text-[28px]">
-                {product.title}
+                {catalogue(product.title)}
               </h1>
 
               <div className="mt-3 flex items-baseline gap-3">
@@ -340,8 +362,8 @@ export default function ProductDetails({
               </div>
 
               <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Spedizione gratis</li>
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> Reso entro 14 giorni</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> {copy.freeShipping}</li>
+                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> {copy.label14DayReturns}</li>
               </ul>
 
               <BlackFridayOffer />
@@ -349,12 +371,12 @@ export default function ProductDetails({
               {/* Size Selection */}
               <div className="mt-6">
                 <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
-                  {isKidsProduct ? "Taglia Bambino" : "Taglia"}: <span className="font-medium">
+                  {isKidsProduct ? copy.kidsSize : copy.size}: <span className="font-medium">
                     {selectedSize
                       ? (isKidsProduct
                           ? KIDS_SIZES.find(s => s.value === selectedSize)?.label || selectedSize
                           : selectedSize)
-                      : "Seleziona"}
+                      : copy.select}
                   </span>
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -405,23 +427,23 @@ export default function ProductDetails({
               {/* Customization */}
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <label className="text-[13px] font-medium text-[#000]">
-                  Nome
+                  {copy.name}
                   <input
                     type="text"
                     value={customName}
                     onChange={(event) => setCustomName(event.target.value)}
-                    placeholder="Inserisci nome"
+                    placeholder={copy.enterName}
                     className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
                   />
                 </label>
                 <label className="text-[13px] font-medium text-[#000]">
-                  Numero
+                  {copy.number}
                   <input
                     type="text"
                     inputMode="numeric"
                     value={customNumber}
                     onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
-                    placeholder="Inserisci numero"
+                    placeholder={copy.enterNumber}
                     className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
                   />
                 </label>
@@ -445,7 +467,7 @@ export default function ProductDetails({
                     onClick={() => setQuantity((value) => Math.min(product.quantity, value + 1))}
                     disabled={!canAddToCart || quantity >= product.quantity}
                     className="border-b border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
-                    aria-label="Aumenta quantità"
+                    aria-label={copy.increaseQuantity}
                   >
                     +
                   </button>
@@ -454,7 +476,7 @@ export default function ProductDetails({
                     onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                     disabled={quantity === 1}
                     className="border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
-                    aria-label="Riduci quantità"
+                    aria-label={copy.decreaseQuantity}
                   >
                     −
                   </button>
@@ -466,8 +488,8 @@ export default function ProductDetails({
                   className="h-11 flex-1 rounded bg-[#dc2626] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
                 >
                   {canAddToCart
-                    ? `Aggiungi al carrello · ${formatPrice(configuredUnitPrice * quantity)}`
-                    : "Esaurito"}
+                    ? `${copy.addToCart} · ${formatPrice(configuredUnitPrice * quantity)}`
+                    : copy.soldOut}
                 </button>
               </div>
 
@@ -476,14 +498,14 @@ export default function ProductDetails({
                 onClick={() => setShowSizeGuide(true)}
                 className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#000]"
               >
-                <span aria-hidden="true">📋</span> Guida alle taglie adulto e bambino
+                <span aria-hidden="true">📋</span> {copy.adultAndKidsSizeGuide}
               </button>
 
               {/* Payments */}
               <div className="mt-4 py-2">
                 <Image
                   src="/2tskits official payments.png"
-                  alt="Metodi di pagamento accettati: Visa, Mastercard, American Express, JCB, Discover, Diners Club e UnionPay"
+                  alt={copy.weAcceptVisaMastercardAmericanExpressJCB}
                   width={808}
                   height={137}
                   sizes="(max-width: 1023px) 100vw, 50vw"
@@ -500,30 +522,26 @@ export default function ProductDetails({
                       <circle cx="7" cy="18" r="2" />
                       <circle cx="17" cy="18" r="2" />
                     </svg>
-                    <span className="flex-1">Spedizione</span>
+                    <span className="flex-1">{copy.shipping}</span>
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
-                      Consegna standard completamente gratuita. Spedizione
-                      express in 6–10 giorni lavorativi (+4–6 giorni per le
-                      maglie personalizzate). Spediamo in tutto il mondo con
-                      codice di tracciamento inviato dopo la conferma
-                      dell&apos;ordine.
+                      {copy.standardDeliveryIsFreeExpressShippingTak}
                     </p>
                     <p className="mt-2">
                       <Link
                         href="/politica-di-spedizione"
                         className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
-                        Dettagli di spedizione
+                        {copy.shippingDetails}
                       </Link>{" "}
                       ·{" "}
                       <Link
                         href="/order-tracking"
                         className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
-                        Traccia il tuo ordine
+                        {copy.trackYourOrder}
                       </Link>
                     </p>
                   </div>
@@ -534,29 +552,26 @@ export default function ProductDetails({
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="m7 7-4 4 4 4M3 11h14M17 17l4-4-4-4M21 13H7" />
                     </svg>
-                    <span className="flex-1">Resi e cambi</span>
+                    <span className="flex-1">{copy.returnsAndExchanges}</span>
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
-                      Reso entro 14 giorni dalla ricezione, con spedizione di
-                      reso a tuo carico. Prodotti personalizzati: nessun
-                      rimborso, solo sostituzione in caso di nostro errore di
-                      taglia.
+                      {copy.youCanReturnItemsWithin14DaysOfDeliveryY}
                     </p>
                     <p className="mt-2">
                       <Link
                         href="/resi-e-rimborsi"
                         className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
-                        Resi e rimborsi
+                        {copy.returnsAndRefundsAlt}
                       </Link>{" "}
                       ·{" "}
                       <Link
                         href="/contact"
                         className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
-                        Richiedi un reso
+                        {copy.requestAReturn}
                       </Link>
                     </p>
                   </div>
@@ -565,21 +580,19 @@ export default function ProductDetails({
                 <details className="group border border-[#e5e7eb] bg-white">
                   <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center text-[18px] font-semibold">€</span>
-                    <span className="flex-1">Pagamenti</span>
+                    <span className="flex-1">{copy.payments}</span>
                     <DetailChevron />
                   </summary>
                   <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
-                      Pagamenti sicuri con Apple Pay, MasterCard, PayPal e VISA.
-                      Importi in euro, con conversione automatica della tua
-                      banca.
+                      {copy.paySecurelyWithApplePayMastercardPayPalA}
                     </p>
                     <p className="mt-2">
                       <Link
                         href="/faq#pagamenti"
                         className="font-semibold underline decoration-1 underline-offset-4 hover:text-[#000]"
                       >
-                        FAQ pagamenti
+                        {copy.paymentFAQs}
                       </Link>
                     </p>
                   </div>

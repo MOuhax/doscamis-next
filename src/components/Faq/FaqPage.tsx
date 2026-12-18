@@ -1,6 +1,7 @@
 "use client";
+import type { FaqCopy } from "@/i18n/messages";
+import { Link, useCopy } from "@/i18n/client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type FaqItem = {
@@ -13,285 +14,6 @@ type FaqCategory = {
   title: string;
   items: FaqItem[];
 };
-
-const categories: FaqCategory[] = [
-  {
-    id: "spedizione",
-    title: "Spedizione",
-    items: [
-      {
-        question: "Quali sono le opzioni di spedizione di 2TSKITS?",
-        answer: (
-          <>
-            <p>
-              Per un periodo limitato, puoi usufruire della{" "}
-              <strong>spedizione express GRATUITA</strong>! Riceverai il tuo
-              ordine in tempi record, senza pagare un centesimo in più.
-            </p>
-            <p className="mt-3">
-              <strong>Spedizione Express</strong>: gratuita.
-            </p>
-          </>
-        ),
-      },
-      {
-        question: "Quanto tempo ci vorrà per ricevere il mio ordine?",
-        answer: (
-          <>
-            <p>
-              I tuoi articoli saranno consegnati al tuo indirizzo di residenza
-              abituale o all&apos;indirizzo fornito durante l&apos;ordine
-              online. Gli articoli verranno spediti una volta elaborato il
-              pagamento. I tempi di consegna sono i seguenti:
-            </p>
-            <p className="mt-3">
-              <strong>
-                <em>Spedizione Express</em>
-              </strong>
-              : da 6 a 10 giorni lavorativi.
-            </p>
-            <p className="mt-3">
-              Le maglie personalizzate con stampa richiedono un tempo di
-              consegna aggiuntivo di 4-6 giorni.
-            </p>
-          </>
-        ),
-      },
-      {
-        question: "Offrite spedizioni in tutto il mondo?",
-        answer: (
-          <p>
-            Sì, spediamo in tutto il mondo! E offriamo la spedizione gratuita
-            ovunque (si prega di verificare le condizioni).
-          </p>
-        ),
-      },
-      {
-        question: "Dov'è il mio ordine?",
-        answer: (
-          <>
-            <p>
-              Non appena effettui l&apos;acquisto, riceverai un&apos;e-mail di
-              conferma e il nostro team si metterà al lavoro per farti ricevere
-              l&apos;ordine il prima possibile. Riceverai un&apos;e-mail con il
-              tracciamento del tuo ordine, così potrai conoscere lo stato della
-              spedizione in qualsiasi momento sulla nostra{" "}
-              <Link
-                href="/order-tracking"
-                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-              >
-                pagina di tracciamento
-              </Link>
-              .
-            </p>
-            <p className="mt-3">
-              In caso di problemi,{" "}
-              <Link
-                href="/contact"
-                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-              >
-                contattaci qui
-              </Link>{" "}
-              e saremo felici di aiutarti.
-            </p>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    id: "resi-e-cambi",
-    title: "Resi e cambi",
-    items: [
-      {
-        question: "Come posso restituire il mio ordine?",
-        answer: (
-          <p>
-            Vogliamo che i nostri clienti siano sempre contenti dei nostri
-            prodotti, ma se hai bisogno di restituire un ordine, siamo qui per
-            aiutarti. Per richiedere un reso, scrivici su Instagram{" "}
-            <Link
-              href="https://www.instagram.com/2tskits.official"
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-            >
-              @2tskits.official
-            </Link>{" "}
-            oppure tramite il nostro{" "}
-            <Link
-              href="/contact"
-              className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-            >
-              modulo di contatto
-            </Link>
-            .
-          </p>
-        ),
-      },
-      {
-        question: "Quanto tempo ho per effettuare un reso?",
-        answer: (
-          <>
-            <p>
-              Puoi restituire il tuo ordine entro 14 giorni dalla data in cui
-              lo hai ricevuto.
-            </p>
-            <p className="mt-3">
-              Ci riserviamo il diritto di rispedirti l&apos;ordine se lo
-              riceviamo dopo il 15° giorno dalla data di ricezione.
-            </p>
-          </>
-        ),
-      },
-      {
-        question: "Devo pagare la spedizione per il reso?",
-        answer: (
-          <p>
-            Sì, devi pagare il costo della spedizione per il reso.
-          </p>
-        ),
-      },
-    ],
-  },
-  {
-    id: "pagamenti",
-    title: "Pagamenti",
-    items: [
-      {
-        question: "Quali metodi di pagamento accettate?",
-        answer: (
-          <>
-            <p>
-              <strong>Metodi di pagamento accettati:</strong>
-            </p>
-            <ul className="mt-2 list-disc pl-5">
-              <li>Apple Pay</li>
-              <li>MasterCard</li>
-              <li>PayPal</li>
-              <li>VISA</li>
-            </ul>
-          </>
-        ),
-      },
-      {
-        question: "Quale valuta accettate?",
-        answer: (
-          <p>
-            Accettiamo tutte le valute. Al momento del pagamento, la tua banca
-            convertirà automaticamente l&apos;importo nella tua valuta. Gli
-            importi dei prodotti sono sempre visualizzati in euro.
-          </p>
-        ),
-      },
-    ],
-  },
-  {
-    id: "ordine",
-    title: "Ordine",
-    items: [
-      {
-        question: "Come posso annullare il mio ordine?",
-        answer: (
-          <>
-            <p>
-              Per annullare il tuo ordine, utilizza il nostro{" "}
-              <Link
-                href="/contact"
-                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-              >
-                modulo di contatto
-              </Link>
-              .
-            </p>
-            <p className="mt-3">
-              <em>
-                Questa funzione è possibile solo se il tuo ordine non è stato
-                ancora elaborato e completato.
-              </em>
-            </p>
-          </>
-        ),
-      },
-      {
-        question:
-          "Ho pagato il mio ordine ma non ho ricevuto una conferma d'ordine?",
-        answer: (
-          <>
-            <p>
-              Se hai ordinato qualcosa da noi ed è stato addebitato con
-              successo dal tuo conto bancario o PayPal, questo ordine è anche
-              nel nostro sistema. Può succedere di non ricevere un&apos;e-mail
-              di conferma dell&apos;ordine, a causa dell&apos;elevato volume di
-              ordini.
-            </p>
-            <p className="mt-3">
-              Per questo motivo, utilizza il nostro{" "}
-              <Link
-                href="/contact"
-                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
-              >
-                modulo di contatto
-              </Link>{" "}
-              per metterti in contatto con noi con il tuo nome completo e
-              indirizzo, in modo che possiamo inviarti l&apos;e-mail di
-              conferma dell&apos;ordine.
-            </p>
-            <p className="mt-3">
-              Controlla anche la tua cartella spam per un&apos;e-mail di
-              conferma dell&apos;ordine o verifica se l&apos;importo del
-              pagamento è stato detratto dal fornitore di servizi di pagamento
-              che hai scelto.
-            </p>
-            <p className="mt-3">
-              Se ancora non hai ricevuto un&apos;e-mail di conferma
-              dell&apos;ordine, ciò potrebbe essere dovuto ai seguenti motivi:
-            </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>
-                Hai annullato l&apos;ordine o il pagamento è stato rifiutato
-                (ma anche in questo caso riceverai un&apos;e-mail informativa).
-              </li>
-              <li>
-                Hai inserito il tuo indirizzo e-mail in modo errato e quindi
-                non riceverai una conferma d&apos;ordine. Per modificare il tuo
-                indirizzo e-mail, contattaci con il tuo nome completo,
-                indirizzo ed e-mail corretta, così possiamo modificarlo per te.
-              </li>
-              <li>
-                Sei su un sito falso (controlla sempre il dominio del sito web
-                o visita, ad esempio, i nostri account sui social media per
-                accedere al sito web corretto).
-              </li>
-            </ul>
-          </>
-        ),
-      },
-      {
-        question: "Posso modificare il mio ordine dopo che è stato completato?",
-        answer: (
-          <>
-            <p>
-              Sfortunatamente, non possiamo apportare modifiche al tuo ordine
-              dopo che è stato completato.
-            </p>
-            <p className="mt-3">
-              Una volta che un ordine è stato completato, l&apos;opzione di
-              consegna, l&apos;indirizzo di consegna, il metodo di pagamento e
-              le taglie dei prodotti non possono essere modificati.
-            </p>
-            <p className="mt-3">
-              *Se il tuo ordine non è stato ancora completato, puoi
-              contattarci e modificare l&apos;opzione di consegna,
-              l&apos;indirizzo di consegna e le taglie dei prodotti o annullare
-              l&apos;ordine.
-            </p>
-          </>
-        ),
-      },
-    ],
-  },
-];
 
 function FaqItemRow({
   item,
@@ -339,7 +61,208 @@ function FaqItemRow({
   );
 }
 
-export default function FaqPage() {
+export default function FaqPage({ messages }: { messages: FaqCopy }) {
+  const copy = { ...useCopy(), ...messages };
+  const categories: FaqCategory[] = [
+    {
+      id: "spedizione",
+      title: copy.shipping,
+      items: [
+        {
+          question: copy.whatShippingOptionsDoes2TSKITSOffer,
+          answer: (
+            <>
+              <p>
+                {copy.forALimitedTimeEnjoy} <strong>{copy.fREEExpressShipping}</strong>
+                {copy.getYourOrderFasterAtNoExtraCost}
+              </p>
+              <p className="mt-3">
+                <strong>{copy.expressShipping}</strong>
+                {copy.isFree}
+              </p>
+            </>
+          ),
+        },
+        {
+          question: copy.howLongWillMyOrderTakeToArrive,
+          answer: (
+            <>
+              <p>{copy.weDeliverToYourHomeOrTheAddressYouProvidAlt}</p>
+              <p className="mt-3">
+                <strong>
+                  <em>{copy.expressShipping}</em>
+                </strong>
+                {copy.takes6To10WorkingDays}
+              </p>
+              <p className="mt-3">{copy.allowAnExtra46DaysForShirtsWithPersonali}</p>
+            </>
+          ),
+        },
+        {
+          question: copy.doYouShipWorldwide,
+          answer: <p>{copy.yesWeShipWorldwideAndOfferFreeShippingEv}</p>,
+        },
+        {
+          question: copy.whereIsMyOrder,
+          answer: (
+            <>
+              <p>
+                {copy.onceYouPlaceYourOrderWeLlEmailAConfirmat}{" "}
+                <Link
+                  href="/order-tracking"
+                  className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+                >
+                  {copy.trackingPage}
+                </Link>
+                .
+              </p>
+              <p className="mt-3">
+                {copy.ifThereSAProblem}{" "}
+                <Link
+                  href="/contact"
+                  className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+                >
+                  {copy.contactUsHereAlt}
+                </Link>{" "}
+                {copy.andWeLlBeHappyToHelp}
+              </p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      id: "resi-e-cambi",
+      title: copy.returnsAndExchanges,
+      items: [
+        {
+          question: copy.howDoIReturnMyOrder,
+          answer: (
+            <p>
+              {copy.weWantYouToBeHappyWithYourPurchaseIfYouNAlt}{" "}
+              <Link
+                href="https://www.instagram.com/2tskits.official"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+              >
+                @2tskits.official
+              </Link>{" "}
+              {copy.orUseOur}{" "}
+              <Link
+                href="/contact"
+                className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+              >
+                {copy.contactForm}
+              </Link>
+              .
+            </p>
+          ),
+        },
+        {
+          question: copy.howLongDoIHaveToReturnMyOrder,
+          answer: (
+            <>
+              <p>{copy.youCanReturnYourOrderWithin14DaysOfRecei}</p>
+              <p className="mt-3">{copy.weReserveTheRightToSendTheOrderBackToYou}</p>
+            </>
+          ),
+        },
+        {
+          question: copy.doIHaveToPayReturnPostage,
+          answer: <p>{copy.yesYouCoverTheCostOfReturnShipping}</p>,
+        },
+      ],
+    },
+    {
+      id: "pagamenti",
+      title: copy.payments,
+      items: [
+        {
+          question: copy.whichPaymentMethodsDoYouAccept,
+          answer: (
+            <>
+              <p>
+                <strong>{copy.weAccept}</strong>
+              </p>
+              <ul className="mt-2 list-disc pl-5">
+                <li>Apple Pay</li>
+                <li>MasterCard</li>
+                <li>PayPal</li>
+                <li>VISA</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          question: copy.whatCurrenciesDoYouAccept,
+          answer: <p>{copy.weAcceptAllCurrenciesYourBankConvertsThe}</p>,
+        },
+      ],
+    },
+    {
+      id: "ordine",
+      title: copy.orders,
+      items: [
+        {
+          question: copy.howDoICancelMyOrder,
+          answer: (
+            <>
+              <p>
+                {copy.toCancelYourOrderUseOur}{" "}
+                <Link
+                  href="/contact"
+                  className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+                >
+                  {copy.contactForm}
+                </Link>
+                .
+              </p>
+              <p className="mt-3">
+                <em>{copy.youCanOnlyCancelBeforeWeProcessAndComple}</em>
+              </p>
+            </>
+          ),
+        },
+        {
+          question: copy.iVePaidButHavenTReceivedAConfirmationWha,
+          answer: (
+            <>
+              <p>{copy.sometimesTheConfirmationEmailDoesnTArriv}</p>
+              <p className="mt-3">
+                {copy.pleaseUseOur}{" "}
+                <Link
+                  href="/contact"
+                  className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
+                >
+                  {copy.contactForm}
+                </Link>{" "}
+                {copy.toSendUsYourFullNameAndAddressSoWeCanSen}
+              </p>
+              <p className="mt-3">{copy.checkYourSpamFolderAndSeeIfYourPaymentPr}</p>
+              <p className="mt-3">{copy.ifYouStillHavenTReceivedAConfirmationHer}</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                <li>{copy.youCancelledYourOrderOrThePaymentWasDecl}</li>
+                <li>{copy.youEnteredTheWrongEmailAddressSendUsYour}</li>
+                <li>{copy.youMayBeOnAFakeSiteAlwaysCheckTheDomainO}</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          question: copy.canIChangeACompletedOrder,
+          answer: (
+            <>
+              <p>{copy.unfortunatelyWeCannotChangeACompletedOrd}</p>
+              <p className="mt-3">{copy.afterCompletionYouCannotChangeTheDeliver}</p>
+              <p className="mt-3">{copy.ifYourOrderIsStillOpenContactUsToChangeT}</p>
+            </>
+          ),
+        },
+      ],
+    },
+  ];
+
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -349,19 +272,13 @@ export default function FaqPage() {
       if (category.id === hash) {
         const firstKey = `${category.id}-0`;
         setOpenItems((prev) => ({ ...prev, [firstKey]: true }));
-        document
-          .getElementById(hash)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      const match = category.items.findIndex(
-        (_, i) => `${category.id}-${i}` === hash
-      );
+      const match = category.items.findIndex((_, i) => `${category.id}-${i}` === hash);
       if (match >= 0) {
         setOpenItems((prev) => ({ ...prev, [hash]: true }));
-        document
-          .getElementById(hash)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
@@ -375,29 +292,23 @@ export default function FaqPage() {
     <main className="bg-white pb-16 pt-14 text-black sm:pb-24 sm:pt-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="max-w-2xl border-b border-black pb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">
-            Aiuto
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">{copy.help}</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
             FAQ
           </h1>
           <p className="mt-4 text-base leading-7 text-[#555]">
-            Domande frequenti su spedizioni, resi, pagamenti e ordini. Non
-            trovi risposta?{" "}
+            {copy.commonQuestionsAboutShippingReturnsPayme}{" "}
             <Link
               href="/contact"
               className="font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"
             >
-              Contattaci qui
+              {copy.contactUsHere}
             </Link>
             .
           </p>
         </header>
 
-        <nav
-          aria-label="Categorie FAQ"
-          className="mt-8 flex flex-wrap gap-2"
-        >
+        <nav aria-label={copy.fAQCategories} className="mt-8 flex flex-wrap gap-2">
           {categories.map((category) => (
             <a
               key={category.id}
@@ -449,23 +360,23 @@ export default function FaqPage() {
             id="faq-help-title"
             className="font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl"
           >
-            Hai ancora domande?
+            {copy.stillHaveQuestions}
           </h2>
           <p className="mt-3 text-sm leading-6 text-[#555]">
-            Scrivici: ti aiutiamo con taglie, ordini, spedizioni e resi.
+            {copy.getInTouchForHelpWithSizingOrdersDeliver}
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/contact"
               className="inline-flex min-h-12 items-center justify-center bg-black px-7 text-sm font-bold uppercase tracking-[0.16em] text-white transition hover:bg-coral"
             >
-              Modulo di contatto
+              {copy.contactFormAlt}
             </Link>
             <Link
               href="/order-tracking"
               className="inline-flex min-h-12 items-center justify-center border border-black px-7 text-sm font-bold uppercase tracking-[0.16em] text-black transition hover:bg-black hover:text-white"
             >
-              Traccia il tuo ordine
+              {copy.trackYourOrder}
             </Link>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import Home from "@/components/Home";
 import { SITE_URL } from "@/lib/constants";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
     "Maglie da calcio 2026/27 di Serie A, Premier League, nazionali e retro a prezzi accessibili. Spedizione gratuita in Italia, oltre 5000 clienti soddisfatti.",
   alternates: {
     canonical: SITE_URL,
+    languages: languages(SITE_URL),
   },
   openGraph: {
     title: "2TSKits | Maglie da Calcio 2026/27",

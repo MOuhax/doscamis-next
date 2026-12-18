@@ -1,3 +1,5 @@
+import { languages } from "@/i18n/routes";
+import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import TeamLinks from "@/components/Category/TeamLinks";
 import { SITE_URL } from "@/lib/constants";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
     "Maglie da calcio per squadra: Inter, Juventus, Milan, Napoli, Roma, Barcellona, Real Madrid e molte altre. Spedizione gratuita in Italia.",
   alternates: {
     canonical: `${SITE_URL}/squadre`,
+    languages: languages(`${SITE_URL}/squadre`),
   },
   openGraph: {
     title: "Maglie da Calcio per Squadra | 2TSKits",
@@ -23,7 +26,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function TeamsPage() {
+export default async function TeamsPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = (await params).locale === "en" ? "en" : "it";
+  const copy = messages[locale];
   const teams = (await getTeams()).map((team) => ({ ...team, count: team.productIds.length }));
 
   return (
@@ -31,15 +36,14 @@ export default async function TeamsPage() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <header className="max-w-3xl">
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Maglie da calcio per squadra
+            {copy.footballShirtsByTeam}
           </h1>
           <p className="mt-4 text-base leading-7 text-slate sm:text-lg">
-            Scegli la tua squadra e trova tutte le sue maglie: home, away e third della nuova
-            stagione, maglie retro e kit da allenamento, con spedizione gratuita in Italia.
+            {copy.chooseATeamToBrowseThisSeasonSHomeAwayAn}
           </p>
         </header>
 
-        <TeamLinks title="Tutte le squadre" teams={teams} />
+        <TeamLinks locale={locale} title={copy.allTeamsAlt} teams={teams} />
       </div>
     </main>
   );

@@ -1,7 +1,9 @@
 "use client";
+import { useLanguageTransfer } from "@/i18n/transfer";
+import { useCopy, useCatalogue } from "@/i18n/client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { Product } from "@/types/product";
+import type { ShopProduct as Product } from "@/lib/productCard";
 import ProductItem from "@/components/Common/ProductItem";
 import ClubRail from "@/components/Common/ClubRail";
 import SortControl from "@/components/Common/SortControl";
@@ -9,17 +11,9 @@ import ShopCollections, { type CollectionCard } from "./ShopCollections";
 import ShopFilters, { type FacetKey, type FacetOption } from "./ShopFilters";
 import { getClub, getClubLogo } from "@/utils/clubs";
 import { KIT_TYPES, getKitType, getSeasonBucket } from "@/utils/productFacets";
-import { formatSeason, getSeason } from "@/utils/season";
+import { formatSeason } from "@/utils/season";
 
-type Category = {
-  id: number;
-  title: string;
-  slug: string;
-  image?: string | null;
-  description?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
+type Category = { title: string; slug: string };
 
 type Props = {
   initialProducts: Product[];
@@ -42,13 +36,6 @@ const COLLECTION_ORDER = [
 const MIN_COLLECTION_SIZE = 3;
 const MAX_CLUBS = 24;
 
-const SORT_OPTIONS = [
-  { value: "newest", label: "Più recenti", byPrice: false },
-  { value: "popular", label: "Più popolari", byPrice: false },
-  { value: "price-low", label: "Prezzo crescente", byPrice: true },
-  { value: "price-high", label: "Prezzo decrescente", byPrice: true },
-] as const;
-
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 type Filters = {
@@ -65,83 +52,16 @@ type Facets = { club: string | null; season: string; kitType: string | null; siz
 
 const getPrice = (product: Product) => product.discountedPrice || product.price;
 
-// Keep the most commercially relevant current shirts visible in the first row.
-// The list mixes popular Serie A clubs with Italy so one group cannot crowd out
-// the other. Products not listed here are ranked dynamically below.
-const FEATURED_CURRENT_SHIRTS = [
-  "juventus-away-26-27",
-  "italia-figc-maglia-away-2026-27",
-  "ac-milan-away-26-27",
-  "maglia-italia-uomo-casa-2026-2027",
-  "inter-milan-home-26-27",
-  "napoli-home-26-27",
-  "roma-home-26-27",
-  "como-home-court-26-27",
-] as const;
-
-const featuredCurrentRank = new Map<string, number>(
-  FEATURED_CURRENT_SHIRTS.map((slug, index) => [slug, index]),
-);
-
-const POPULAR_SERIE_A_CLUBS = [
-  "juventus",
-  "milan",
-  "inter",
-  "napoli",
-  "roma",
-  "como",
-  "atalanta",
-  "lazio",
-  "fiorentina",
-];
-
-function productSearchText(product: Product) {
-  return `${product.title} ${product.slug}`.toLocaleLowerCase("it");
-}
-
-function isCurrentShirt(product: Product) {
-  const text = productSearchText(product);
-  return (
-    /(^|\D)(2026|2027)(\D|$)/.test(text) ||
-    /(^|\D)26\s*[-/]\s*27(\D|$)/.test(text)
-  );
-}
-
-function isPopularSerieAShirt(product: Product) {
-  if (product.category?.slug !== "serie-a") return false;
-  const text = productSearchText(product);
-  return POPULAR_SERIE_A_CLUBS.some((club) => text.includes(club));
-}
-
-function isItalyShirt(product: Product) {
-  return /(^|\W)(italia|italy)(\W|$)/.test(productSearchText(product));
-}
-
-function addedAt(product: Product) {
-  return new Date(product.createdAt ?? product.updatedAt).getTime();
-}
-
-function compareNewestFirst(a: Product, b: Product) {
-  const featuredA = featuredCurrentRank.get(a.slug);
-  const featuredB = featuredCurrentRank.get(b.slug);
-  if (featuredA !== undefined || featuredB !== undefined) {
-    if (featuredA === undefined) return 1;
-    if (featuredB === undefined) return -1;
-    return featuredA - featuredB;
-  }
-
-  const currentA = isCurrentShirt(a);
-  const currentB = isCurrentShirt(b);
-  const preferredA = currentA && (isPopularSerieAShirt(a) || isItalyShirt(a));
-  const preferredB = currentB && (isPopularSerieAShirt(b) || isItalyShirt(b));
-
-  if (preferredA !== preferredB) return preferredA ? -1 : 1;
-  if (currentA !== currentB) return currentA ? -1 : 1;
-  // Below the current season, rank by the season in the title (25/26 before 24/25)
-  return getSeason(b.title) - getSeason(a.title) || addedAt(b) - addedAt(a);
-}
-
 export default function ShopContent({ initialProducts, categories }: Props) {
+  const copy = useCopy();
+  const catalogue = useCatalogue();
+  const SORT_OPTIONS = [
+    { value: "newest", label: copy.newest, byPrice: false },
+    { value: "popular", label: copy.mostPopular, byPrice: false },
+    { value: "price-low", label: copy.priceLowToHigh, byPrice: true },
+    { value: "price-high", label: copy.priceHighToLow, byPrice: true },
+  ] as const;
+
   const [filters, setFilters] = useState<Filters>({
     category: "",
     club: null,
@@ -163,9 +83,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
             club: getClub(product.title),
             season: getSeasonBucket(product.title),
             kitType: getKitType(product.title),
-            sizes: product.productVariants
-              .map((variant) => variant.size)
-              .filter((size) => size && size.toLowerCase() !== "default"),
+            sizes: product.sizes,
           },
         ])
       ),
@@ -177,7 +95,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     (product: Product, skip?: FilterKey) => {
       const f = facetsById.get(product.id)!;
       return (
-        (skip === "category" || !filters.category || product.category?.slug === filters.category) &&
+        (skip === "category" || !filters.category || product.categorySlug === filters.category) &&
         (skip === "club" || !filters.club || f.club === filters.club) &&
         (skip === "seasons" || !filters.seasons.length || filters.seasons.includes(f.season)) &&
         (skip === "kitTypes" || !filters.kitTypes.length || (f.kitType !== null && filters.kitTypes.includes(f.kitType))) &&
@@ -202,9 +120,17 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     [initialProducts, matches]
   );
 
+  const collectionSizes = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { categorySlug } of initialProducts) {
+      if (categorySlug) counts.set(categorySlug, (counts.get(categorySlug) ?? 0) + 1);
+    }
+    return counts;
+  }, [initialProducts]);
+
   // Collection pills in the curated order
   const collections = useMemo<CollectionCard[]>(() => {
-    const counts = countBy("category", (product) => product.category?.slug ?? null);
+    const counts = countBy("category", (product) => product.categorySlug ?? null);
     const rank = (slug: string) => {
       const index = COLLECTION_ORDER.indexOf(slug);
       return index === -1 ? COLLECTION_ORDER.length : index;
@@ -213,9 +139,9 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       .map((category) => {
         return {
           slug: category.slug,
-          title: category.title,
+          title: catalogue(category.title),
           count: counts.get(category.slug) ?? 0,
-          size: initialProducts.filter((product) => product.category?.slug === category.slug).length,
+          size: collectionSizes.get(category.slug) ?? 0,
         };
       })
       // Hide tiny collections, and ones the other filters have emptied
@@ -225,7 +151,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       )
       .sort((a, b) => rank(a.slug) - rank(b.slug) || b.size - a.size)
       .map(({ size: _size, ...card }) => card);
-  }, [categories, countBy, filters.category, initialProducts]);
+  }, [categories, countBy, filters.category, collectionSizes, catalogue]);
 
   const clubs = useMemo(() => {
     const counts = countBy("club", (product) => facetsById.get(product.id)!.club);
@@ -252,12 +178,12 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       .sort((a, b) => (b === "older" ? -1 : a === "older" ? 1 : Number(b) - Number(a)))
       .map((value) => ({
         value,
-        label: value === "older" ? "Precedenti" : formatSeason(Number(value)),
+        label: value === "older" ? copy.older : formatSeason(Number(value)),
         count: seasonCounts.get(value) ?? 0,
       }));
     const kitTypes: FacetOption[] = KIT_TYPES.map((type) => ({
       value: type.value,
-      label: type.label,
+      label: catalogue(type.label),
       count: typeCounts.get(type.value) ?? 0,
     }));
     const sizes: FacetOption[] = Array.from(new Set(Array.from(facetsById.values(), (f) => f.sizes).flat()))
@@ -267,19 +193,20 @@ export default function ShopContent({ initialProducts, categories }: Props) {
         if (ai !== -1 || bi !== -1) return ai === -1 ? 1 : bi === -1 ? -1 : ai - bi;
         return a.localeCompare(b, "it", { numeric: true });
       })
-      .map((value) => ({ value, label: value, count: sizeCounts.get(value) ?? 0 }));
+      .map((value) => ({ value, label: catalogue(value), count: sizeCounts.get(value) ?? 0 }));
 
     return [
-      { key: "seasons" as const, title: "Stagione", options: seasons },
-      { key: "kitTypes" as const, title: "Tipo di maglia", options: kitTypes },
-      { key: "sizes" as const, title: "Taglia", options: sizes },
+      { key: "seasons" as const, title: copy.season, options: seasons },
+      { key: "kitTypes" as const, title: copy.shirtType, options: kitTypes },
+      { key: "sizes" as const, title: copy.size, options: sizes },
     ];
-  }, [countBy, facetsById]);
+  }, [countBy, facetsById, catalogue, copy]);
 
-  const sortOptions = useMemo(() => {
-    const hasPriceRange = new Set(initialProducts.map(getPrice)).size > 1;
-    return SORT_OPTIONS.filter((option) => hasPriceRange || !option.byPrice);
-  }, [initialProducts]);
+  const hasPriceRange = useMemo(
+    () => new Set(initialProducts.map(getPrice)).size > 1,
+    [initialProducts]
+  );
+  const sortOptions = SORT_OPTIONS.filter((option) => hasPriceRange || !option.byPrice);
 
   const filteredProducts = useMemo(() => {
     const result = initialProducts.filter((product) => matches(product));
@@ -291,7 +218,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       case "popular":
         return result.sort((a, b) => b.reviews - a.reviews);
       default:
-        return result.sort(compareNewestFirst);
+        return result.sort((a, b) => a.rank - b.rank);
     }
   }, [initialProducts, matches, sortBy]);
 
@@ -310,6 +237,18 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     }
     if (sort) setSortBy(sort);
   }, [facetsById]);
+
+  useLanguageTransfer("shop", { filters, sortBy, visibleCount }, draft => {
+    const { seasons, sizes, kitTypes } = draft.filters;
+    if ([seasons, sizes, kitTypes].every(list => Array.isArray(list) && list.every(v => typeof v === "string"))) {
+      // Collection and team are already restored from the URL.
+      setFilters(current => ({ ...current, seasons, sizes, kitTypes }));
+    }
+    if (sortOptions.some(option => option.value === draft.sortBy)) setSortBy(draft.sortBy);
+    if (Number.isInteger(draft.visibleCount) && draft.visibleCount > 0) {
+      setVisibleCount(Math.max(PRODUCTS_PER_LOAD, Math.min(initialProducts.length, draft.visibleCount)));
+    }
+  });
 
   // Keep the URL shareable: collection and club only, the rest is browsing state
   useEffect(() => {
@@ -368,20 +307,20 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     ...(filters.category
       ? [{ label: collections.find((c) => c.slug === filters.category)?.title ?? filters.category, remove: () => update({ category: "" }) }]
       : []),
-    ...(filters.club ? [{ label: filters.club, remove: () => update({ club: null }) }] : []),
+    ...(filters.club ? [{ label: catalogue(filters.club), remove: () => update({ club: null }) }] : []),
     ...(["seasons", "kitTypes", "sizes"] as const).flatMap((key) =>
       filters[key].map((value) => ({
-        label: key === "sizes" ? `Taglia ${value}` : facetLabel(key, value),
+        label: key === "sizes" ? `${copy.size} ${catalogue(value)}` : facetLabel(key, value),
         remove: () => toggleFacet(key, value),
       }))
     ),
   ];
   const panelFilterCount = filters.seasons.length + filters.kitTypes.length + filters.sizes.length;
-  const countLabel = `${filteredProducts.length} ${filteredProducts.length === 1 ? "prodotto" : "prodotti"}`;
+  const countLabel = `${filteredProducts.length} ${filteredProducts.length === 1 ? copy.productAlt : copy.productsAlt}`;
 
   return (
     <div>
-      <section aria-label="Collezioni" className="mb-4 sm:mb-6">
+      <section aria-label={copy.collections} className="mb-4 sm:mb-6">
         <ShopCollections
           collections={collections}
           total={collectionTotal}
@@ -391,7 +330,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       </section>
 
       {clubs.length > 0 && (
-        <section aria-label="Squadre" className="mb-4 lg:mb-8">
+        <section aria-label={copy.teams} className="mb-4 lg:mb-8">
           <ClubRail
             clubs={clubs}
             total={clubTotal}
@@ -412,7 +351,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
           <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
             <path strokeLinecap="round" d="M3 5h14M6 10h8M8.5 15h3" />
           </svg>
-          Filtri
+          {copy.filters}
           {panelFilterCount > 0 && (
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-xs font-bold text-ink">
               {panelFilterCount}
@@ -436,7 +375,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
           <div className="mb-5 hidden items-center justify-between gap-4 lg:flex">
             <p className="text-sm text-slate">
               <span className="font-semibold text-ink">{filteredProducts.length}</span>{" "}
-              {filteredProducts.length === 1 ? "prodotto" : "prodotti"}
+              {filteredProducts.length === 1 ? copy.productAlt : copy.productsAlt}
             </p>
             <SortControl options={sortOptions} value={sortBy} onChange={handleSortChange} />
           </div>
@@ -448,7 +387,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                   key={chip.label}
                   type="button"
                   onClick={chip.remove}
-                  aria-label={`Rimuovi filtro ${chip.label}`}
+                  aria-label={`${copy.removeFilter} ${chip.label}`}
                   className="inline-flex items-center gap-1.5 rounded-full bg-gray-1 py-1.5 pl-3 pr-2 text-xs font-semibold text-ink ring-1 ring-gray-3 transition-colors hover:ring-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                 >
                   {chip.label}
@@ -462,7 +401,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                 onClick={clearFilters}
                 className="px-1 text-xs font-semibold text-slate underline underline-offset-2 hover:text-ink"
               >
-                Cancella tutto
+                {copy.clearAll}
               </button>
             </div>
           )}
@@ -471,7 +410,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
           {visibleProducts.length > 0 ? (
             <>
               {/* Keeps the outline H1 > H2 > H3: product cards use H3 titles */}
-              <h2 className="sr-only">Prodotti</h2>
+              <h2 className="sr-only">{copy.products}</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                 {visibleProducts.map((product) => (
                   <ProductItem key={product.id} item={product} />
@@ -482,7 +421,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
               {filteredProducts.length > PRODUCTS_PER_LOAD && (
                 <div className="flex flex-col items-center gap-3 py-8">
                   <p className="text-[13px] text-[#475467]">
-                    Hai visto {visibleProducts.length} di {filteredProducts.length} prodotti
+                    {copy.showing} {visibleProducts.length} {copy.of} {filteredProducts.length} {copy.productsAlt}
                   </p>
                   {hasMore && (
                     <button
@@ -490,7 +429,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                       onClick={loadMore}
                       className="rounded bg-[#000] px-8 py-3 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626] focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
                     >
-                      Carica altri
+                      {copy.loadMore}
                     </button>
                   )}
                 </div>
@@ -498,13 +437,13 @@ export default function ShopContent({ initialProducts, categories }: Props) {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-4 bg-gray-1 px-6 py-16 text-center">
-              <h3 className="mb-1.5 text-[15px] font-bold text-[#000]">Nessuna maglia con questi filtri</h3>
-              <p className="mb-4 text-[13px] text-[#475467]">Togli un filtro per vedere più maglie.</p>
+              <h3 className="mb-1.5 text-[15px] font-bold text-[#000]">{copy.noShirtsMatchTheseFilters}</h3>
+              <p className="mb-4 text-[13px] text-[#475467]">{copy.removeAFilterToSeeMoreShirts}</p>
               <button
                 onClick={clearFilters}
                 className="rounded bg-[#000] px-5 py-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#dc2626]"
               >
-                Cancella filtri
+                {copy.clearFilters}
               </button>
             </div>
           )}
@@ -513,15 +452,15 @@ export default function ShopContent({ initialProducts, categories }: Props) {
 
       {/* Phones: filters in a bottom sheet */}
       {sheetOpen && (
-        <div className="fixed inset-0 z-[1000] lg:hidden" role="dialog" aria-modal="true" aria-label="Filtri">
+        <div className="fixed inset-0 z-[1000] lg:hidden" role="dialog" aria-modal="true" aria-label={copy.filters}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setSheetOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-3 px-5 py-4">
-              <h2 className="text-base font-bold text-ink">Filtri</h2>
+              <h2 className="text-base font-bold text-ink">{copy.filters}</h2>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                aria-label="Chiudi filtri"
+                aria-label={copy.closeFilters}
                 className="-mr-2 rounded-full p-2 text-slate hover:bg-gray-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -538,14 +477,14 @@ export default function ShopContent({ initialProducts, categories }: Props) {
                 onClick={() => update({ seasons: [], kitTypes: [], sizes: [] })}
                 className="rounded-full border border-gray-3 px-5 py-3 text-sm font-semibold text-ink hover:border-ink"
               >
-                Cancella
+                {copy.clear}
               </button>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 className="flex-1 rounded-full bg-ink py-3 text-sm font-bold text-white hover:bg-[#dc2626]"
               >
-                Mostra {countLabel}
+                {copy.show} {countLabel}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
+import { useLocale } from "use-intl";
+import { Link, useCopy } from "@/i18n/client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
@@ -25,6 +26,8 @@ const fieldClass =
   "mt-2 h-12 w-full border border-[#cfcfcf] bg-white px-4 text-sm text-black outline-none transition placeholder:text-[#8a8a8a] focus:border-black focus:ring-1 focus:ring-black";
 
 export default function ContactPage() {
+  const english = useLocale() === "en";
+  const copy = useCopy();
   const [status, setStatus] = useState<FormStatus>("idle");
   const [feedback, setFeedback] = useState("");
 
@@ -56,15 +59,15 @@ export default function ContactPage() {
       const data = (await response.json()) as { message?: string };
 
       if (!response.ok) {
-        throw new Error(data.message || "Non siamo riusciti a inviare il messaggio. Riprova.");
+        throw new Error((!english && data.message) || copy.weCouldnTSendYourMessagePleaseTryAgain);
       }
 
       form.reset();
       setStatus("success");
-      setFeedback("Messaggio inviato. Ti risponderemo il prima possibile.");
+      setFeedback(copy.messageSentWeLlGetBackToYouAsSoonAsPossi);
     } catch (error) {
       setStatus("error");
-      setFeedback(error instanceof Error ? error.message : "Non siamo riusciti a inviare il messaggio. Riprova.");
+      setFeedback(error instanceof Error ? error.message : copy.weCouldnTSendYourMessagePleaseTryAgain);
     }
   }
 
@@ -72,13 +75,13 @@ export default function ContactPage() {
     <main className="bg-white py-14 text-black sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="max-w-2xl border-b border-black pb-8">
-          <h1 className="font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">Contattaci</h1>
-          <p className="mt-4 text-base leading-7 text-[#555]">Domande su una maglia o il tuo ordine? Contattaci qui sotto.</p>
+          <h1 className="font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">{copy.contactUs}</h1>
+          <p className="mt-4 text-base leading-7 text-[#555]">{copy.questionsAboutAShirtOrYourOrderGetInTouc}</p>
         </header>
 
         <div className="mt-10 grid gap-14 lg:grid-cols-[280px_1fr] lg:gap-20">
-          <aside aria-label="Dettagli di contatto">
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">Dettagli di contatto</h2>
+          <aside aria-label={copy.contactDetails}>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">{copy.contactDetails}</h2>
             <ul className="mt-5 divide-y divide-[#dedede] border-y border-[#dedede]">
               {contactMethods.map((method) => (
                 <li key={method.label} className="py-5">
@@ -93,7 +96,7 @@ export default function ContactPage() {
                       </a>
                     ) : (
                       <Link
-                        href={method.href}
+                        href={english && method.label === "WhatsApp" ? "https://wa.me/447594633540?text=Hi%202TSKits!%20I%20have%20a%20question%20about%20my%20order." : method.href}
                         target="_blank"
                         rel="noreferrer"
                         className="mt-1 inline-block text-base font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"
@@ -110,31 +113,31 @@ export default function ContactPage() {
           </aside>
 
           <section aria-labelledby="contact-form-title" className="max-w-2xl">
-            <h2 id="contact-form-title" className="text-2xl font-bold tracking-[-0.02em] text-black">Invia un messaggio</h2>
+            <h2 id="contact-form-title" className="text-2xl font-bold tracking-[-0.02em] text-black">{copy.sendAMessage}</h2>
             <form onSubmit={submitContactForm} className="mt-7 space-y-5">
               <label className="block text-sm font-semibold">
-                Nome *
-                <input name="name" required autoComplete="name" placeholder="Il tuo nome" className={fieldClass} />
+                {copy.requiredName}
+                <input name="name" required autoComplete="name" placeholder={copy.yourName} className={fieldClass} />
               </label>
 
               <label className="block text-sm font-semibold">
-                Email *
-                <input name="email" required type="email" autoComplete="email" placeholder="tu@esempio.com" className={fieldClass} />
+                {copy.email}
+                <input name="email" required type="email" autoComplete="email" placeholder={copy.exampleEmail} className={fieldClass} />
               </label>
 
               <label className="block text-sm font-semibold">
-                Numero ordine <span className="font-normal text-[#777]">(opzionale)</span>
-                <input name="orderNumber" autoComplete="off" placeholder="Il tuo numero ordine" className={`${fieldClass} uppercase`} />
+                {copy.orderNumber} <span className="font-normal text-[#777]">{copy.optional}</span>
+                <input name="orderNumber" autoComplete="off" placeholder={copy.yourOrderNumber} className={`${fieldClass} uppercase`} />
               </label>
 
               <label className="block text-sm font-semibold">
-                Messaggio *
+                {copy.message}
                 <textarea
                   name="message"
                   required
                   minLength={10}
                   rows={6}
-                  placeholder="Dicci come possiamo aiutarti"
+                  placeholder={copy.howCanWeHelp}
                   className="mt-2 w-full resize-y border border-[#cfcfcf] bg-white px-4 py-3 text-sm leading-6 text-black outline-none transition placeholder:text-[#8a8a8a] focus:border-black focus:ring-1 focus:ring-black"
                 />
               </label>
@@ -148,7 +151,7 @@ export default function ContactPage() {
                 disabled={status === "sending"}
                 className="min-h-12 w-full bg-black px-7 py-3 text-sm font-bold uppercase tracking-[0.16em] text-white transition hover:bg-coral disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
-                {status === "sending" ? "Invio in corso…" : "Invia messaggio"}
+                {status === "sending" ? copy.sending : copy.sendMessage}
               </button>
 
               {feedback && (

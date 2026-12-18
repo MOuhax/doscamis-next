@@ -1,3 +1,5 @@
+import { englishTitle, productDescription } from "@/i18n/catalogue";
+import type { Locale } from "@/i18n/routes";
 import { getProductSeoDescription } from "@/lib/productSeo";
 
 type Review = {
@@ -25,6 +27,7 @@ type ProductSchemaProps = {
     reviewCount: number;
   };
   siteUrl: string;
+  locale?: Locale;
 };
 
 // Mirrors /politica-di-spedizione: free standard shipping, 6–10 business days
@@ -60,11 +63,11 @@ function plainText(html: string | null) {
   return html?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || "";
 }
 
-export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) {
+export default function ProductSchema({ product, siteUrl, locale }: ProductSchemaProps) {
   const currentPrice = product.discountedPrice ?? product.price;
   const images = product.productImages.map((img) => img.url);
   // Many imported products only have their title as description; treat short text as missing
-  const description =
+  const description = locale === "en" ? productDescription(product.title) :
     [plainText(product.shortDescription), plainText(product.description)].find(
       (text) => text.length >= 80
     ) || getProductSeoDescription(product.title, currentPrice, product.category?.slug);
@@ -78,7 +81,7 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
   const productSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.title,
+    name: locale === "en" ? englishTitle(product.title) : product.title,
     description,
     image: images.length > 0 ? images : undefined,
     sku: product.sku || product.id,
@@ -158,7 +161,7 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
       {
         "@type": "ListItem",
         position: 2,
-        name: "Prodotti",
+        name: locale === "en" ? "Products" : "Prodotti",
         item: `${siteUrl}/products`,
       },
       ...(product.category
@@ -166,13 +169,13 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
             {
               "@type": "ListItem",
               position: 3,
-              name: product.category.title,
+              name: locale === "en" ? englishTitle(product.category.title) : product.category.title,
               item: `${siteUrl}/categories/${product.category.slug}`,
             },
             {
               "@type": "ListItem",
               position: 4,
-              name: product.title,
+              name: locale === "en" ? englishTitle(product.title) : product.title,
               item: `${siteUrl}/products/${product.slug}`,
             },
           ]
@@ -180,7 +183,7 @@ export default function ProductSchema({ product, siteUrl }: ProductSchemaProps) 
             {
               "@type": "ListItem",
               position: 3,
-              name: product.title,
+              name: locale === "en" ? englishTitle(product.title) : product.title,
               item: `${siteUrl}/products/${product.slug}`,
             },
           ]),

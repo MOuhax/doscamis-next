@@ -1,3 +1,7 @@
+import { productCard } from "@/lib/productCard";
+import { languages } from "@/i18n/routes";
+import { collectionSeo } from "@/i18n/catalogue";
+import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
@@ -22,7 +26,7 @@ export async function generateStaticParams() {
 }
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale?: string; slug: string }>;
 };
 
 async function getCategory(slug: string) {
@@ -81,7 +85,8 @@ async function getCategory(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale: language } = await params;
+  const locale = language === "en" ? "en" : "it";
   const category = await prisma.category.findUnique({
     where: { slug },
     select: {
@@ -91,21 +96,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   });
 
-  if (!category) return { title: "Categoria non trovata | 2TSKits" };
+  if (!category) return { title: locale === "en" ? "Category not found | 2TSKits" : "Categoria non trovata | 2TSKits" };
 
-  const seo = getCategorySeo(
+  const seo = locale === "en" ? collectionSeo(category.title) : getCategorySeo(
     slug,
     category.title,
     category.description?.replace(/<[^>]*>/g, "").trim()
   );
   const { description } = seo;
-  const canonicalUrl = `${SITE_URL}/categories/${slug}`;
+  const italianUrl = `${SITE_URL}/categories/${slug}`;
 
+  const canonicalUrl = languages(italianUrl)[locale];
   return {
     title: `${seo.title} | 2TSKits`,
     description,
     alternates: {
       canonical: canonicalUrl,
+      languages: languages(italianUrl),
     },
     // Empty or near-empty collections would be thin pages in the index
     ...(category._count.products < MIN_INDEXABLE_PRODUCTS && {
@@ -117,7 +124,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonicalUrl,
       siteName: "2TSKits",
       type: "website",
-      locale: "it_IT",
+      locale: locale === "en" ? "en_GB" : "it_IT",
     },
     twitter: {
       card: "summary_large_image",
@@ -128,7 +135,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage({ params }: Props) {
-  const { slug } = await params;
+  const { slug, locale: language } = await params;
+  const locale = language === "en" ? "en" : "it";
+  const copy = messages[locale];
   const category = await getCategory(slug);
 
   if (!category) notFound();
@@ -142,7 +151,7 @@ export default async function CategoryPage({ params }: Props) {
       : null,
     reviews: _count.reviews,
   }));
-  const seo = getCategorySeo(
+  const seo = locale === "en" ? collectionSeo(category.title) : getCategorySeo(
     slug,
     category.title,
     category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
@@ -173,7 +182,7 @@ export default async function CategoryPage({ params }: Props) {
       <CategorySchema
         category={{ title: seo.title, slug, description: seo.description }}
         products={schemaProducts}
-        siteUrl={SITE_URL}
+        siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale}
       />
       <main className="py-6 lg:py-10">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
@@ -188,11 +197,11 @@ export default async function CategoryPage({ params }: Props) {
             )}
           </header>
 
-          <CategoryContent products={listedProducts} />
+          <CategoryContent products={listedProducts.map(productCard)} />
 
-          <ProductLinks products={products} />
+          <ProductLinks locale={locale} products={products} />
 
-          {teams.length > 1 && <TeamLinks title="Maglie per squadra" teams={teams} />}
+          {teams.length > 1 && <TeamLinks locale={locale} title={copy.shirtsByTeam} teams={teams} />}
         </div>
       </main>
     </>

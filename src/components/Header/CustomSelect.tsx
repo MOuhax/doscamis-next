@@ -1,5 +1,5 @@
 import { Category } from '@/types/category';
-import Link from 'next/link';
+import { Link } from "@/i18n/client";
 import { useEffect, useState } from 'react';
 
 const CustomSelect = () => {

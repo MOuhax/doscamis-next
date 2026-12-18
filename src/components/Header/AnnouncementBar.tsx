@@ -1,25 +1,27 @@
 "use client";
+import { Link, useCopy } from "@/i18n/client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const TIERS = ["Prendi 3 paghi 2", "Prendi 5 paghi 3", "Prendi 7 paghi 4"];
-const GIFT = "Portachiavi in regalo";
-
-const price = (
-  <span className="flex items-center gap-1.5">
-    Maglie da <span className="text-[#f5c542]">29,99 €</span>
-    <s className="font-semibold text-white/50">34,99 €</s>
-  </span>
-);
-
 // Height must match the spacer under the fixed header (h-8)
 export default function AnnouncementBar() {
+  const copy = useCopy();
+  const TIERS = [copy.get3PayFor2, copy.get5PayFor3, copy.get7PayFor4];
+
+  const GIFT = copy.freeKeyring;
+
+  const price = (
+    <span className="flex items-center gap-1.5">
+      {copy.shirtsFrom} <span className="text-[#73d5fc]">{copy.offerPrice}</span>
+      <s className="font-semibold text-white/50">{copy.regularPrice}</s>
+    </span>
+  );
+
   const { days, hours, minutes, seconds } = usePromotionCountdown();
-  const countdown = `Termina tra ${days}g ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  const countdown = `${copy.endsIn} ${days}${copy.dayAbbreviation} ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 
   // Mobile is too narrow for the whole offer, so it rotates one line at a time
   const [slide, setSlide] = useState(0);
@@ -34,10 +36,10 @@ export default function AnnouncementBar() {
   return (
     <Link
       href="/shop"
-      className="flex h-8 items-center justify-center gap-2 bg-[#b3121f] px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#8f0e19]"
+      className="flex h-8 items-center justify-center gap-2 bg-[#0f1f39] px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#172d52]"
     >
       <span>
-        Speciale <span className="text-[#f5c542]">Natale</span>
+        {copy.christmas} <span className="text-[#73d5fc]">{copy.special}</span>
       </span>
       <span aria-hidden="true" className="text-white/40">·</span>
 
@@ -48,9 +50,9 @@ export default function AnnouncementBar() {
       <span className="hidden items-center gap-2 sm:flex">
         {price}
         <span aria-hidden="true" className="text-white/40">·</span>
-        Prendi 3 paghi 2 · 5 paghi 3 · 7 paghi 4
+        {copy.offerTiers}
         <span aria-hidden="true" className="hidden text-white/40 lg:inline">·</span>
-        <span className="hidden tabular-nums text-[#f5c542] lg:inline">Fino al 31 dicembre · {countdown}</span>
+        <span className="hidden tabular-nums text-[#73d5fc] lg:inline">{copy.until31December} {countdown}</span>
       </span>
     </Link>
   );

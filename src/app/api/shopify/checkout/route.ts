@@ -25,6 +25,32 @@ const text = (value: unknown, max: number) => typeof value === "string" ? value.
 const money = (value: number) => new Prisma.Decimal(value.toFixed(2));
 class StockError extends Error {}
 
+// Shown to the shopper, so they follow the language of the checkout page.
+const errors = {
+  it: {
+    session: "Questa sessione di checkout non è valida. Aggiorna la pagina e riprova.",
+    email: "Inserisci un indirizzo email valido.",
+    items: "Il carrello è vuoto o contiene troppi articoli.",
+    used: "Questa sessione di checkout è già stata utilizzata.",
+    invalidItems: "Uno o più articoli nel carrello non sono validi.",
+    invalidPatches: "Una o più patch selezionate non sono valide.",
+    unavailable: "Un prodotto nel carrello non è più disponibile.",
+    stock: (name: string) => `${name} non ha più abbastanza disponibilità per questo ordine.`,
+    failed: "Non siamo riusciti ad avviare il checkout Shopify. Riprova.",
+  },
+  en: {
+    session: "This checkout session is invalid. Please refresh and try again.",
+    email: "Please enter a valid email address.",
+    items: "Your cart is empty or contains too many items.",
+    used: "This checkout session has already been used.",
+    invalidItems: "One or more cart items are invalid.",
+    invalidPatches: "One or more selected patches are invalid.",
+    unavailable: "A product in your cart is no longer available.",
+    stock: (name: string) => `${name} no longer has enough stock for this order.`,
+    failed: "We could not start Shopify checkout. Please try again.",
+  },
+};
+
 function requestIp(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || null;
@@ -44,8 +70,10 @@ function metaCheckoutAttributes(meta: unknown, request: NextRequest): Record<str
 }
 
 export async function POST(request: NextRequest) {
+  let copy = errors.it;
   try {
     const body = await request.json();
+    if (body.locale === "en") copy = errors.en;
     const checkoutToken = text(body.checkoutToken, 64);
     const email = text(body.email, 254).toLowerCase();
     // Kept on our Order only; never sent to Shopify.
@@ -53,13 +81,13 @@ export async function POST(request: NextRequest) {
     const rawItems: IncomingItem[] = Array.isArray(body.items) ? body.items : [];
 
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(checkoutToken)) {
-      return NextResponse.json({ error: "This checkout session is invalid. Please refresh and try again." }, { status: 400 });
+      return NextResponse.json({ error: copy.session }, { status: 400 });
     }
     if (!/^\S+@\S+\.\S+$/.test(email)) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+      return NextResponse.json({ error: copy.email }, { status: 400 });
     }
     if (rawItems.length === 0 || rawItems.length > 50) {
-      return NextResponse.json({ error: "Your cart is empty or contains too many items." }, { status: 400 });
+      return NextResponse.json({ error: copy.items }, { status: 400 });
     }
 
     // Keep checkout independent from unrelated Order fields. Selecting the full
@@ -76,7 +104,7 @@ export async function POST(request: NextRequest) {
     });
     if (existing) {
       if (existing.email !== email || existing.paymentMethod !== PaymentMethod.SHOPIFY || !existing.shopifyCheckoutUrl) {
-        return NextResponse.json({ error: "This checkout session has already been used." }, { status: 409 });
+        return NextResponse.json({ error: copy.used }, { status: 409 });
       }
       return NextResponse.json({ orderNumber: existing.orderNumber, checkoutUrl: existing.shopifyCheckoutUrl });
     }
@@ -97,7 +125,7 @@ export async function POST(request: NextRequest) {
         : [],
     }));
     if (parsedItems.some((item) => !item.cartItemId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
-      return NextResponse.json({ error: "One or more cart items are invalid." }, { status: 400 });
+      return NextResponse.json({ error: copy.invalidItems }, { status: 400 });
     }
     const patchUpsellEnabled = process.env.NEXT_PUBLIC_PATCH_UPSELL_ENABLED !== "false";
     const invalidPatches = parsedItems.some((item) =>
@@ -107,7 +135,7 @@ export async function POST(request: NextRequest) {
       || (!patchUpsellEnabled && item.patchSlugs.length > 0)
     );
     if (invalidPatches) {
-      return NextResponse.json({ error: "One or more selected patches are invalid." }, { status: 400 });
+      return NextResponse.json({ error: copy.invalidPatches }, { status: 400 });
     }
 
     const lookupIds = [...new Set(parsedItems.map((item) => item.productId || item.cartItemId))];
@@ -125,7 +153,7 @@ export async function POST(request: NextRequest) {
       products.find((product) => item.slug && product.slug === item.slug)
     );
     if (resolved.some((product) => !product)) {
-      return NextResponse.json({ error: "A product in your cart is no longer available." }, { status: 409 });
+      return NextResponse.json({ error: copy.unavailable }, { status: 409 });
     }
 
     const variantMap = getShopifyPriceVariantMap();
@@ -197,7 +225,7 @@ export async function POST(request: NextRequest) {
         });
         if (updated.count !== 1) {
           const name = products.find((product) => product.id === productId)?.title ?? "A product";
-          throw new StockError(`${name} no longer has enough stock for this order.`);
+          throw new StockError(copy.stock(name));
         }
       }
 
@@ -234,7 +262,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error && (
       error instanceof StockError || error.message.startsWith("No Shopify variant") || error.message.startsWith("SHOPIFY_")
-    ) ? error.message : "We could not start Shopify checkout. Please try again.";
+    ) ? error.message : copy.failed;
     console.error("Shopify checkout creation failed", error);
     return NextResponse.json({ error: message }, { status: error instanceof StockError ? 409 : 500 });
   }

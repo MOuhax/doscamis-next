@@ -1,6 +1,5 @@
 import { WishlistItem } from '@/types/wishlistItem';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import toast from 'react-hot-toast';
 
 // Load wishlist items from local storage if available
 let initialItemsState: WishlistItem[] = [];
@@ -29,7 +28,6 @@ export const wishlist = createSlice({
         if (typeof window !== 'undefined' && window.localStorage) {
           localStorage.setItem('wishlistItems', JSON.stringify(state.items));
         }
-        toast.error('Product removed from wishlist!');
         return;
       } else {
         state.items.push({
@@ -45,7 +43,6 @@ export const wishlist = createSlice({
         if (typeof window !== 'undefined' && window.localStorage) {
           localStorage.setItem('wishlistItems', JSON.stringify(state.items));
         }
-        toast.success('Product added to wishlist!');
       }
     },
     removeItemFromWishlist: (state, action: PayloadAction<string>) => {

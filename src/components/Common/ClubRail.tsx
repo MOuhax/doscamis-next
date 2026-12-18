@@ -1,4 +1,5 @@
 "use client";
+import { useCopy, useCatalogue } from "@/i18n/client";
 
 import Image from "next/image";
 import { getClubLogo } from "@/utils/clubs";
@@ -14,18 +15,20 @@ type Props = {
 
 // Row of club crests; swipes sideways on phones
 export default function ClubRail({ clubs, total, selected, onChange, wrapOnDesktop = true }: Props) {
+  const copy = useCopy();
+  const catalogue = useCatalogue();
   return (
     <div className="relative -mx-4 sm:mx-0">
       <div
         role="radiogroup"
-        aria-label="Squadra"
+        aria-label={copy.team}
         className={`flex snap-x scroll-px-3 gap-1 overflow-x-auto px-3 pb-1 pt-1 [scrollbar-width:none] sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden ${
           wrapOnDesktop ? "lg:flex-wrap lg:overflow-visible" : ""
         }`}
       >
         {[{ name: null, count: total }, ...clubs].map((option) => {
           const active = option.name === selected;
-          const fullName = option.name ?? "Tutte le squadre";
+          const fullName = catalogue(option.name ?? copy.allTeamsAlt);
           const logo = option.name ? getClubLogo(option.name) : undefined;
           return (
             <button
@@ -64,7 +67,7 @@ export default function ClubRail({ clubs, total, selected, onChange, wrapOnDeskt
                   active ? "font-bold text-ink" : "font-medium text-slate"
                 }`}
               >
-                {option.name ?? "Tutte"}
+                {catalogue(option.name ?? copy.all)}
               </span>
             </button>
           );

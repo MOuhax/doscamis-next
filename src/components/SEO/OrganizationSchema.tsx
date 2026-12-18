@@ -1,6 +1,7 @@
+import { englishOffer } from "@/i18n/catalogue";
 import { SITE_URL } from "@/lib/constants";
 
-export default function OrganizationSchema() {
+export default function OrganizationSchema({ english = false }: { english?: boolean }) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -13,7 +14,7 @@ export default function OrganizationSchema() {
       width: 512,
       height: 512,
     },
-    description:
+    description: english ? `Affordable club and national team football shirts. ${englishOffer}` :
       "Maglie da calcio delle migliori squadre e nazionali, di qualità e a prezzi accessibili, con spedizione gratuita in Italia.",
     foundingDate: "2023",
     sameAs: [
@@ -24,7 +25,7 @@ export default function OrganizationSchema() {
       "@type": "ContactPoint",
       contactType: "customer service",
       availableLanguage: ["Italian", "English"],
-      url: `${SITE_URL}/contact`,
+      url: `${SITE_URL}${english ? "/en" : ""}/contact`,
     },
     address: {
       "@type": "PostalAddress",
@@ -38,16 +39,16 @@ export default function OrganizationSchema() {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: "2TSKits",
-    description: "Maglie da calcio di qualità a prezzi accessibili",
+    description: english ? "Affordable football shirts" : "Maglie da calcio di qualità a prezzi accessibili",
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
-    inLanguage: "it-IT",
+    inLanguage: english ? "en-GB" : "it-IT",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/shop?search={search_term_string}`,
+        urlTemplate: `${SITE_URL}${english ? "/en" : ""}/shop?search={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },

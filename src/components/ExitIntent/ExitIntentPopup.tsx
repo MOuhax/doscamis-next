@@ -1,19 +1,25 @@
 "use client";
+import { useTranslations } from "use-intl";
+import { Link as StoreLink, usePrice, useCopy, useCatalogue } from "@/i18n/client";
+import { unprefixedPath } from "@/i18n/routes";
 
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/hooks/useCart";
-import { formatPrice } from "@/utils/formatePrice";
 import { getPromotionDiscount } from "@/lib/commerce";
 import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
-import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus, shirtsLabel } from "@/lib/blackFriday";
+import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus } from "@/lib/blackFriday";
 import { generateEventId, sendServerEvent } from "@/lib/meta-pixel";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
 const POPUP_COOLDOWN_HOURS = 24;
 
 export default function ExitIntentPopup() {
+  const copy = useCopy();
+  const t = useTranslations();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
   const [isVisible, setIsVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -31,7 +37,7 @@ export default function ExitIntentPopup() {
     if (cartCount === 0) return false;
 
     // Don't show on checkout page (they're already converting)
-    if (typeof window !== "undefined" && window.location.pathname === "/checkout") {
+    if (typeof window !== "undefined" && unprefixedPath(window.location.pathname) === "/checkout") {
       return false;
     }
 
@@ -160,7 +166,7 @@ export default function ExitIntentPopup() {
         <button
           onClick={closePopup}
           className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-700"
-          aria-label="Chiudi"
+          aria-label={copy.close}
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -175,10 +181,10 @@ export default function ExitIntentPopup() {
               <div className="mb-4 text-center">
                
                 <h2 className="text-2xl font-bold text-[#000] sm:text-3xl">
-                  Aspetta! Non andare via
+                  {copy.waitBeforeYouGo}
                 </h2>
                 <p className="mt-2 text-[#6b7280]">
-                  Hai ancora {cartCount} {cartCount === 1 ? "articolo" : "articoli"} nel carrello
+                  {copy.youStillHave} {cartCount} {cartCount === 1 ? copy.item : copy.items} {copy.inYourCart}
                 </p>
               </div>
 
@@ -200,10 +206,10 @@ export default function ExitIntentPopup() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-[#000]">
-                      {firstItem.name || firstItem.title}
+                      {catalogue(firstItem.name || firstItem.title || "")}
                     </p>
                     <p className="mt-1 text-sm text-[#6b7280]">
-                      Totale:{" "}
+                      {copy.totalAlt}{" "}
                       {discount > 0 && <span className="mr-1 line-through">{formatPrice(totalPrice)}</span>}
                       <span className="font-bold text-[#dc2626]">{formatPrice(totalPrice - discount)}</span>
                     </p>
@@ -211,16 +217,16 @@ export default function ExitIntentPopup() {
                 </div>
               )}
 
-              {/* Speciale Natale offer */}
-              <div className="mb-4 rounded-xl bg-[#b3121f] p-4 text-white">
+              {/* Saldi invernali offer */}
+              <div className="mb-4 rounded-xl border border-[#0f1f39]/25 bg-white p-4 text-[#000]">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
-                    Speciale <span className="text-[#f5c542]">Natale</span>
+                    {copy.christmas} <span className="text-[#0f1f39]">{copy.special}</span>
                   </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/70">
-                    Termina tra{" "}
-                    <span className="tabular-nums text-white">
-                      {days}g {pad(hours)}:{pad(minutes)}:{pad(seconds)}
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#000]/60">
+                    {copy.endsIn}{" "}
+                    <span className="tabular-nums text-[#0f1f39]">
+                      {days}{copy.dayAbbreviation} {pad(hours)}:{pad(minutes)}:{pad(seconds)}
                     </span>
                   </p>
                 </div>
@@ -230,29 +236,34 @@ export default function ExitIntentPopup() {
                     return (
                       <li
                         key={tier.take}
-                        className={`rounded-md px-1 py-2 text-[11px] font-bold uppercase leading-tight ${isActive ? "bg-[#f5c542] text-[#b3121f]" : "bg-white/[0.06]"}`}
+                        className={`rounded-md px-1 py-2 text-[11px] font-bold uppercase leading-tight ${isActive ? "bg-[#0f1f39] text-white" : "bg-[#0f1f39]/[0.07]"}`}
                       >
-                        Prendi {tier.take}
+                        {copy.get} {tier.take}
                         <br />
-                        <span className={isActive ? "" : "text-[#f5c542]"}>paghi {tier.pay}</span>
+                        <span className={isActive ? "" : "text-[#0f1f39]"}>{copy.payFor} {tier.pay}</span>
                       </li>
                     );
                   })}
                 </ul>
                 <p className="mt-3 text-[13px] leading-snug">
                   {discount > 0 && (
-                    <>Stai risparmiando <strong className="text-[#f5c542]">{formatPrice(discount)}</strong>. </>
+                    <>{copy.youReSaving} <strong className="text-[#0f1f39]">{formatPrice(discount)}</strong>. </>
                   )}
                   {nextTier ? (
                     <>
-                      Aggiungi ancora <strong className="text-[#f5c542]">{shirtsLabel(missing)}</strong> e ne paghi solo {nextTier.pay} su {nextTier.take}.
+                      {t.rich("nextShirtOffer", {
+                        count: missing,
+                        take: nextTier.take,
+                        pay: nextTier.pay,
+                        strong: (text) => <strong className="text-[#0f1f39]">{text}</strong>,
+                      })}
                     </>
                   ) : (
-                    <>Hai lo sconto massimo: prendi 7, paghi 4.</>
+                    <>{copy.youVeUnlockedOurBestDealGet7AndPayFor4}</>
                   )}
                 </p>
-                <p className="mt-1.5 text-[12px] text-white/70">
-                  <span aria-hidden="true">🎁</span> In regalo il portachiavi della tua squadra
+                <p className="mt-1.5 text-[12px] text-[#000]/70">
+                  <span aria-hidden="true">🎁</span> {copy.freeKeyringFeaturingYourTeam}
                 </p>
               </div>
 
@@ -260,7 +271,7 @@ export default function ExitIntentPopup() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-[#000]">
-                    Inserisci la tua email per salvare il carrello
+                    {copy.enterYourEmailToSaveYourCart}
                   </label>
                   <input
                     type="email"
@@ -275,19 +286,19 @@ export default function ExitIntentPopup() {
                   type="submit"
                   className="h-12 w-full rounded-lg bg-[#dc2626] font-semibold uppercase tracking-wider text-white transition hover:bg-[#be123c]"
                 >
-                  Salva il mio carrello
+                  {copy.saveMyCart}
                 </button>
               </form>
 
               {/* Direct checkout link */}
               <div className="mt-4 text-center">
-                <Link
+                <StoreLink
                   href="/checkout"
                   onClick={closePopup}
                   className="inline-flex items-center gap-2 font-semibold text-[#000] underline underline-offset-4 transition hover:text-[#dc2626]"
                 >
-                  Vai direttamente al checkout →
-                </Link>
+                  {copy.goStraightToCheckout}
+                </StoreLink>
               </div>
 
               {/* Trust badges */}
@@ -296,13 +307,13 @@ export default function ExitIntentPopup() {
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
-                  Pagamento sicuro
+                  {copy.securePayment}
                 </span>
                 <span className="flex items-center gap-1">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
-                  Reso entro 14 giorni
+                  {copy.label14DayReturns}
                 </span>
               </div>
             </>
@@ -310,17 +321,17 @@ export default function ExitIntentPopup() {
             /* Success state */
             <div className="py-8 text-center">
               <span className="mb-4 inline-block text-5xl">✅</span>
-              <h2 className="text-2xl font-bold text-[#000]">Carrello salvato!</h2>
+              <h2 className="text-2xl font-bold text-[#000]">{copy.cartSaved}</h2>
               <p className="mt-2 text-[#6b7280]">
-                Ti invieremo un promemoria a <strong>{email}</strong>
+                {copy.weLlSendAReminderTo} <strong>{email}</strong>
               </p>
-              <Link
+              <StoreLink
                 href="/checkout"
                 onClick={closePopup}
                 className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-[#dc2626] px-8 font-semibold text-white transition hover:bg-[#be123c]"
               >
-                Completa l&apos;ordine ora
-              </Link>
+                {copy.completeYourOrderNow}
+              </StoreLink>
             </div>
           )}
         </div>

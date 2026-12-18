@@ -1,3 +1,5 @@
+import { faqMessages } from "@/i18n/messages";
+import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import FaqPage from "@/components/Faq/FaqPage";
 import { SITE_URL } from "@/lib/constants";
@@ -8,6 +10,7 @@ export const metadata: Metadata = {
     "Domande frequenti 2TSKits: spedizione express gratuita, tempi di consegna, resi entro 14 giorni, metodi di pagamento e gestione ordini.",
   alternates: {
     canonical: `${SITE_URL}/faq`,
+    languages: languages(`${SITE_URL}/faq`),
   },
   openGraph: {
     title: "FAQ | Domande Frequenti | 2TSKits",
@@ -82,7 +85,7 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <FaqPage />
+      <FaqPage messages={faqMessages.it} />
     </>
   );
 }

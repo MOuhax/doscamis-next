@@ -1,16 +1,18 @@
-import { HeartFilledIcon, HeartIcon, HeartSolid } from "@/assets/icons";
+import { useCopy } from "@/i18n/client";
+import toast from "react-hot-toast";
+import { HeartIcon, HeartSolid } from "@/assets/icons";
 import { useAppSelector } from "@/redux/store";
-import { Product } from "@/types/product";
 import { useEffect, useState } from "react";
 import Tooltip from "../Common/Tooltip";
 
 // prop type
 type IProps = {
-  item: Product;
+  item: { id: string };
   handleItemToWishList: () => void;
 };
 
 const WishlistButton = ({ item, handleItemToWishList }: IProps) => {
+  const copy = useCopy();
   const wishlistItems = useAppSelector((state) => state.wishlistReducer.items);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -26,12 +28,17 @@ const WishlistButton = ({ item, handleItemToWishList }: IProps) => {
     (wishlistItem) => wishlistItem.id === item.id
   );
 
+  const label = isAlreadyWishListed ? copy.removeFromWishlist : copy.addToWishlist;
   return (
-    <Tooltip content="Wishlist" placement="top">
+    <Tooltip content={copy.wishlist} placement="top">
       <button
-        onClick={handleItemToWishList}
-        aria-label="button for favorite select"
-        className="flex h-8 w-8 items-center justify-center text-[#000] transition-colors duration-200 hover:text-[#dc2626]"
+        type="button"
+        onClick={() => {
+          handleItemToWishList();
+          toast.success(isAlreadyWishListed ? copy.removedFromWishlist : copy.addedToWishlist);
+        }}
+        aria-label={label}
+        className="flex h-11 w-11 items-center justify-center text-[#000] transition-colors duration-200 hover:text-[#dc2626]"
       >
         {isAlreadyWishListed ? (
           <HeartSolid />

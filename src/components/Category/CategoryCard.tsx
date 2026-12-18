@@ -1,5 +1,7 @@
+import { messages, type Locale } from "@/i18n/messages";
+import { englishTitle } from "@/i18n/catalogue";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 
 type Props = {
   category: {
@@ -22,10 +24,11 @@ const cleanText = (value: string | null) =>
     .replace(/\s+/g, " ")
     .trim();
 
-export default function CategoryCard({ category }: Props) {
+export default function CategoryCard({ category, locale = "it" }: Props & { locale?: Locale }) {
+  const copy = messages[locale];
   const categoryImage = category.image || category.img;
-  const description = cleanText(category.description);
-  const productLabel = category._count.products === 1 ? "prodotto" : "prodotti";
+  const description = locale === "en" ? null : cleanText(category.description);
+  const productLabel = category._count.products === 1 ? copy.productAlt : copy.productsAlt;
 
   return (
     <Link
@@ -40,7 +43,7 @@ export default function CategoryCard({ category }: Props) {
         {categoryImage ? (
           <Image
             src={categoryImage}
-            alt={category.title}
+            alt={locale === "en" ? englishTitle(category.title) : category.title}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-contain p-7 transition-transform duration-300 group-hover:scale-105"
@@ -55,7 +58,7 @@ export default function CategoryCard({ category }: Props) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-display text-lg font-bold leading-6 text-ink transition-colors group-hover:text-electric">
-            {category.title}
+            {locale === "en" ? englishTitle(category.title) : category.title}
           </h2>
           <span className="shrink-0 rounded-full bg-gray-2 px-2.5 py-1 text-xs font-semibold text-slate">
             {category._count.products}
@@ -70,7 +73,7 @@ export default function CategoryCard({ category }: Props) {
 
         <div className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold text-electric">
           <span>
-            Vedi {category._count.products} {productLabel}
+            {copy.view} {category._count.products} {productLabel}
           </span>
           <svg
             aria-hidden="true"

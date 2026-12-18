@@ -1,3 +1,7 @@
+import { productCard } from "@/lib/productCard";
+import { compareNewestFirst } from "@/lib/shopOrder";
+import { languages } from "@/i18n/routes";
+import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prismaDB";
 import ShopContent from "@/components/Shop/ShopContent";
@@ -13,11 +17,11 @@ export const metadata: Metadata = {
     "Tutte le maglie da calcio di 2TSKits: Serie A, Premier League, nazionali, retro, tute e completini bambino. Prezzi accessibili e spedizione gratuita in Italia.",
   alternates: {
     canonical: `${SITE_URL}/shop`,
+    languages: languages(`${SITE_URL}/shop`),
   },
   openGraph: {
     title: "Maglie da Calcio: Tutte le Squadre e Nazionali | 2TSKits",
-    description:
-      "Oltre 1000 maglie da calcio disponibili. Trova la maglia della tua squadra del cuore.",
+    description: "Oltre 1000 maglie da calcio disponibili. Trova la maglia della tua squadra del cuore.",
     url: `${SITE_URL}/shop`,
     siteName: "2TSKits",
     type: "website",
@@ -30,29 +34,24 @@ export const metadata: Metadata = {
   },
 };
 
-
 // Filters in the query string (?category=, ?squadra=, ?sort=) are applied in the browser,
 // so the page stays cacheable instead of rendering on every request
-export default async function ShopPage() {
-  // Fetch products directly (bypassing cache). The client applies the curated
-  // shop order, while this keeps the unmodified result useful as a recent-first fallback.
+export default async function ShopPage({ params }: { params: Promise<{ locale?: string }> }) {
+  const locale = (await params).locale === "en" ? "en" : "it";
+  const copy = messages[locale];
   const rawProducts = await prisma.product.findMany({
     where: { isActive: true, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
       title: true,
-      shortDescription: true,
       price: true,
       discountedPrice: true,
       slug: true,
       quantity: true,
       createdAt: true,
-      updatedAt: true,
-      tags: true,
       category: {
         select: {
-          title: true,
           slug: true,
         },
       },
@@ -65,11 +64,8 @@ export default async function ShopPage() {
         },
       },
       productImages: {
-        select: {
-          url: true,
-          alt: true,
-          order: true,
-        },
+        take: 2,
+        select: { url: true },
         orderBy: {
           order: "asc",
         },
@@ -84,29 +80,37 @@ export default async function ShopPage() {
     },
   });
 
-  const products = rawProducts.map(({ _count, ...item }) => ({
-    ...item,
-    reviews: _count.reviews,
-    price: Number(item.price),
-    discountedPrice: item.discountedPrice ? Number(item.discountedPrice) : null,
-    tags: item.tags ?? [],
+  // Compute the curated rank once per revalidation. Keep the original input
+  // order as the tie-breaker for price and popularity sorts.
+  const ranks = new Map([...rawProducts].sort(compareNewestFirst).map((product, i) => [product.id, i]));
+  const products = rawProducts.map((product) => ({
+    ...productCard({
+      ...product,
+      reviews: product._count.reviews,
+      price: Number(product.price),
+      discountedPrice: product.discountedPrice === null ? null : Number(product.discountedPrice),
+    }),
+    categorySlug: product.category?.slug ?? null,
+    rank: ranks.get(product.id)!,
+    sizes: [
+      ...new Set(
+        product.productVariants.map((v) => v.size).filter((size) => size && size.toLowerCase() !== "default"),
+      ),
+    ],
   }));
 
-  // Fetch categories directly
   const categories = await prisma.category.findMany({
     orderBy: { updatedAt: "desc" },
+    select: { slug: true, title: true },
   });
 
   return (
     <section className="py-6 font-product lg:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
         <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Maglie da calcio
+          {copy.footballShirts}
         </h1>
-        <ShopContent
-          initialProducts={products}
-          categories={categories}
-        />
+        <ShopContent initialProducts={products} categories={categories} />
       </div>
     </section>
   );

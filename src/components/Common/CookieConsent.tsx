@@ -1,7 +1,7 @@
 "use client";
+import { Link, useCopy } from "@/i18n/client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   CONSENT_EVENT,
   getConsentStatus,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/consent";
 
 export default function CookieConsent() {
+  const copy = useCopy();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -39,14 +40,12 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-live="polite"
-      aria-label="Informativa cookie"
+      aria-label={copy.cookiePolicy}
       className="fixed inset-x-0 bottom-0 z-[99999] px-3 pb-3 sm:px-6 sm:pb-5"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 border border-gray-3 bg-white px-4 py-4 shadow-3 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
         <p className="flex-1 text-xs leading-5 text-slate sm:text-[13px]">
-          Usiamo cookie tecnici e di marketing per offrirti la migliore
-          esperienza sul nostro shop. Con il tuo consenso attiviamo anche i
-          cookie di analisi.{" "}
+          {copy.weUseEssentialAndMarketingCookiesToImpro}{" "}
           <Link
             href="/privacy-policy"
             className="font-semibold text-charcoal underline underline-offset-2 hover:text-coral-dark"
@@ -60,14 +59,14 @@ export default function CookieConsent() {
             onClick={() => choose("rejected")}
             className="inline-flex flex-1 items-center justify-center border border-charcoal px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:flex-none"
           >
-            Rifiuta
+            {copy.decline}
           </button>
           <button
             type="button"
             onClick={() => choose("accepted")}
             className="inline-flex flex-1 items-center justify-center bg-coral px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-coral-dark sm:flex-none"
           >
-            Accetta
+            {copy.accept}
           </button>
         </div>
       </div>

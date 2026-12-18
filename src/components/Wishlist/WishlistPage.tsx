@@ -1,7 +1,7 @@
 "use client";
+import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useDispatch } from "react-redux";
 import {
   removeAllItemsFromWishlist,
@@ -9,7 +9,6 @@ import {
 } from "@/redux/features/wishlist-slice";
 import { AppDispatch, useAppSelector } from "@/redux/store";
 import type { WishlistItem } from "@/types/wishlistItem";
-import { formatPrice } from "@/utils/formatePrice";
 
 function HeartIcon() {
   return (
@@ -34,26 +33,30 @@ function RemoveIcon() {
 }
 
 function EmptyWishlist() {
+  const copy = useCopy();
   return (
     <section className="border border-gray-3 px-6 py-16 text-center sm:py-20">
       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#dc2626]/10 text-[#dc2626]">
         <HeartIcon />
       </div>
-      <h1 className="font-display text-2xl font-semibold text-[#000]">La tua wishlist è vuota</h1>
+      <h1 className="font-display text-2xl font-semibold text-[#000]">{copy.yourWishlistIsEmpty}</h1>
       <p className="mx-auto mt-2 max-w-md text-[#667085]">
-        Salva i prodotti che ti piacciono e torna a vederli quando vuoi.
+        {copy.saveYourFavouriteProductsAndComeBackToTh}
       </p>
       <Link
         href="/shop"
         className="mt-7 inline-flex bg-[#000] px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#dc2626]"
       >
-        Esplora prodotti
+        {copy.browseProducts}
       </Link>
     </section>
   );
 }
 
 function WishlistRow({ item }: { item: WishlistItem }) {
+  const copy = useCopy();
+  const catalogue = useCatalogue();
+  const formatPrice = usePrice();
   const dispatch = useDispatch<AppDispatch>();
   const isAvailable = item.quantity > 0;
 
@@ -63,7 +66,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         <button
           type="button"
           onClick={() => dispatch(removeItemFromWishlist(item.id))}
-          aria-label={`Rimuovi ${item.title} dalla wishlist`}
+          aria-label={`${copy.removeItem} – ${catalogue(item.title)}`}
           className="shrink-0 text-gray-6 transition-colors hover:text-[#dc2626]"
         >
           <RemoveIcon />
@@ -75,7 +78,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
         >
           <Image
             src={item.image || "/images/no-image.svg"}
-            alt={item.title}
+            alt={catalogue(item.title)}
             fill
             sizes="96px"
             className="object-contain p-1.5"
@@ -87,11 +90,11 @@ function WishlistRow({ item }: { item: WishlistItem }) {
             href={`/products/${item.slug}`}
             className="line-clamp-2 text-[15px] font-medium text-[#000] transition-colors hover:text-[#dc2626] sm:text-base"
           >
-            {item.title}
+            {catalogue(item.title)}
           </Link>
           {item.color && (
             <p className="mt-1.5 text-xs text-[#667085]">
-              Colore: <span className="text-[#475467]">{item.color}</span>
+              {copy.colour} <span className="text-[#475467]">{catalogue(item.color)}</span>
             </p>
           )}
         </div>
@@ -103,7 +106,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
         <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#667085] lg:hidden">
-          Stato
+          {copy.status}
         </span>
         <span
           className={`inline-flex items-center gap-2 text-sm font-medium ${
@@ -111,7 +114,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
           }`}
         >
           <span className={`h-2 w-2 rounded-full ${isAvailable ? "bg-green-600" : "bg-red-500"}`} />
-          {isAvailable ? "Disponibile" : "Esaurito"}
+          {isAvailable ? copy.inStock : copy.soldOut}
         </span>
       </div>
 
@@ -124,7 +127,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
               : "cursor-not-allowed bg-gray-300 text-gray-500"
           }`}
         >
-          Seleziona Taglia
+          {copy.selectSize}
         </Link>
       </div>
     </article>
@@ -132,6 +135,7 @@ function WishlistRow({ item }: { item: WishlistItem }) {
 }
 
 export default function WishlistPage() {
+  const copy = useCopy();
   const dispatch = useDispatch<AppDispatch>();
   const items = useAppSelector((state) => state.wishlistReducer.items);
 
@@ -144,12 +148,12 @@ export default function WishlistPage() {
           <section aria-labelledby="wishlist-heading">
             <div className="mb-8 flex flex-col gap-5 border-b border-gray-3 pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#dc2626]">Salvati per dopo</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#dc2626]">{copy.savedForLater}</p>
                 <h1 id="wishlist-heading" className="font-display text-3xl font-semibold text-[#000] sm:text-4xl">
-                  La mia wishlist
+                  {copy.myWishlist}
                 </h1>
                 <p className="mt-2 text-sm text-[#667085]">
-                  {items.length} {items.length === 1 ? "prodotto salvato" : "prodotti salvati"}
+                  {items.length} {items.length === 1 ? copy.savedProduct : copy.savedProducts}
                 </p>
               </div>
 
@@ -159,16 +163,16 @@ export default function WishlistPage() {
                   onClick={() => dispatch(removeAllItemsFromWishlist())}
                   className="border border-gray-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#667085] transition-colors hover:border-[#000] hover:text-[#000]"
                 >
-                  Svuota wishlist
+                  {copy.clearWishlist}
                 </button>
               </div>
             </div>
 
             <div className="hidden grid-cols-[minmax(360px,1.8fr)_0.55fr_0.58fr_0.85fr] border-b border-gray-3 pb-3.5 lg:grid">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Prodotto</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Prezzo</span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">Stato</span>
-              <span className="sr-only">Azione</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">{copy.product}</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">{copy.price}</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#000]">{copy.status}</span>
+              <span className="sr-only">{copy.action}</span>
             </div>
 
             <div>{items.map((item) => <WishlistRow key={item.id} item={item} />)}</div>
@@ -178,7 +182,7 @@ export default function WishlistPage() {
                 href="/shop"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#000] transition-colors hover:text-[#dc2626]"
               >
-                <span aria-hidden="true">←</span> Continua lo shopping
+                <span aria-hidden="true">←</span> {copy.continueShopping}
               </Link>
             </div>
           </section>

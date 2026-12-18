@@ -1,6 +1,6 @@
 # Multi-language plan (EN → ES/FR)
 
-Status: **planned — start after Black Friday 2026.**
+Status: **English storefront and checkout page implemented locally. Order emails deferred.**
 Written 2026-11-25.
 
 ## Why
@@ -18,7 +18,22 @@ Written 2026-11-25.
 4. **No automatic IP/geo redirects.** They can block Googlebot from seeing language versions. Use a language switcher plus an optional "View this site in English?" banner.
 5. Keep the copy rules: no "replica" / "ufficiali" wording in any language (see project memory).
 
-## Current state (what has to change)
+## English storefront implementation (2026-12-16)
+
+- Italian URLs remain unprefixed. The English routes in `src/app/[locale]` use the same slugs and share the storefront components. Only English is enabled in this segment. The blog stays Italian-only.
+- Keep the keys paired under `src/i18n/messages`. Only shared client copy belongs in `it.json` and `en.json`. Use `server.it.json` and `server.en.json` for server-rendered text, including long policies. The FAQ pages pass `faq.it.json` or `faq.en.json` to the interactive FAQ. Server components read `messages[locale]`. Client components use `useCopy()` for plain text and `useTranslations()` for messages with variable word order and plurals.
+- The header and footer list languages by their native names. Explicit links always win. The Italian homepage can suggest English if the shopper selected it previously or uses an English browser. Dismissing the suggestion saves Italian. Neither choice redirects the shopper.
+- Switching languages loads the equivalent document with its own HTML language. The link keeps the query string and fragment. On ordinary same-tab switches, `src/i18n/transfer.ts` saves filters, sort order, list length or a product draft and scroll position in session storage. The destination consumes the draft once and ignores drafts older than 60 seconds. Keep personalisation out of URLs. Without storage the links still work.
+- Keep listing payloads compact with `src/lib/productCard.ts`. Send the images, sizes and fields needed by cards and filters. Keep full galleries and variant records on the product page.
+- Use the storefront Link from `src/i18n/client.tsx` for internal navigation. Add new translated paths to the allowlist in `src/i18n/routes.ts` and include both languages in metadata and the sitemap. Checkout page links are localized; never change the Shopify redirect URL.
+- Catalogue display names use reviewed translations in `src/i18n/messages/catalogue.en.json`, then football terminology rules in `src/i18n/catalogue.ts`. Source titles and filter values remain unchanged. English SEO descriptions are generated. Database translation tables and full translations of free-form descriptions remain open.
+- Preview all active product and category names with `npx ts-node --transpile-only --compiler-options '{"module":"CommonJS","moduleResolution":"node"}' scripts/preview-english-catalogue.ts`. The script only reads catalogue records.
+- English search falls back to the current Algolia index. To use a dedicated index, set `NEXT_PUBLIC_ALGOLIA_INDEX_EN` to a separate name and run `npm run algolia:reindex -- --en` before deploying the configured build. The command replaces the contents of that index. The existing Italian index name stays unchanged.
+- With a local production server running, use `node scripts/check-storefront-locales.mjs 3000` to check dictionary keys, offer plurals, listing data, language links, sitemap coverage, navigation, and static and dynamic page pairs.
+- For a browser regression check, switch languages after filtering by team and size, sorting and loading more products. Repeat with a personalised shirt and verify the size, name, number, patches, quantity and cart. Check the menu using Escape and a 320 px viewport.
+- For Spanish, add the locale and region in `src/i18n/routes.ts`, register all three dictionaries in `messages.ts`, review catalogue terms, search, date and price formatting and replace remaining language-specific branches. Extend the page-pair checks before enabling Spanish links. Prisma title standardisation is a separate follow-up.
+
+## Original Italian site inventory
 
 | Area | Today | Location |
 |---|---|---|
@@ -49,23 +64,23 @@ Files with hard-coded Italian UI text (starting list; grep for more):
 ## Phases
 
 ### Phase 1: i18n foundation + English
-- [ ] Add an i18n library (recommended: `next-intl`, which works with the App Router) and a `[locale]` route segment, with `it` as the default and no prefix.
-- [ ] Set `<html lang>` per locale.
-- [ ] Add a language switcher in the header/footer.
-- [ ] Add `alternates.languages` (hreflang `it`, `en`, `x-default`) to every page's metadata.
-- [ ] Add hreflang alternates to the sitemap.
-- [ ] Decide on EN URL slugs for static pages (e.g. `/en/about`, `/en/shipping-policy`, `/en/returns`), or keep the Italian slugs under `/en/` for simplicity.
+- [x] Add an i18n library (`use-intl`) and a `[locale]` route segment, with `it` as the default and no prefix.
+- [x] Set `<html lang>` per locale.
+- [x] Add a language switcher in the header/footer.
+- [x] Add `alternates.languages` (hreflang `it`, `en`, `x-default`) to every page's metadata.
+- [x] Add hreflang alternates to the sitemap.
+- [x] Decide on EN URL slugs for static pages (e.g. `/en/about`, `/en/shipping-policy`, `/en/returns`), or keep the Italian slugs under `/en/` for simplicity.
 
 ### Phase 2: static UI text
 - [ ] Move all hard-coded strings into `messages/it.json` and `messages/en.json`.
-- [ ] Translate the static pages: FAQ, shipping, returns, privacy, GDPR, about, contact.
-- [ ] Translate the exit-intent popup, cart sidebar, free-shirt progress message and Black Friday banners.
+- [x] Translate the static pages: FAQ, shipping, returns, privacy, GDPR, about, contact.
+- [x] Translate the exit-intent popup, cart sidebar, free-shirt progress message and Black Friday banners.
 
 ### Phase 3: database content
 - [ ] Add translation storage, either a `ProductTranslation` / `CategoryTranslation` table (locale, title, description, slug?) or JSON columns. A translation table is recommended so ES/FR plug in the same way.
 - [ ] Write a script that machine-translates all products/categories. Manually review the best sellers.
 - [ ] Generate localized SEO titles/meta in `productSeo.ts` / `categorySeo.ts`.
-- [ ] Translate the most important blog posts, or exclude the blog from `/en/` at first.
+- [x] Translate the most important blog posts, or exclude the blog from `/en/` at first.
 
 ### Phase 4: search + emails
 - [ ] Create one Algolia index per locale (`products_it`, `products_en`) and update the reindex script.
@@ -73,8 +88,9 @@ Files with hard-coded Italian UI text (starting list; grep for more):
 
 ### Phase 5: checkout ⚠️ PROTECTED
 - Checkout changes need **explicit approval** (see `AGENTS.md`).
-- Scope to propose: translate checkout UI labels, pass the locale to the payment provider/Shopify checkout, and store the order locale.
-- Describe the exact change and get approval before editing anything.
+- [x] Checkout UI labels translated; `/en/checkout` added (noindex). API error messages follow the page language (approved 2026-12-18).
+- Shopify redirect URL left unchanged on purpose (no `locale` param, no locale attribute). The Shopify-hosted checkout shows the store's default language.
+- [ ] Store the order locale (needs a Prisma column; do it with Phase 4 emails, with new approval).
 
 ### Phase 6: Spanish + French
 - [ ] Add `es` and `fr` message files and DB translations.

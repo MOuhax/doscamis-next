@@ -1,4 +1,5 @@
 "use client";
+import { usePrice, useCopy, useCatalogue } from "@/i18n/client";
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
 import { useModalContext } from "@/app/context/QuickViewModalContext";
 import {
@@ -12,7 +13,6 @@ import {
 import { updateproductDetails } from "@/redux/features/product-details";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import { AppDispatch, useAppSelector } from "@/redux/store";
-import { formatPrice } from "@/utils/formatePrice";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -22,6 +22,9 @@ import ReviewStar from "../Shop/ReviewStar";
 import { trackEvent } from "@/lib/meta-pixel";
 
 const QuickViewModal = () => {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
   const { isModalOpen, closeModal } = useModalContext();
   const { openPreviewModal } = usePreviewSlider();
   const [quantity, setQuantity] = useState(1);
@@ -87,10 +90,10 @@ const QuickViewModal = () => {
         quantity,
       });
 
-      toast.success("Prodotto aggiunto al carrello!");
+      toast.success(copy.productAddedToYourCart);
       closeModal();
     } else {
-      toast.error("Prodotto esaurito!");
+      toast.error(copy.productSoldOut);
     }
   };
 
@@ -110,6 +113,7 @@ const QuickViewModal = () => {
         color: defaultVariant?.color ? defaultVariant.color : "",
       })
     );
+    toast.success(copy.addedToWishlist);
   };
   const isAlreadyInWishlist = useAppSelector((state) =>
     state.wishlistReducer.items?.some((item) => item.id === product.id)
@@ -174,7 +178,7 @@ const QuickViewModal = () => {
                 onClick={() => closeModal()}
                 className="absolute top-0 right-0 flex items-center justify-center duration-150 ease-in rounded-full sm:top-6 sm:right-6 text-body hover:text-dark"
               >
-                <span className="sr-only">Chiudi</span>
+                <span className="sr-only">{copy.close}</span>
                 <CloseLine />
               </button>
 
@@ -236,12 +240,12 @@ const QuickViewModal = () => {
                     )}
 
                   <h3 className="mb-4 text-xl font-semibold xl:text-heading-5 text-dark">
-                    {product.title}
+                    {catalogue(product.title)}
                   </h3>
 
                   <div className="flex flex-wrap items-center gap-5 mb-6">
                     {loading ? (
-                      <p>Caricamento...</p>
+                      <p>{copy.loading}</p>
                     ) : (
                       <div className="flex items-center gap-1.5">
                         {/* <!-- stars --> */}
@@ -249,7 +253,7 @@ const QuickViewModal = () => {
                         <span>
                           <span className="text-dark-2">
                             {" "}
-                            ( {totalRating} recensioni )
+                            ( {totalRating} {copy.reviews}
                           </span>
                         </span>
                       </div>
@@ -259,12 +263,12 @@ const QuickViewModal = () => {
                       {product.quantity > 0 ? (
                         <>
                           <CircleCheckIcon className="fill-green" />
-                          <span className="text-dark"> Disponibile </span>
+                          <span className="text-dark"> {copy.inStock} </span>
                         </>
                       ) : (
                         <>
                           <CircleCheckIcon className="fill-red" />
-                          <span className="text-body"> Esaurito </span>
+                          <span className="text-body"> {copy.soldOut} </span>
                         </>
                       )}
                     </div>
@@ -277,7 +281,7 @@ const QuickViewModal = () => {
                   <div className="flex flex-wrap justify-between gap-5 mt-6 mb-7.5">
                     <div>
                       <h4 className="font-medium text-base text-dark-2 mb-3.5">
-                        Prezzo
+                        {copy.price}
                       </h4>
 
                       <span className="flex items-center gap-2">
@@ -297,7 +301,7 @@ const QuickViewModal = () => {
 
                     <div>
                       <h4 className="font-medium text-base text-dark-3 mb-3.5">
-                        Quantità
+                        {copy.quantity}
                       </h4>
 
                       <div className="flex items-center gap-3">
@@ -305,7 +309,7 @@ const QuickViewModal = () => {
                           onClick={() => setQuantity(quantity + 1)}
                           className="flex items-center justify-center w-10 h-10 duration-200 ease-out rounded-lg bg-gray-2 text-dark hover:text-blue"
                         >
-                          <span className="sr-only">Aumenta quantità</span>
+                          <span className="sr-only">{copy.increaseQuantity}</span>
                           <PlusIcon />
                         </button>
 
@@ -323,7 +327,7 @@ const QuickViewModal = () => {
                           className="flex items-center justify-center w-10 h-10 duration-200 ease-out rounded-lg bg-gray-2 text-dark hover:text-blue"
                           disabled={quantity <= 1}
                         >
-                          <span className="sr-only">Riduci quantità</span>
+                          <span className="sr-only">{copy.decreaseQuantity}</span>
                           <MinusIcon />
                         </button>
                       </div>
@@ -336,7 +340,7 @@ const QuickViewModal = () => {
                       onClick={() => handleAddToCart()}
                       className="inline-flex py-3 font-medium text-white duration-200 ease-out rounded-lg bg-blue px-7 hover:bg-blue-dark"
                     >
-                      {product.quantity > 0 ? "Aggiungi al carrello" : "Esaurito"}
+                      {product.quantity > 0 ? copy.addToCart : copy.soldOut}
                     </button>
 
                     <button
@@ -346,8 +350,8 @@ const QuickViewModal = () => {
                     >
                       <HeartIcon />
                       {isAlreadyInWishlist
-                        ? "Nella wishlist"
-                        : "Aggiungi alla wishlist"}
+                        ? copy.onYourWishlist
+                        : copy.addToWishlist}
                     </button>
                   </div>
                 </div>

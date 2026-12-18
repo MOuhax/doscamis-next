@@ -1,8 +1,8 @@
 "use client";
+import { usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import Image from "next/image";
 import { useId, useMemo, useState } from "react";
-import { formatPrice } from "@/utils/formatePrice";
 import {
   MAX_PATCHES_PER_ITEM,
   PATCH_CATEGORIES,
@@ -28,13 +28,15 @@ type PatchTileProps = {
 };
 
 function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
+  const catalogue = useCatalogue();
+  const formatPrice = usePrice();
   return (
     <button
       type="button"
       onClick={() => onToggle(patch)}
       disabled={disabled}
       aria-pressed={isSelected}
-      aria-label={`${patch.label}, ${formatPrice(PATCH_PRICE)}`}
+      aria-label={`${catalogue(patch.label)}, ${formatPrice(PATCH_PRICE)}`}
       className={`group/tile relative flex flex-col rounded-lg border bg-white p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000] disabled:cursor-not-allowed disabled:opacity-40 ${
         isSelected ? "border-[#dc2626] bg-[#fff1f2]" : "border-[#eaecf0] hover:border-[#98a2b3]"
       }`}
@@ -56,7 +58,7 @@ function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
         />
       </span>
       <span className="mt-1.5 line-clamp-2 min-h-[2.4em] px-0.5 text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.02em] text-[#344054]">
-        {patch.label}
+        {catalogue(patch.label)}
       </span>
       <span
         aria-hidden="true"
@@ -73,6 +75,9 @@ function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
 }
 
 export default function PatchSelector({ productTitle, categoryTitle, selected, onChange }: PatchSelectorProps) {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
   const baseId = useId();
   const suggestions = useMemo(() => getSuggestedPatches(productTitle, categoryTitle), [productTitle, categoryTitle]);
   const suggestedSlugs = new Set(suggestions.map((patch) => patch.slug));
@@ -118,9 +123,9 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
           <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
             Patch
           </h2>
-          <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} cad.</span>
+          <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} {copy.each}</span>
         </div>
-        <p className="mt-1 text-[13px] text-[#667085]">Consigliate per questa maglia. Tocca per aggiungere.</p>
+        <p className="mt-1 text-[13px] text-[#667085]">{copy.recommendedForThisShirtTapToAdd}</p>
 
         <div className="mt-3 grid grid-cols-4 gap-2">{suggestions.map(renderTile)}</div>
 
@@ -135,23 +140,23 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
             </div>
             <p className="min-w-0 flex-1 text-[12px] leading-tight">
               <span className="font-bold">
-                {selected.length} {selected.length === 1 ? "patch aggiunta" : "patch aggiunte"}
+                {selected.length} {selected.length === 1 ? copy.patchAdded : copy.patchesAdded}
               </span>
-              <span className="text-white/70"> · +{formatPrice(selected.length * PATCH_PRICE)} a maglia</span>
+              <span className="text-white/70"> · +{formatPrice(selected.length * PATCH_PRICE)} {copy.perShirt}</span>
             </p>
             <button
               type="button"
               onClick={() => onChange([])}
               className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.04em] text-white/80 underline decoration-1 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Rimuovi tutte
+              {copy.removeAll}
             </button>
           </div>
         )}
 
         {limitReached && (
           <p className="mt-2 text-[12px] font-medium text-[#b42318]">
-            Massimo {MAX_PATCHES_PER_ITEM} patch per maglia. Rimuovine una per aggiungerne un&apos;altra.
+            {copy.upTo} {MAX_PATCHES_PER_ITEM} {copy.patchesPerShirtRemoveOneToAddAnother}
           </p>
         )}
 
@@ -162,7 +167,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
           aria-controls={catalogId}
           className="mt-3 flex w-full items-center justify-between border-t border-dashed border-[#d0d5dd] pt-3 text-[12px] font-bold uppercase tracking-[0.06em] text-[#000] hover:text-[#dc2626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000]"
         >
-          {catalogOpen ? "Nascondi il catalogo" : `Vedi tutte le patch (${TOTAL_PATCHES})`}
+          {catalogOpen ? copy.hideCatalogue : `${copy.viewAllPatches} (${TOTAL_PATCHES})`}
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -179,7 +184,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
           <div id={catalogId} className="mt-3">
             <div
               role="tablist"
-              aria-label="Categorie di patch"
+              aria-label={copy.patchCategories}
               className="-mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 [&::-webkit-scrollbar]:hidden"
             >
               {PATCH_CATEGORIES.map((item, index) => {
@@ -187,7 +192,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
                 const selectedInCategory = item.patches.filter((patch) => selectedSlugs.has(patch.slug)).length;
                 return (
                   <button
-                    key={item.title}
+                    key={catalogue(item.title)}
                     type="button"
                     role="tab"
                     id={`${baseId}-tab-${index}`}
@@ -200,7 +205,7 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
                         : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
                     }`}
                   >
-                    {item.title}
+                    {catalogue(item.title)}
                     {selectedInCategory > 0 && (
                       <span
                         className={`flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 ${

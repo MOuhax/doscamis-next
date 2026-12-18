@@ -1,3 +1,4 @@
+import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import ContactPage from "@/components/Contact/ContactPage";
 import { SITE_URL } from "@/lib/constants";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
     "Contatta il team 2TSKits per assistenza su ordini, consegne, resi o domande sui prodotti. Rispondiamo entro 24 ore.",
   alternates: {
     canonical: `${SITE_URL}/contact`,
+    languages: languages(`${SITE_URL}/contact`),
   },
   openGraph: {
     title: "Contattaci | 2TSKits",

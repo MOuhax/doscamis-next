@@ -1,34 +1,30 @@
 "use client";
+import { useLocale } from "use-intl";
+
 import Image from "next/image";
-import Link from "next/link";
+import LanguageSwitch from "@/i18n/LanguageSwitch";
+import { Link, useCopy } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
-import { menuData } from "./menuData";
+import { getMenuData } from "./menuData";
 import MobileMenu from "./MobileMenu";
 import DesktopMenu from "./DesktopMenu";
-import SearchModal from "./SearchModal";
-import {
-  SearchIcon,
-  HeartIcon,
-  CartIcon,
-  MenuIcon,
-  CloseIcon,
-} from "./icons";
-import { HeaderSetting } from "@prisma/client";
+import dynamic from "next/dynamic";
+import { SearchIcon, HeartIcon, CartIcon, MenuIcon, CloseIcon } from "./icons";
 import { useAppSelector } from "@/redux/store";
 import AnnouncementBar from "./AnnouncementBar";
 
-type IProps = {
-  headerData?: HeaderSetting | null;
-};
+const SearchModal = dynamic(() => import("./SearchModal"));
 
-const MainHeader = ({ headerData }: IProps) => {
+const MainHeader = () => {
+  const copy = useCopy();
+  const locale = useLocale();
+  const menuData = getMenuData(copy).filter((item) => item.path !== "/blog" || locale === "it");
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const { handleCartClick, cartCount, totalPrice } = useCart();
-  const wishlistCount = useAppSelector((state) => state.wishlistReducer).items
-    ?.length;
+  const { handleCartClick, cartCount } = useCart();
+  const wishlistCount = useAppSelector((state) => state.wishlistReducer).items?.length;
 
   const handleOpenCartModal = () => {
     handleCartClick();
@@ -53,7 +49,7 @@ const MainHeader = ({ headerData }: IProps) => {
   // Close mobile menu when screen size changes to desktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
+      if (window.innerWidth >= 1280) {
         setNavigationOpen(false);
       }
     };
@@ -67,14 +63,15 @@ const MainHeader = ({ headerData }: IProps) => {
   return (
     <>
       <header
-        className={`fixed left-0 top-0 w-full z-50 bg-white transition-all  ease-in-out duration-300 ${stickyMenu && "shadow-sm"
-          }`}
+        className={`fixed left-0 top-0 w-full z-50 bg-white transition-all  ease-in-out duration-300 ${
+          stickyMenu && "shadow-sm"
+        }`}
       >
         <AnnouncementBar />
 
         {/* Main Header */}
         <div className="px-4 mx-auto max-w-7xl sm:px-4 lg:px-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Logo */}
             <div className="shrink-0">
               <Link className="relative block py-2" href="/">
@@ -100,16 +97,17 @@ const MainHeader = ({ headerData }: IProps) => {
             </div>
 
             {/* Desktop Menu - Center */}
-            <div className="hidden lg:flex flex-1 justify-center">
+            <div className="hidden xl:flex flex-1 justify-center">
               <DesktopMenu menuData={menuData} stickyMenu={stickyMenu} />
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2 min-[360px]:gap-3 shrink-0">
+              <LanguageSwitch />
               <button
                 className="transition hover:text-[#dc2626] focus:outline-none"
                 onClick={() => setSearchModalOpen(true)}
-                aria-label="Cerca"
+                aria-label={copy.search}
               >
                 <SearchIcon />
               </button>
@@ -117,7 +115,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <Link
                 href="/wishlist"
                 className="relative text-gray-700 transition hover:text-[#dc2626] focus:outline-none"
-                aria-label="Lista desideri"
+                aria-label={copy.wishlist}
               >
                 <HeartIcon />
                 <span className="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-white bg-red-600 text-[10px] font-normal rounded-full inline-flex items-center justify-center">
@@ -128,7 +126,7 @@ const MainHeader = ({ headerData }: IProps) => {
               <button
                 className="relative text-gray-700 transition hover:text-[#dc2626] focus:outline-none"
                 onClick={handleOpenCartModal}
-                aria-label="Carrello"
+                aria-label={copy.cart}
               >
                 <CartIcon />
                 <span className="absolute -top-1.5 -right-1.5 w-[18px] h-[18px] text-white bg-red-600 text-[10px] font-normal rounded-full inline-flex items-center justify-center">
@@ -138,9 +136,9 @@ const MainHeader = ({ headerData }: IProps) => {
 
               {/* Mobile Menu Toggle */}
               <button
-                className="ml-2 -mr-2 flex items-center justify-center p-2 border-l border-gray-3 transition lg:hidden focus:outline-none"
+                className="ml-2 -mr-2 flex items-center justify-center p-2 border-l border-gray-3 transition xl:hidden focus:outline-none"
                 onClick={() => setNavigationOpen(!navigationOpen)}
-                aria-label={navigationOpen ? "Chiudi menu" : "Apri menu"}
+                aria-label={navigationOpen ? copy.closeMenu : copy.openMenu}
               >
                 {navigationOpen ? <CloseIcon /> : <MenuIcon />}
               </button>
@@ -153,15 +151,8 @@ const MainHeader = ({ headerData }: IProps) => {
 
       {/* Mobile Menu - Offcanvas */}
 
-      <MobileMenu
-        isOpen={navigationOpen}
-        onClose={() => setNavigationOpen(false)}
-        menuData={menuData}
-      />
-      <SearchModal
-        isOpen={searchModalOpen}
-        onClose={() => setSearchModalOpen(false)}
-      />
+      <MobileMenu isOpen={navigationOpen} onClose={() => setNavigationOpen(false)} menuData={menuData} />
+      {searchModalOpen && <SearchModal isOpen onClose={() => setSearchModalOpen(false)} />}
     </>
   );
 };

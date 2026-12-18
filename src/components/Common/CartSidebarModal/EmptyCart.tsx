@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { Link, useCopy } from "@/i18n/client";
 import { useCart } from "@/hooks/useCart";
 
 const EmptyCart = () => {
+  const copy = useCopy();
   const { handleCartClick } = useCart();
 
   return (
@@ -14,11 +15,11 @@ const EmptyCart = () => {
       </div>
 
       <h3 className="mb-2 text-lg font-semibold font-display text-ink">
-        Il tuo carrello è vuoto
+        {copy.yourCartIsEmpty}
       </h3>
 
       <p className="mb-8 text-sm text-slate">
-        Non hai ancora aggiunto nessun prodotto
+        {copy.youHavenTAddedAnythingYet}
       </p>
 
       <Link
@@ -26,7 +27,7 @@ const EmptyCart = () => {
         href="/shop"
         className="inline-flex items-center gap-2 px-8 py-3 text-sm font-semibold text-white transition-all duration-200 rounded-full bg-coral hover:bg-coral-dark"
       >
-        Inizia lo shopping
+        {copy.startShopping}
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
         </svg>

@@ -1,10 +1,10 @@
 "use client";
+import { Link as StoreLink, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/hooks/useCart";
 import type { CartItem } from "@/redux/features/cart-slice";
-import { formatPrice } from "@/utils/formatePrice";
 import { getPatchAddonTotal, getPromotionDiscount, getShirtSubtotal } from "@/lib/commerce";
 
 const paymentMethods = [
@@ -24,17 +24,21 @@ function RemoveIcon() {
 }
 
 // Kids sizes mapping for display
-const KIDS_SIZE_LABELS: Record<string, string> = {
-  "16": "16 (3/4 ANNI)",
-  "18": "18 (4/5 ANNI)",
-  "20": "20 (5/6 ANNI)",
-  "22": "22 (6/7 ANNI)",
-  "24": "24 (7/8 ANNI)",
-  "26": "26 (8/9 ANNI)",
-  "28": "28 (10/13 ANNI)",
-};
 
 function CartRow({ item }: { item: CartItem }) {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
+  const KIDS_SIZE_LABELS: Record<string, string> = {
+    "16": copy.label1634YEARS,
+    "18": copy.label1845YEARS,
+    "20": copy.label2056YEARS,
+    "22": copy.label2267YEARS,
+    "24": copy.label2478YEARS,
+    "26": copy.label2689YEARS,
+    "28": copy.label281013YEARS,
+  };
+
   const { removeItem, incrementItem, decrementItem } = useCart();
   const canIncrement =
     typeof item.availableQuantity !== "number" ||
@@ -58,46 +62,46 @@ function CartRow({ item }: { item: CartItem }) {
           <RemoveIcon />
         </button>
 
-        <Link
+        <StoreLink
           href={item.slug ? `/products/${item.slug}` : "/shop"}
           className="relative h-20 w-[68px] shrink-0 overflow-hidden bg-gray-1 sm:h-[92px] sm:w-20"
         >
-          <Image src={image} alt={item.name} fill sizes="96px" className="object-contain p-1.5" />
-        </Link>
+          <Image src={image} alt={catalogue(item.name || "")} fill sizes="96px" className="object-contain p-1.5" />
+        </StoreLink>
 
         <div className="min-w-0">
-          <Link
+          <StoreLink
             href={item.slug ? `/products/${item.slug}` : "/shop"}
             className="line-clamp-2 text-[15px] font-medium text-charcoal transition-colors hover:text-coral sm:text-base"
           >
-            {item.name || item.title}
-            {formattedSize ? ` - ${formattedSize}` : ""}
-          </Link>
+            {catalogue(item.name || item.title || "")}
+            {formattedSize ? ` - ${catalogue(formattedSize)}` : ""}
+          </StoreLink>
           {item.color && (
             <p className="mt-1.5 text-xs text-gray-5">
-              Colore: <span className="text-gray-6">{item.color}</span>
+              {copy.colour} <span className="text-gray-6">{catalogue(item.color)}</span>
             </p>
           )}
           {formattedSize && (
             <p className="mt-0.5 text-xs text-gray-5">
-              Taglia: <span className="text-gray-6">{formattedSize}</span>
+              {copy.sizeAlt} <span className="text-gray-6">{catalogue(formattedSize)}</span>
             </p>
           )}
           {/* Customization (name/number) */}
           {item.attribute?.name && (
             <p className="mt-0.5 text-xs text-gray-5">
-              Nome: <span className="text-gray-6 font-medium">{item.attribute.name}</span>
+              {copy.customNameLabel} <span className="text-gray-6 font-medium">{item.attribute.name}</span>
             </p>
           )}
           {item.attribute?.number && (
             <p className="mt-0.5 text-xs text-gray-5">
-              Numero: <span className="text-gray-6 font-medium">{item.attribute.number}</span>
+              {copy.numberAlt} <span className="text-gray-6 font-medium">{item.attribute.number}</span>
             </p>
           )}
           {item.patches && item.patches.length > 0 && (
             <div className="mt-1.5 rounded border border-coral/20 bg-coral/5 px-2.5 py-2 text-xs leading-5 text-gray-6">
-              <p><span className="font-semibold text-charcoal">Patch Add-on:</span> {item.patches.map((patch) => patch.label).join(", ")}</p>
-              <p className="font-medium text-coral">+{formatPrice(patchPrice)} per maglia</p>
+              <p><span className="font-semibold text-charcoal">Patch Add-on:</span> {item.patches.map((patch) => catalogue(patch.label)).join(", ")}</p>
+              <p className="font-medium text-coral">+{formatPrice(patchPrice)} {copy.perShirtAlt}</p>
             </div>
           )}
         </div>
@@ -110,7 +114,7 @@ function CartRow({ item }: { item: CartItem }) {
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
         <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
-          Quantità
+          {copy.quantity}
         </span>
         <div className="grid h-16 w-[104px] grid-cols-[1fr_34px] border border-gray-3 bg-white">
           <span className="row-span-2 flex items-center justify-center text-base text-gray-6">
@@ -139,7 +143,7 @@ function CartRow({ item }: { item: CartItem }) {
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:block lg:pl-0 lg:text-right">
         <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gray-6 lg:hidden">
-          Subtotale
+          {copy.subtotal}
         </span>
         <p className="text-base font-semibold text-coral">
           {formatPrice(item.price * item.quantity)}
@@ -150,6 +154,7 @@ function CartRow({ item }: { item: CartItem }) {
 }
 
 function EmptyCart() {
+  const copy = useCopy();
   return (
     <div className="border border-gray-3 px-6 py-16 text-center">
       <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-coral/10 text-coral">
@@ -159,16 +164,18 @@ function EmptyCart() {
           <circle cx="17" cy="20" r="1" fill="currentColor" />
         </svg>
       </div>
-      <h2 className="font-display text-2xl font-semibold text-charcoal">Il tuo carrello è vuoto</h2>
-      <p className="mx-auto mt-2 max-w-sm text-gray-6">Aggiungi i tuoi preferiti e appariranno qui.</p>
-      <Link href="/shop" className="mt-7 inline-flex bg-coral px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-coral-dark">
-        Continua lo shopping
-      </Link>
+      <h2 className="font-display text-2xl font-semibold text-charcoal">{copy.yourCartIsEmpty}</h2>
+      <p className="mx-auto mt-2 max-w-sm text-gray-6">{copy.addYourFavouritesToSeeThemHere}</p>
+      <StoreLink href="/shop" className="mt-7 inline-flex bg-coral px-9 py-4 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-coral-dark">
+        {copy.continueShopping}
+      </StoreLink>
     </div>
   );
 }
 
 export default function CartPage() {
+  const copy = useCopy();
+  const formatPrice = usePrice();
   const { cartDetails, totalPrice, cartCount } = useCart();
   const items = Object.values(cartDetails ?? {});
   const discount = getPromotionDiscount(items);
@@ -185,12 +192,12 @@ export default function CartPage() {
           <>
             <div className="grid gap-8 xl:grid-cols-[minmax(0,2.05fr)_minmax(370px,1fr)] xl:gap-10">
               <section aria-labelledby="cart-items-heading">
-                <h1 id="cart-items-heading" className="sr-only">Carrello</h1>
+                <h1 id="cart-items-heading" className="sr-only">{copy.cart}</h1>
                 <div className="hidden grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] border-b border-gray-3 pb-3.5 lg:grid">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Prodotto</span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Prezzo</span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Quantità</span>
-                  <span className="text-right text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">Subtotale</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">{copy.product}</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">{copy.price}</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">{copy.quantity}</span>
+                  <span className="text-right text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">{copy.subtotal}</span>
                 </div>
 
                 <div>
@@ -199,19 +206,19 @@ export default function CartPage() {
 
                 <div className="mt-8 flex justify-end">
                   <button disabled className="border border-gray-3 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-gray-4 disabled:cursor-not-allowed">
-                    Aggiorna carrello
+                    {copy.updateCart}
                   </button>
                 </div>
               </section>
 
               <aside className="self-start border-[3px] border-gray-3 p-6 sm:p-8" aria-labelledby="cart-total-heading">
                 <h2 id="cart-total-heading" className="font-display text-lg font-semibold uppercase tracking-[0.14em] text-charcoal sm:text-xl">
-                  Totale carrello
+                  {copy.cartTotal}
                 </h2>
 
                 <dl className="mt-7">
                   <div className="flex items-center justify-between gap-5 border-b border-gray-3 pb-6">
-                    <dt className="text-base font-semibold text-charcoal">Maglie</dt>
+                    <dt className="text-base font-semibold text-charcoal">{copy.shirts}</dt>
                     <dd className="text-base font-semibold text-charcoal">{formatPrice(shirtSubtotal)}</dd>
                   </div>
                   {patchTotal > 0 && (
@@ -223,26 +230,26 @@ export default function CartPage() {
                   {discount > 0 && (
                     <div className="flex items-center justify-between gap-5 border-b border-gray-3 py-6">
                       <dt className="flex items-center gap-2 text-base font-semibold text-charcoal">
-                        <span aria-hidden="true">🎁</span> Black Friday sulle maglie
+                        <span aria-hidden="true">🎁</span> {copy.blackFridayShirtOffer}
                       </dt>
                       <dd className="text-base text-green">−{formatPrice(discount)}</dd>
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-5 py-6">
-                    <dt className="font-display text-xl font-semibold text-charcoal">Totale</dt>
+                    <dt className="font-display text-xl font-semibold text-charcoal">{copy.total}</dt>
                     <dd className="font-display text-2xl font-bold text-coral">{formatPrice(total)}</dd>
                   </div>
                 </dl>
 
-                <Link href="/checkout" className="flex w-full items-center justify-center bg-coral px-5 py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-coral-dark">
-                  Procedi al checkout
-                </Link>
+                <StoreLink href="/checkout" className="flex w-full items-center justify-center bg-coral px-5 py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-coral-dark">
+                  {copy.proceedToCheckout}
+                </StoreLink>
               </aside>
             </div>
 
             <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-14">
               <p className="font-display text-lg font-bold uppercase leading-tight text-charcoal underline decoration-2 underline-offset-4 sm:text-2xl">
-                Lo sconto Black Friday sulle maglie sarà applicato automaticamente anche su Shopify <span aria-hidden="true">→</span>
+                {copy.yourBlackFridayShirtDiscountWillAlsoAppl} <span aria-hidden="true">→</span>
               </p>
               <div className="mx-auto mt-6 flex max-w-lg flex-wrap items-center justify-center gap-3.5 border-t border-gray-3 pt-5">
                 {paymentMethods.map((method) => (

@@ -1,5 +1,7 @@
+import { messages, type Locale } from "@/i18n/messages";
+import { englishTitle } from "@/i18n/catalogue";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { getClubLogo } from "@/utils/clubs";
 
 type Props = {
@@ -9,7 +11,8 @@ type Props = {
 
 // Crawlable links to the team pages. The club rail above product grids only filters
 // in the browser, so search engines need these plain links to find /squadre/<slug>.
-export default function TeamLinks({ title, teams }: Props) {
+export default function TeamLinks({ title, teams, locale = "it" }: Props & { locale?: Locale }) {
+  const copy = messages[locale];
   if (teams.length === 0) return null;
 
   return (
@@ -34,9 +37,9 @@ export default function TeamLinks({ title, teams }: Props) {
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">Maglia {team.name}</span>
+                  <span className="block truncate text-sm font-semibold text-ink">{locale === "en" ? englishTitle(team.name) + " shirts" : copy.shirt + " " + team.name}</span>
                   <span className="block text-xs text-slate">
-                    {team.count} {team.count === 1 ? "prodotto" : "prodotti"}
+                    {team.count} {team.count === 1 ? copy.productAlt : copy.productsAlt}
                   </span>
                 </span>
               </Link>

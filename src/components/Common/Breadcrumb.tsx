@@ -2,8 +2,9 @@
 
 import type React from "react";
 
-import Link from "next/link";
+import { Link, useCatalogue } from "@/i18n/client";
 
+import { unprefixedPath } from "@/i18n/routes";
 import { usePathname } from "next/navigation";
 
 // Define the breadcrumb item type
@@ -27,7 +28,8 @@ const Breadcrumb = ({
   homeHref = "/",
   separator = ">",
 }: BreadcrumbProps) => {
-  const pathname = usePathname();
+  const catalogue = useCatalogue();
+  const pathname = unprefixedPath(usePathname());
 
   // If we're on the homepage, don't render the breadcrumb
   if (pathname === "/") return null;
@@ -53,7 +55,7 @@ const Breadcrumb = ({
                           className="font-medium text-custom-sm text-[#000]"
                           aria-current="page"
                         >
-                          {item.label}
+                          {catalogue(item.label)}
                         </span>
                       ) : (
                         <>
@@ -61,7 +63,7 @@ const Breadcrumb = ({
                             href={item.href}
                             className="text-gray-600 transition-colors text-custom-sm hover:text-[#000]"
                           >
-                            {item.label}
+                            {catalogue(item.label)}
                           </Link>
                           <span className="flex items-center mx-1">
                             {separator}

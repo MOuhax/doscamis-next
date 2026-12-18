@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/routes";
+
 type Product = {
   id: string;
   title: string;
@@ -16,6 +18,7 @@ type CategorySchemaProps = {
   };
   products: Product[];
   siteUrl: string;
+  locale?: Locale;
   // Listing section the page lives under; team pages use /squadre
   section?: { name: string; path: string };
 };
@@ -24,7 +27,8 @@ export default function CategorySchema({
   category,
   products,
   siteUrl,
-  section = { name: "Categorie", path: "/categories" },
+  locale = "it",
+  section = { name: locale === "en" ? "Categories" : "Categorie", path: "/categories" },
 }: CategorySchemaProps) {
   const pageUrl = `${siteUrl}${section.path}/${category.slug}`;
 
@@ -53,7 +57,7 @@ export default function CategorySchema({
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Prodotti ${category.title}`,
+    name: locale === "en" ? category.title : `Prodotti ${category.title}`,
     numberOfItems: products.length,
     itemListElement: products.slice(0, 12).map((product, index) => ({
       "@type": "ListItem",

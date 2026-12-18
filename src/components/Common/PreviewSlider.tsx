@@ -1,4 +1,5 @@
 "use client";
+import { useCopy } from "@/i18n/client";
 import Image from 'next/image';
 import { useCallback, useRef } from 'react';
 import 'swiper/css';
@@ -9,6 +10,7 @@ import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
 import { useAppSelector } from "@/redux/store";
 
 const PreviewSliderModal = () => {
+  const copy = useCopy();
   const { closePreviewModal, isModalPreviewOpen } = usePreviewSlider();
 
   const data = useAppSelector((state) => state.productDetailsReducer.value);
@@ -35,7 +37,7 @@ const PreviewSliderModal = () => {
     >
       <button
         onClick={() => closePreviewModal()}
-        aria-label="button for close modal"
+        aria-label={copy.close}
         className="absolute top-0 right-0 sm:top-6 sm:right-6 flex items-center justify-center w-10 h-10 rounded-full ease-in duration-150 text-white hover:text-meta-5 z-10"
       >
         <svg
@@ -58,6 +60,7 @@ const PreviewSliderModal = () => {
       <div>
         <button
           className="rotate-180 absolute right-[80%] p-5 cursor-pointer z-10 "
+          aria-label={copy.previousImage}
           onClick={handlePrev}
         >
           <svg
@@ -78,6 +81,7 @@ const PreviewSliderModal = () => {
 
         <button
           className="absolute left-[80%] p-5 cursor-pointer z-10"
+          aria-label={copy.nextImage}
           onClick={handleNext}
         >
           <svg
@@ -103,7 +107,7 @@ const PreviewSliderModal = () => {
             <div className="flex justify-center items-center">
               <Image
                 src={img.image ? img.image : "/"}
-                alt={data.title || "thumb-img"}
+                alt={data.title || ""}
                 width={450}
                 height={450}
               />

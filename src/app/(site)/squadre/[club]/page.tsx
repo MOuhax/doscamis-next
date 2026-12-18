@@ -1,3 +1,7 @@
+import { productCard } from "@/lib/productCard";
+import { languages } from "@/i18n/routes";
+import { collectionSeo } from "@/i18n/catalogue";
+import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
@@ -22,7 +26,7 @@ export async function generateStaticParams() {
 }
 
 type Props = {
-  params: Promise<{ club: string }>;
+  params: Promise<{ locale?: string; club: string }>;
 };
 
 const RELATED_TEAMS = 12;
@@ -85,19 +89,22 @@ async function getTeamProducts(ids: string[]) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { club: slug } = await params;
+  const { club: slug, locale: language } = await params;
+  const locale = language === "en" ? "en" : "it";
   const team = await getTeam(slug);
 
-  if (!team) return { title: "Squadra non trovata | 2TSKits" };
+  if (!team) return { title: locale === "en" ? "Team not found | 2TSKits" : "Squadra non trovata | 2TSKits" };
 
-  const seo = getTeamSeo(team.club);
-  const canonicalUrl = `${SITE_URL}/squadre/${team.slug}`;
+  const seo = locale === "en" ? collectionSeo(team.name, true) : getTeamSeo(team.club);
+  const italianUrl = `${SITE_URL}/squadre/${team.slug}`;
 
+  const canonicalUrl = languages(italianUrl)[locale];
   return {
     title: `${seo.title} | 2TSKits`,
     description: seo.description,
     alternates: {
       canonical: canonicalUrl,
+      languages: languages(italianUrl),
     },
     openGraph: {
       title: `${seo.title} | 2TSKits`,
@@ -105,7 +112,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonicalUrl,
       siteName: "2TSKits",
       type: "website",
-      locale: "it_IT",
+      locale: locale === "en" ? "en_GB" : "it_IT",
     },
     twitter: {
       card: "summary_large_image",
@@ -116,7 +123,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TeamPage({ params }: Props) {
-  const { club: slug } = await params;
+  const { club: slug, locale: language } = await params;
+  const locale = language === "en" ? "en" : "it";
+  const copy = messages[locale];
   const team = await getTeam(slug);
 
   if (!team) notFound();
@@ -134,7 +143,7 @@ export default async function TeamPage({ params }: Props) {
   }));
   // Hidden products drop out of the grid and schema but keep their plain link below
   const listedProducts = products.filter(isListed);
-  const seo = getTeamSeo(team.club);
+  const seo = locale === "en" ? collectionSeo(team.name, true) : getTeamSeo(team.club);
 
   const otherTeams = (await getTeams())
     .filter((other) => other.club !== team.club)
@@ -146,8 +155,8 @@ export default async function TeamPage({ params }: Props) {
       <CategorySchema
         category={{ title: seo.title, slug: team.slug, description: seo.description }}
         products={listedProducts}
-        siteUrl={SITE_URL}
-        section={{ name: "Squadre", path: "/squadre" }}
+        siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale}
+        section={{ name: copy.teams, path: "/squadre" }}
       />
       <main className="py-6 lg:py-10">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
@@ -158,11 +167,11 @@ export default async function TeamPage({ params }: Props) {
             <p className="mt-4 text-base leading-7 text-slate sm:text-lg">{seo.intro}</p>
           </header>
 
-          <CategoryContent products={listedProducts} />
+          <CategoryContent products={listedProducts.map(productCard)} />
 
-          <ProductLinks products={products} />
+          <ProductLinks locale={locale} products={products} />
 
-          <TeamLinks title="Altre squadre" teams={otherTeams} />
+          <TeamLinks locale={locale} title={copy.otherTeams} teams={otherTeams} />
         </div>
       </main>
     </>

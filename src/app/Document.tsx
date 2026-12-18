@@ -1,4 +1,7 @@
 import "./css/style.css";
+import { IntlProvider } from "@/i18n/client";
+import type { Locale } from "@/i18n/routes";
+import { clientMessages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
 import localFont from "next/font/local";
@@ -20,7 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const site_name = await getSiteName();
   return {
     title: `${seoSettings?.siteTitle || "Home"} | ${site_name}`,
-    description: seoSettings?.metadescription || "2TSKits - Maglie da calcio di qualità a prezzi accessibili. Spedizione gratuita in Italia.",
+    description:
+      seoSettings?.metadescription ||
+      "2TSKits - Maglie da calcio di qualità a prezzi accessibili. Spedizione gratuita in Italia.",
     keywords: seoSettings?.metaKeywords || "kit calcio, maglie calcio, abbigliamento calcio",
     openGraph: {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],
@@ -33,18 +38,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function Document({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const seoSettings = await getSeoSettings();
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-QNV4N075JR";
   return (
-    <html lang="it">
+    <html lang={locale}>
       <body suppressHydrationWarning={true} className={dm_sans.variable}>
-        {children}
-        <CookieConsent />
+        <IntlProvider locale={locale} messages={clientMessages[locale]} timeZone="Europe/Rome">
+          {children}
+          <CookieConsent />
+        </IntlProvider>
         <ConsentAnalytics gaId={gaId} gtmId={seoSettings?.gtmId ?? undefined} />
         <PostHogAnalytics />
       </body>

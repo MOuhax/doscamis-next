@@ -1,12 +1,12 @@
 "use client";
+import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
+import { useLocale } from "use-intl";
 import algoliasearch, { type SearchIndex } from "algoliasearch";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AlgoliaProductRecord } from "@/lib/algolia";
 import { sortBySeason } from "@/utils/season";
-import { formatPrice } from "@/utils/formatePrice";
 import { CloseIcon, SearchIcon } from "./icons";
 
 type SearchModalProps = {
@@ -15,6 +15,10 @@ type SearchModalProps = {
 };
 
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
+  const copy = useCopy();
+  const formatPrice = usePrice();
+  const catalogue = useCatalogue();
+  const english = useLocale() === "en";
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<AlgoliaProductRecord[]>([]);
@@ -24,10 +28,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const index = useMemo<SearchIndex | null>(() => {
     const appId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID;
     const searchKey = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY;
-    const indexName = process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
+    const indexName = (english && process.env.NEXT_PUBLIC_ALGOLIA_INDEX_EN) || process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
     if (!appId || !searchKey || !indexName) return null;
     return algoliasearch(appId, searchKey).initIndex(indexName);
-  }, []);
+  }, [english]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -56,7 +60,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       return;
     }
     if (!index) {
-      setError("La ricerca è in fase di configurazione. Riprova tra poco.");
+      setError(copy.searchIsBeingSetUpPleaseTryAgainShortly);
       return;
     }
 
@@ -87,7 +91,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         if (!cancelled) setHits(sortBySeason(response.hits).slice(0, 8));
       } catch (searchError) {
         console.error("Algolia search failed", searchError);
-        if (!cancelled) setError("La ricerca è temporaneamente non disponibile.");
+        if (!cancelled) setError(copy.searchIsTemporarilyUnavailable);
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -97,7 +101,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [index, isOpen, query]);
+  }, [index, isOpen, query, copy]);
 
   if (!isOpen) return null;
 
@@ -108,7 +112,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       className="fixed inset-0 z-[70] bg-ink/55 px-3 pt-16 backdrop-blur-sm sm:px-6 sm:pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Cerca prodotti"
+      aria-label={copy.searchProducts}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -123,16 +127,16 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cerca maglie, squadre, campionati…"
+            placeholder={copy.searchShirtsTeamsLeagues}
             className="w-full border-0 bg-transparent p-0 text-base text-ink placeholder:text-gray-5 focus:ring-0 sm:text-lg"
-            aria-label="Cerca prodotti"
+            aria-label={copy.searchProducts}
             autoComplete="off"
           />
           <button
             type="button"
             onClick={onClose}
             className="rounded-full p-2 text-slate transition hover:bg-gray-2 hover:text-ink"
-            aria-label="Chiudi ricerca"
+            aria-label={copy.closeSearch}
           >
             <CloseIcon />
           </button>
@@ -141,12 +145,12 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         <div className="max-h-[min(65vh,580px)] overflow-y-auto p-3 sm:p-4">
           {!hasQuery && (
             <p className="py-10 text-center text-sm text-slate">
-              Digita almeno 2 caratteri per cercare nel catalogo.
+              {copy.typeAtLeast2CharactersToSearchTheCatalog}
             </p>
           )}
           {isLoading && (
             <p className="py-10 text-center text-sm text-slate" role="status">
-              Ricerca in corso…
+              {copy.searching}
             </p>
           )}
           {!isLoading && error && (
@@ -156,7 +160,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           )}
           {!isLoading && !error && hasQuery && hits.length === 0 && (
             <p className="py-10 text-center text-sm text-slate">
-              Nessun prodotto trovato per "{query.trim()}".
+              {copy.noProductsFoundFor}{query.trim()}".
             </p>
           )}
 
@@ -183,14 +187,14 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       <div className="min-w-0 flex-1">
                         {hit.category && (
                           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-5">
-                            {hit.category}
+                            {catalogue(hit.category)}
                           </p>
                         )}
                         <h2 className="truncate text-sm font-bold text-ink transition group-hover:text-coral-dark sm:text-base">
-                          {hit.title}
+                          {catalogue(hit.title)}
                         </h2>
                         <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">
-                          {hit.shortDescription}
+                          {!english && hit.shortDescription}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
@@ -205,7 +209,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           )}
                         {hit.quantity < 1 && (
                           <p className="mt-1 text-[10px] font-bold uppercase text-slate">
-                            Esaurito
+                            {copy.soldOut}
                           </p>
                         )}
                       </div>

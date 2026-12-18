@@ -1,3 +1,4 @@
+import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import GdprPage from "@/components/Gdpr/GdprPage";
 import { SITE_URL } from "@/lib/constants";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
     "Come 2TSKits protegge i tuoi dati personali: dati raccolti, finalità, sicurezza, condivisione e i tuoi diritti secondo il GDPR (Reg. UE 2016/679).",
   alternates: {
     canonical: `${SITE_URL}/conformita-gdpr`,
+    languages: languages(`${SITE_URL}/conformita-gdpr`),
   },
   openGraph: {
     title: "Conformità GDPR | 2TSKits",
