@@ -8,8 +8,9 @@ import {
   generateEventId,
   loadPixel,
 } from "@/lib/meta-pixel";
+import { trackTikTokPageView } from "@/lib/tiktok-pixel";
 
-// Meta Pixel runs for every visitor (not gated by the cookie banner).
+// Meta and TikTok pixels run for every visitor (not gated by the cookie banner).
 export default function MetaPixelProvider() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -21,6 +22,7 @@ export default function MetaPixelProvider() {
     const eventId = generateEventId();
     trackPageView(eventId);
     sendServerEvent("PageView", eventId);
+    trackTikTokPageView();
   }, [pathname, searchParams]);
 
   return null;

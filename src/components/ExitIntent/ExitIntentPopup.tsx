@@ -11,6 +11,7 @@ import { getPromotionDiscount } from "@/lib/commerce";
 import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus } from "@/lib/blackFriday";
 import { generateEventId, sendServerEvent } from "@/lib/meta-pixel";
+import { trackTikTokLead } from "@/lib/tiktok-pixel";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
 const POPUP_COOLDOWN_HOURS = 24;
@@ -72,6 +73,7 @@ export default function ExitIntentPopup() {
       window.fbq("track", "Lead", leadData, { eventID: leadEventId });
     }
     sendServerEvent("Lead", leadEventId, leadData);
+    trackTikTokLead({ value: totalPrice, currency: "EUR" }, leadEventId);
 
     // Store email for potential recovery
     try {

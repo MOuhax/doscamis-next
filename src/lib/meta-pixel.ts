@@ -4,6 +4,7 @@
  */
 
 import { captureEvent } from "@/lib/posthog";
+import { trackTikTokEvent } from "@/lib/tiktok-pixel";
 
 // Pixel ID is public (it ships in page source), so fall back to the real ID
 // if the env var is missing at build time — otherwise tracking silently dies.
@@ -232,6 +233,7 @@ export function trackEvent(
   const eventId = generateEventId();
 
   sendEvent(eventName, params, eventId);
+  trackTikTokEvent(eventName, params, eventId);
 
   // Mirror to PostHog for funnels (product viewed → added to cart → checkout)
   const addToCart = params as AddToCartParams;
