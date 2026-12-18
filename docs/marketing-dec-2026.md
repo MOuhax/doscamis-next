@@ -116,7 +116,7 @@ No Christmas delivery promise, no "replica/ufficiali", no strikethrough prices.
 |---|---|---|---|---|
 | 1 | Wed 16 Dec | Speciale Natale launch: 3x2 / 5x3 / 7x4, keychain, until 31 Dec | Link → /shop | **Done**: Canva design DAHd1XZfSCg ("2TSKits Speciale Natale – Hero Banner" copy) |
 | 2 | Fri 18 Dec | Personalisation: "Con il suo nome e numero" (name/number print) | Link | **Done**: Canva design DAHd1Xqc4xc |
-| 3 | Sun 20 Dec | "Quale maglia vuoi sotto l'albero?" by team | Poll / quiz | — |
+| 3 | Sun 20 Dec | "Quale maglia vuoi sotto l'albero?" by team | Poll / quiz | **Done** (18 Dec, made in code, blue Offerta d'inverno look from the Italian email banner): `~/Downloads/story-03-quale-maglia.jpg`. Poll sticker goes in the empty band at ~800–960 px |
 | 4 | Tue 22 Dec | Keychain close-up: "Il regalo nel regalo" | Link | — |
 | 5 | Sun 27 Dec | "I soldi di Natale hanno trovato casa ⚽" | Link | — |
 | 6 | Wed 30 Dec | "Ultimi 2 giorni" | Countdown to 31 Dec 23:59 + link | — |
