@@ -146,8 +146,8 @@ Paid = status PROCESSING (owner: processed means paid). Matched order emails aga
 ## Christmas E2 — Offerta d'inverno (drafted 18 Dec 2026)
 - HTML: `docs/emails/xmas26-e2-offerta-inverno.html`, UTM `xmas26_e2`. Same offer as E1 (3x2 / 5x3 / 7x4 + keychain, free shipping) until Thu 31 Dec 23:59.
   Navy + ice blue to match the owner's Winter Sale banner. Avoids the word "saldi" (regional start dates are in January).
-- Banner: `~/Downloads/winter-email-banner.jpg`, cropped from `public/home/2tskits winter sale en.jpg` with the tiers, CTA and footer removed;
-  the English "FREE GIFT" badge was repainted in Italian ("IN REGALO / PORTACHIAVI DELLA TUA SQUADRA").
+- Banner: `~/Downloads/winter-email-banner.jpg`, `public/home/2tskits winter sale en.jpg` with only the top part removed
+  (title + buy 3/5/7 tiers). Rest kept as is, in English (badge, CTA, trust row).
   **To do:** upload it to Shopify Files and replace `BANNER_URL` in the HTML.
 - Subject: `Offerta d'inverno: prendi 7 paghi 4 ❄️` · preview: `Maglie da 29,99 €, portachiavi della tua squadra in regalo. Fino al 31 dicembre.`
 - No Christmas delivery promise, no strikethrough prices (Omnibus). Audience: same segments as E1. Results: TBD.
