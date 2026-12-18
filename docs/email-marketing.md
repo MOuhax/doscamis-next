@@ -148,6 +148,6 @@ Paid = status PROCESSING (owner: processed means paid). Matched order emails aga
   Navy + ice blue to match the owner's Winter Sale banner. Avoids the word "saldi" (regional start dates are in January).
 - Banner: `~/Downloads/winter-email-banner.jpg`, `public/home/2tskits winter sale en.jpg` with only the top part removed
   (title + buy 3/5/7 tiers). Rest kept as is, in English (badge, CTA, trust row).
-  **To do:** upload it to Shopify Files and replace `BANNER_URL` in the HTML.
+  Uploaded: https://cdn.shopify.com/s/files/1/0789/7484/5181/files/winter-email-banner.jpg?v=1797599835
 - Subject: `Offerta d'inverno: prendi 7 paghi 4 ❄️` · preview: `Maglie da 29,99 €, portachiavi della tua squadra in regalo. Fino al 31 dicembre.`
 - No Christmas delivery promise, no strikethrough prices (Omnibus). Audience: same segments as E1. Results: TBD.
