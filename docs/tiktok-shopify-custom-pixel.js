@@ -2,8 +2,8 @@
 // Lives in Shopify Admin → Settings → Customer events → custom pixel.
 // This file is the reference copy; keep the two in sync.
 //
-// CompletePayment event_id = "purchase_<woo_order_id>", the same scheme as
-// the Meta Purchase, so a future server-side CompletePayment can dedupe.
+// Purchase event_id = "purchase_<woo_order_id>", the same scheme as
+// the Meta Purchase, so a future server-side Purchase can dedupe.
 // No page() here, matching the Meta checkout pixel.
 
 const PIXEL_ID = "DCINSKJC77U9NA0NGTQG";
@@ -125,5 +125,5 @@ analytics.subscribe("checkout_completed", (event) => {
   const localOrderId = attr(c, "woo_order_id");
   const fallbackId = c.order?.id || c.token;
   const eventId = localOrderId ? `purchase_${localOrderId}` : `purchase_shopify_${fallbackId}`;
-  track("CompletePayment", c, eventId);
+  track("Purchase", c, eventId);
 });
