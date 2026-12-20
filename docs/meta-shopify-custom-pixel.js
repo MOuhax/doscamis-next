@@ -7,7 +7,7 @@
 // No PageView here: checkout PageViews are browser-only (no CAPI copy) and
 // dragged down PageView coverage in Events Manager.
 
-const PIXEL_ID = "2108880830025920";
+const PIXEL_ID = "1592344279336019";
 
 // Checkout attribute helper (Shopify gives [{ key, value }])
 function attr(checkout, key) {
