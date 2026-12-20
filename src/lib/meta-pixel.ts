@@ -9,7 +9,7 @@ import { trackTikTokEvent } from "@/lib/tiktok-pixel";
 // Pixel ID is public (it ships in page source), so fall back to the real ID
 // if the env var is missing at build time — otherwise tracking silently dies.
 export const META_PIXEL_ID =
-  process.env.NEXT_PUBLIC_META_PIXEL_ID || "2108880830025920";
+  process.env.NEXT_PUBLIC_META_PIXEL_ID || "1592344279336019";
 const PIXEL_ID = META_PIXEL_ID;
 
 // TypeScript declarations for fbq
