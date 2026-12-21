@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import { AppDispatch } from "@/redux/store";
@@ -10,13 +11,18 @@ import WishlistButton from "../Wishlist/AddWishlistButton";
 
 type Props = {
   item: ProductCard;
+  fallbackImage?: string;
 };
 
-const ProductItem = ({ item }: Props) => {
+const ProductItem = ({ item, fallbackImage }: Props) => {
   const copy = useCopy();
   const formatPrice = usePrice();
   const catalogue = useCatalogue();
-  const { image: productImage, hoverImage } = item;
+  const { image: productImage } = item;
+  const [failedImage, setFailedImage] = useState<string>();
+  const [failedHover, setFailedHover] = useState<string>();
+  const fallback = failedImage === productImage ? fallbackImage : undefined;
+  const hoverImage = !fallback && failedHover !== item.hoverImage && item.hoverImage;
   const dispatch = useDispatch<AppDispatch>();
 
   const currentPrice = item.discountedPrice ?? item.price;
@@ -46,17 +52,19 @@ const ProductItem = ({ item }: Props) => {
           className="relative flex aspect-[4/5] items-center justify-center"
         >
           <Image
-            src={productImage}
+            src={fallback || productImage}
+            onError={fallbackImage && !fallback ? () => setFailedImage(productImage) : undefined}
             alt={catalogue(item.title) || "product-image"}
             fill
             sizes="(max-width: 639px) 45vw, (max-width: 1023px) 28vw, 22vw"
-            className={`object-contain p-2 transition-all duration-300 ${
+            className={`object-contain ${fallback?.startsWith("/images/clubs/") ? "p-[22%]" : "p-2"} transition-all duration-300 ${
               hoverImage ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"
             }`}
           />
           {hoverImage && (
             <Image
               src={hoverImage}
+              onError={fallbackImage ? () => setFailedHover(hoverImage) : undefined}
               alt=""
               fill
               sizes="(max-width: 639px) 45vw, (max-width: 1023px) 28vw, 22vw"

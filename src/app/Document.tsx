@@ -1,3 +1,4 @@
+import { optionalCatalogueRead } from "@/lib/readCatalogue";
 import "./css/style.css";
 import { IntlProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/routes";
@@ -39,7 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Document({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  const seoSettings = await getSeoSettings();
+  // Optional analytics settings should not block the storefront during a connection outage.
+  const seoSettings = await optionalCatalogueRead(getSeoSettings(), null);
   const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-QNV4N075JR";
   return (
     <html lang={locale}>

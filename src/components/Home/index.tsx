@@ -237,7 +237,7 @@ function CampaignBanner({
   );
 }
 
-function TrustpilotSection({ locale = "it" }: { locale?: Locale }) {
+export function TrustpilotSection({ locale = "it" }: { locale?: Locale }) {
   const copy = messages[locale];
   const trustpilotReviews = [
     {

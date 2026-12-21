@@ -87,6 +87,7 @@ const nextConfig = {
   },
   redirects: async () => {
     return [
+      { source: "/en/czech", destination: "/en/europe", permanent: true },
       // Keep the default trailing-slash redirect for every path except the
       // PostHog proxy (skipTrailingSlashRedirect disables Next's built-in one).
       { source: "/:path((?!ingest(?:/|$)).+)/", destination: "/:path", permanent: true },

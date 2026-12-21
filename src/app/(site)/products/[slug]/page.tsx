@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { optionalCatalogueRead, readCatalogue } from "@/lib/readCatalogue";
 import { productCard } from "@/lib/productCard";
 import { languages } from "@/i18n/routes";
 import { englishTitle, productDescription } from "@/i18n/catalogue";
@@ -16,6 +18,9 @@ import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/constants";
 import { getProductSeoDescription, getProductSeoTitle } from "@/lib/productSeo";
 
+// Share the same read and retry budget between metadata and the page.
+const loadProduct = cache((slug: string) => readCatalogue(() => getProductBySlug(slug)));
+
 type ProductPageProps = {
   params: Promise<{ locale?: string; slug: string }>;
 };
@@ -33,7 +38,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug, locale: language } = await params;
   const locale = language === "en" ? "en" : "it";
-  const product = await getProductBySlug(slug);
+  const product = await loadProduct(slug);
 
   if (!product?.id) {
     return { title: locale === "en" ? "Product not found | 2TSKits" : "Prodotto non trovato | 2TSKits" };
@@ -88,17 +93,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug, locale: language } = await params;
   const locale = language === "en" ? "en" : "it";
   const copy = messages[locale];
-  const product = await getProductBySlug(slug);
+  const product = await loadProduct(slug);
 
   if (!product?.id || product.price === undefined) {
     notFound();
   }
 
-  const relatedProducts = await getRelatedProducts(
-    product.category?.title || "",
-    product.tags,
-    product.id,
-    product.title
+  const relatedProducts = await optionalCatalogueRead(
+    getRelatedProducts(product.category?.title || "", product.tags, product.id, product.title),
+    []
   );
 
   const productData: ProductDetailsData = {

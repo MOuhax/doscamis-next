@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { readCatalogue } from "@/lib/readCatalogue";
 import { productCard } from "@/lib/productCard";
 import { languages } from "@/i18n/routes";
 import { collectionSeo } from "@/i18n/catalogue";
@@ -29,7 +31,10 @@ type Props = {
   params: Promise<{ locale?: string; slug: string }>;
 };
 
-async function getCategory(slug: string) {
+// Metadata and the grid share the same active products for this request.
+const getCategory = cache((slug: string) => readCatalogue(() => loadCategory(slug)));
+
+async function loadCategory(slug: string) {
   return prisma.category.findUnique({
     where: { slug },
     include: {
@@ -87,14 +92,7 @@ async function getCategory(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale: language } = await params;
   const locale = language === "en" ? "en" : "it";
-  const category = await prisma.category.findUnique({
-    where: { slug },
-    select: {
-      title: true,
-      description: true,
-      _count: { select: { products: { where: { isActive: true } } } },
-    },
-  });
+  const category = await getCategory(slug);
 
   if (!category) return { title: locale === "en" ? "Category not found | 2TSKits" : "Categoria non trovata | 2TSKits" };
 
@@ -115,7 +113,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: languages(italianUrl),
     },
     // Empty or near-empty collections would be thin pages in the index
-    ...(category._count.products < MIN_INDEXABLE_PRODUCTS && {
+    ...(category.products.length < MIN_INDEXABLE_PRODUCTS && {
       robots: { index: false, follow: true },
     }),
     openGraph: {

@@ -1,10 +1,11 @@
+import { readCatalogue } from "@/lib/readCatalogue";
 import { prisma } from "@/lib/prismaDB";
 import { unstable_cache } from "next/cache";
 
 // get all seo settings
 export const getSeoSettings = unstable_cache(
   async () => {
-    return await prisma.seoSetting.findFirst();
+    return readCatalogue(() => prisma.seoSetting.findFirst());
   },
   ['seo-setting'], { tags: ['seo-setting'] }
 );

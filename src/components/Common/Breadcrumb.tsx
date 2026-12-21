@@ -31,8 +31,8 @@ const Breadcrumb = ({
   const catalogue = useCatalogue();
   const pathname = unprefixedPath(usePathname());
 
-  // If we're on the homepage, don't render the breadcrumb
-  if (pathname === "/") return null;
+  // Campaign pages and the homepage place their hero directly below the header.
+  if (pathname === "/" || pathname === "/europe") return null;
 
   // If no items are provided, generate them from the current path
   const breadcrumbItems =
