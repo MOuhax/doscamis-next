@@ -75,11 +75,13 @@ export function buildShopifyCheckoutUrl({
   orderId,
   lines,
   attributes = {},
+  english = false,
 }: {
   email: string;
   orderId: string;
   lines: ShopifyCartLine[];
   attributes?: Record<string, string>;
+  english?: boolean;
 }) {
   const merged = new Map<string, number>();
   for (const line of lines) {
@@ -98,7 +100,8 @@ export function buildShopifyCheckoutUrl({
     }
   }
   params.set("ref", "2tskits-next");
-  return `${getShopifyStoreUrl()}/cart/${cart}?${params.toString()}`;
+  // Shopify serves its checkout in English under the store's /en locale prefix.
+  return `${getShopifyStoreUrl()}${english ? "/en" : ""}/cart/${cart}?${params.toString()}`;
 }
 
 export function verifyShopifyWebhook(rawBody: string, providedHmac: string | null) {

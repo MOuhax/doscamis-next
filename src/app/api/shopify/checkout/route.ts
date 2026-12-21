@@ -71,9 +71,11 @@ function metaCheckoutAttributes(meta: unknown, request: NextRequest): Record<str
 
 export async function POST(request: NextRequest) {
   let copy = errors.it;
+  let english = false;
   try {
     const body = await request.json();
-    if (body.locale === "en") copy = errors.en;
+    english = body.locale === "en";
+    if (english) copy = errors.en;
     const checkoutToken = text(body.checkoutToken, 64);
     const email = text(body.email, 254).toLowerCase();
     // Kept on our Order only; never sent to Shopify.
@@ -215,6 +217,7 @@ export async function POST(request: NextRequest) {
         ...(patchQuantity > 0 ? [{ variantId: getShopifyPatchVariantId(), quantity: patchQuantity }] : []),
       ],
       attributes: checkoutAttributes,
+      english,
     });
 
     const order = await prisma.$transaction(async (tx) => {

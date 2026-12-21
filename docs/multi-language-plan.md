@@ -25,7 +25,7 @@ Written 2026-11-25.
 - The header and footer list languages by their native names. Explicit links always win. The Italian homepage can suggest English if the shopper selected it previously or uses an English browser. Dismissing the suggestion saves Italian. Neither choice redirects the shopper.
 - Switching languages loads the equivalent document with its own HTML language. The link keeps the query string and fragment. On ordinary same-tab switches, `src/i18n/transfer.ts` saves filters, sort order, list length or a product draft and scroll position in session storage. The destination consumes the draft once and ignores drafts older than 60 seconds. Keep personalisation out of URLs. Without storage the links still work.
 - Keep listing payloads compact with `src/lib/productCard.ts`. Send the images, sizes and fields needed by cards and filters. Keep full galleries and variant records on the product page.
-- Use the storefront Link from `src/i18n/client.tsx` for internal navigation. Add new translated paths to the allowlist in `src/i18n/routes.ts` and include both languages in metadata and the sitemap. Checkout page links are localized; never change the Shopify redirect URL.
+- Use the storefront Link from `src/i18n/client.tsx` for internal navigation. Add new translated paths to the allowlist in `src/i18n/routes.ts` and include both languages in metadata and the sitemap. Checkout page links are localized. The Shopify redirect only gains `/en` for English checkouts; never change it otherwise without approval.
 - Catalogue display names use reviewed translations in `src/i18n/messages/catalogue.en.json`, then football terminology rules in `src/i18n/catalogue.ts`. Source titles and filter values remain unchanged. English SEO descriptions are generated. Database translation tables and full translations of free-form descriptions remain open.
 - Preview all active product and category names with `npx ts-node --transpile-only --compiler-options '{"module":"CommonJS","moduleResolution":"node"}' scripts/preview-english-catalogue.ts`. The script only reads catalogue records.
 - English search falls back to the current Algolia index. To use a dedicated index, set `NEXT_PUBLIC_ALGOLIA_INDEX_EN` to a separate name and run `npm run algolia:reindex -- --en` before deploying the configured build. The command replaces the contents of that index. The existing Italian index name stays unchanged.
@@ -89,7 +89,7 @@ Files with hard-coded Italian UI text (starting list; grep for more):
 ### Phase 5: checkout ⚠️ PROTECTED
 - Checkout changes need **explicit approval** (see `AGENTS.md`).
 - [x] Checkout UI labels translated; `/en/checkout` added (noindex). API error messages follow the page language (approved 2026-12-18).
-- Shopify redirect URL left unchanged on purpose (no `locale` param, no locale attribute). The Shopify-hosted checkout shows the store's default language.
+- [x] English checkouts redirect to `{SHOPIFY_STORE_URL}/en/cart/...` so Shopify's own checkout is in English (approved and browser-tested 2026-12-21; email prefill works). Italian redirect URL is unchanged.
 - [ ] Store the order locale (needs a Prisma column; do it with Phase 4 emails, with new approval).
 
 ### Phase 6: Spanish + French
