@@ -515,8 +515,8 @@ export default function ProductDetails({
 
               {/* Product detail accordions */}
               <div className="mt-3">
-                <details className="group border border-b-0 border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
+                <details className="group border-t border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M3 6h11v10H3zM14 9h3l4 4v3h-7z" />
                       <circle cx="7" cy="18" r="2" />
@@ -525,7 +525,7 @@ export default function ProductDetails({
                     <span className="flex-1">{copy.shipping}</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
+                  <div className="border-t border-[#e5e7eb] py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
                       {copy.standardDeliveryIsFreeExpressShippingTak}
                     </p>
@@ -547,15 +547,15 @@ export default function ProductDetails({
                   </div>
                 </details>
 
-                <details className="group border border-b-0 border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
+                <details className="group border-t border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="m7 7-4 4 4 4M3 11h14M17 17l4-4-4-4M21 13H7" />
                     </svg>
                     <span className="flex-1">{copy.returnsAndExchanges}</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
+                  <div className="border-t border-[#e5e7eb] py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
                       {copy.youCanReturnItemsWithin14DaysOfDeliveryY}
                     </p>
@@ -577,13 +577,13 @@ export default function ProductDetails({
                   </div>
                 </details>
 
-                <details className="group border border-[#e5e7eb] bg-white">
-                  <summary className="flex min-h-12 list-none items-center gap-3 px-4 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
+                <details className="group border-y border-[#e5e7eb] bg-white">
+                  <summary className="flex min-h-12 list-none items-center gap-3 text-[13px] font-medium uppercase tracking-[0.02em] text-[#000] marker:hidden [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center text-[18px] font-semibold">€</span>
                     <span className="flex-1">{copy.payments}</span>
                     <DetailChevron />
                   </summary>
-                  <div className="border-t border-[#e5e7eb] px-4 py-3 text-[13px] leading-[1.5] text-[#475467]">
+                  <div className="border-t border-[#e5e7eb] py-3 text-[13px] leading-[1.5] text-[#475467]">
                     <p>
                       {copy.paySecurelyWithApplePayMastercardPayPalA}
                     </p>
