@@ -32,9 +32,14 @@ export async function generateMetadata(): Promise<Metadata> {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],
     },
     icons: {
-      icon: "/2tskits-logo.avif",
-      shortcut: "/2tskits-logo.avif",
-      apple: "/2tskits-logo.avif",
+      icon: [
+        { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      shortcut: "/favicon-48.png",
+      apple: "/apple-touch-icon.png",
     },
   };
 }

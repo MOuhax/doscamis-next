@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: url },
   openGraph: { title, description, url, locale: "en_GB", siteName: "2TSKits" },
-  icons: { icon: "/2tskits-logo.avif" },
+  icons: { icon: [{ url: "/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/favicon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
 };
 
 const collections = [

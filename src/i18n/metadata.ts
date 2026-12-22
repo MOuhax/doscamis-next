@@ -11,6 +11,6 @@ export function englishMetadata(path: string, heading: string, description: stri
     alternates: { canonical: urls.en, languages: urls },
     openGraph: { title, description, siteName: "2TSKits", url: urls.en, locale: "en_GB", type: "website" },
     twitter: { title, description, card: "summary_large_image" },
-    icons: { icon: "/2tskits-logo.avif", apple: "/2tskits-logo.avif" },
+    icons: { icon: [{ url: "/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/favicon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
   };
 }
