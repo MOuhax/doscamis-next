@@ -3,7 +3,6 @@ import type { Locale } from "@/i18n/routes";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/Common/ScrollToTop";
 import FloatingWhatsApp from "@/components/Common/FloatingWhatsApp";
-import Snowfall from "@/components/Common/Snowfall";
 import { Toaster } from "react-hot-toast";
 import Providers from "./(site)/Providers";
 import NextTopLoader from "nextjs-toploader";
@@ -32,7 +31,6 @@ export default function Storefront({ locale, children }: { locale: Locale; child
 
       <ScrollToTop />
       <FloatingWhatsApp />
-      <Snowfall />
       <Footer locale={locale} />
     </Document>
   );
