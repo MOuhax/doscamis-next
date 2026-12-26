@@ -7,9 +7,18 @@ export const getSeason = (title: string) => {
     const start = Number(match[1]);
     return match[0].startsWith("20") || start < 50 ? 2000 + start : 1900 + start;
   }
+  // Multi-season kits ("2025/27") belong to the latest season they cover
+  const span = title.match(/\b20(\d{2})\s*[/-]\s*(?:20)?(\d{2})\b/);
+  if (span && Number(span[2]) > Number(span[1]) && Number(span[2]) - Number(span[1]) <= 4) {
+    return 2000 + Number(span[2]) - 1;
+  }
   const year = title.match(/\b(20\d{2})\b/);
   return year ? Number(year[1]) - 1 : 0;
 };
+
+// Same, except that a lone "2026" is 26/27: World Cup shirts are listed under either name
+export const getShirtSeason = (title: string) =>
+  /(?:^|[^\d/-])2026(?![\d/-])/.test(title) ? 2026 : getSeason(title);
 
 // Newest season first; within a season, keep the incoming order. Timestamps are unreliable after
 // the product migration, so the season in the title is the source of truth.

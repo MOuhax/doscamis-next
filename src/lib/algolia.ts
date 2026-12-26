@@ -3,11 +3,13 @@ import type { Locale } from "../i18n/routes";
 import algoliasearch from "algoliasearch";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prismaDB";
+import { getShirtSeason } from "../utils/season";
 
 export type AlgoliaProductRecord = {
   objectID: string;
   title: string;
   slug: string;
+  searchTerms: string[];
   shortDescription: string;
   category: string | null;
   categorySlug: string | null;
@@ -72,17 +74,44 @@ function isPlaceholderVariantValue(value: string) {
 const productSearchSynonyms = [
   { objectID: "kit-terms", type: "synonym" as const, synonyms: ["maglia", "jersey", "shirt", "kit"] },
   { objectID: "goalkeeper", type: "synonym" as const, synonyms: ["portiere", "goalkeeper", "gk"] },
-  { objectID: "kids", type: "synonym" as const, synonyms: ["bambino", "bambini", "kids", "junior"] },
+  { objectID: "kids", type: "synonym" as const, synonyms: ["bambino", "bambini", "bimbo", "bimbi", "ragazzo", "kids", "youth", "junior"] },
   { objectID: "home", type: "synonym" as const, synonyms: ["casa", "home", "prima maglia"] },
   { objectID: "away", type: "synonym" as const, synonyms: ["trasferta", "away", "seconda maglia"] },
   { objectID: "third", type: "synonym" as const, synonyms: ["terza", "third", "3rd"] },
-  { objectID: "inter", type: "synonym" as const, synonyms: ["inter", "inter milan", "internazionale"] },
+  { objectID: "inter", type: "synonym" as const, synonyms: ["inter", "inter milan", "inter milano", "internazionale"] },
   { objectID: "milan", type: "synonym" as const, synonyms: ["milan", "ac milan"] },
   { objectID: "psg", type: "synonym" as const, synonyms: ["psg", "paris saint germain", "paris saint-germain"] },
   { objectID: "barcelona", type: "synonym" as const, synonyms: ["barcellona", "barcelona", "barca"] },
   { objectID: "bayern", type: "synonym" as const, synonyms: ["bayern monaco", "bayern munich", "bayern"] },
-  { objectID: "long-sleeve", type: "synonym" as const, synonyms: ["manica lunga", "long sleeve", "long sleeves"] },
+  { objectID: "long-sleeve", type: "synonym" as const, synonyms: ["manica lunga", "maniche lunghe", "long sleeve", "long sleeves"] },
+  { objectID: "juventus", type: "synonym" as const, synonyms: ["juve", "juventus"] },
+  { objectID: "retro", type: "synonym" as const, synonyms: ["retro", "vintage", "storica"] },
+  { objectID: "man-united", type: "synonym" as const, synonyms: ["manchester united", "manchester utd", "man united", "man utd"] },
+  { objectID: "man-city", type: "synonym" as const, synonyms: ["manchester city", "man city"] },
+  { objectID: "marseille", type: "synonym" as const, synonyms: ["marsiglia", "marseille"] },
+  { objectID: "lyon", type: "synonym" as const, synonyms: ["lione", "lyon", "ol"] },
+  { objectID: "italy", type: "synonym" as const, synonyms: ["italia", "italy"] },
+  { objectID: "spain", type: "synonym" as const, synonyms: ["spagna", "spain"] },
+  { objectID: "germany", type: "synonym" as const, synonyms: ["germania", "germany"] },
+  { objectID: "france", type: "synonym" as const, synonyms: ["francia", "france"] },
+  { objectID: "brazil", type: "synonym" as const, synonyms: ["brasile", "brazil", "brasil"] },
+  { objectID: "portugal", type: "synonym" as const, synonyms: ["portogallo", "portugal"] },
+  { objectID: "england", type: "synonym" as const, synonyms: ["inghilterra", "england"] },
+  { objectID: "netherlands", type: "synonym" as const, synonyms: ["olanda", "paesi bassi", "netherlands", "holland"] },
+  { objectID: "japan", type: "synonym" as const, synonyms: ["giappone", "japan"] },
+  { objectID: "belgium", type: "synonym" as const, synonyms: ["belgio", "belgium"] },
+  { objectID: "mexico", type: "synonym" as const, synonyms: ["messico", "mexico"] },
+  { objectID: "norway", type: "synonym" as const, synonyms: ["norvegia", "norway"] },
+  { objectID: "usa", type: "synonym" as const, synonyms: ["usa", "stati uniti"] },
 ];
+
+// Titles write the season as "26/27", "2026/27" or "2026"; shoppers type any of them, or one year
+function seasonTerms(title: string) {
+  const season = getShirtSeason(title);
+  if (!season) return [];
+  const short = (year: number) => String(year % 100).padStart(2, "0");
+  return [`${short(season)}/${short(season + 1)}`, `${season}/${short(season + 1)}`, `${season}/${season + 1}`];
+}
 
 export function productToAlgoliaRecord(
   product: SearchProduct,
@@ -96,6 +125,7 @@ export function productToAlgoliaRecord(
     objectID: product.id,
     title: product.title,
     slug: product.slug,
+    searchTerms: seasonTerms(product.title),
     shortDescription: product.shortDescription,
     category: product.category?.title ?? null,
     categorySlug: product.category?.slug ?? null,
@@ -180,6 +210,7 @@ export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
   await index.setSettings({
     searchableAttributes: [
       "title",
+      "unordered(searchTerms)",
       "unordered(category)",
       "unordered(tags)",
       "unordered(sku)",
@@ -198,14 +229,20 @@ export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
     customRanking: ["desc(quantity)"],
     attributesToSnippet: ["shortDescription:18"],
     typoTolerance: true,
+    // With typos allowed on 4 letters, "como" matched every "uomo" and "mali" every "maglia"
+    minWordSizefor1Typo: 5,
+    // "2014" is not a misspelt "2024"
+    allowTyposOnNumericTokens: false,
+    // "maglia juve 2015'" shows the closest shirts instead of an empty page
+    removeWordsIfNoResults: "allOptional",
   });
 
   await index.saveSynonyms(productSearchSynonyms, {
     replaceExistingSynonyms: true,
   });
 
-  await index.clearObjects().wait();
-  await index.saveObjects(products.map(product => localisedRecord(product, locale))).wait();
+  // Built in a temporary index and swapped in, so shoppers never search an empty catalogue
+  await index.replaceAllObjects(products.map(product => localisedRecord(product, locale)), { safe: true });
 
   return products.length;
 }

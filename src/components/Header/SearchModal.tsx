@@ -4,10 +4,15 @@ import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 import { useLocale } from "use-intl";
 import algoliasearch, { type SearchIndex } from "algoliasearch";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AlgoliaProductRecord } from "@/lib/algolia";
-import { sortBySeason } from "@/utils/season";
+import { rankHits } from "@/utils/searchRank";
+import { trackGAEvent } from "@/lib/ga";
+import { captureEvent } from "@/lib/posthog";
 import { CloseIcon, SearchIcon } from "./icons";
+
+// Long enough that half-typed words ("juv", "paler") aren't recorded as searches
+const SEARCH_SETTLED_MS = 1500;
 
 type SearchModalProps = {
   isOpen: boolean;
@@ -24,6 +29,8 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [hits, setHits] = useState<AlgoliaProductRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [settled, setSettled] = useState<{ query: string; results: number } | null>(null);
+  const lastTracked = useRef("");
 
   const index = useMemo<SearchIndex | null>(() => {
     const appId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID;
@@ -73,7 +80,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         const response = await index.search<AlgoliaProductRecord>(
           normalizedQuery,
           {
-            hitsPerPage: 24,
+            // Enough to hold every shirt of a big club, so the ranking below can pick from all of them
+            hitsPerPage: 100,
+            attributesToHighlight: ["title"],
+            attributesToSnippet: [],
             attributesToRetrieve: [
               "objectID",
               "title",
@@ -87,8 +97,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             ],
           },
         );
-        // Take the best matches, then show the newest seasons first (relevance order within a season)
-        if (!cancelled) setHits(sortBySeason(response.hits).slice(0, 8));
+        if (!cancelled) {
+          setHits(rankHits(normalizedQuery, response.hits).slice(0, 8));
+          setSettled({ query: normalizedQuery, results: response.nbHits });
+        }
       } catch (searchError) {
         console.error("Algolia search failed", searchError);
         if (!cancelled) setError(copy.searchIsTemporarilyUnavailable);
@@ -102,6 +114,25 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       window.clearTimeout(timer);
     };
   }, [index, isOpen, query, copy]);
+
+  // GA4's site-search report reads view_search_results + search_term. A separate event marks the
+  // searches with nothing to show, which is the list of shirts worth stocking.
+  const trackSearch = useCallback(() => {
+    if (!settled) return;
+    const term = settled.query.toLowerCase();
+    if (term === lastTracked.current) return;
+    lastTracked.current = term;
+    const params = { search_term: term, results_count: settled.results };
+    trackGAEvent("view_search_results", params);
+    if (settled.results === 0) trackGAEvent("search_no_results", params);
+    captureEvent("site_search", params);
+  }, [settled]);
+
+  useEffect(() => {
+    if (!isOpen || !settled || settled.query !== query.trim()) return;
+    const timer = window.setTimeout(trackSearch, SEARCH_SETTLED_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, settled, query, trackSearch]);
 
   if (!isOpen) return null;
 
@@ -172,7 +203,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   <li key={hit.objectID}>
                     <Link
                       href={`/products/${hit.slug}`}
-                      onClick={onClose}
+                      onClick={() => {
+                        trackSearch();
+                        onClose();
+                      }}
                       className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-gray-1 sm:gap-4 sm:p-3"
                     >
                       <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-1">
