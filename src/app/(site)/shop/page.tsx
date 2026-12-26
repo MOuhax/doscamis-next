@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { prisma } from "@/lib/prismaDB";
 import ShopContent from "@/components/Shop/ShopContent";
 import { SITE_URL } from "@/lib/constants";
+import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 
 // ISR: Revalidate every 60 seconds for fresh product data while maintaining edge caching
@@ -90,7 +91,8 @@ export default async function ShopPage({ params }: { params: Promise<{ locale?: 
       price: Number(product.price),
       discountedPrice: product.discountedPrice === null ? null : Number(product.discountedPrice),
     }),
-    categorySlug: product.category?.slug ?? null,
+    // Youth shirts filed under a league join the kids collection, which the grid keeps separate
+    categorySlug: isKidsProduct(product) ? KIDS_CATEGORY_SLUG : product.category?.slug ?? null,
     rank: ranks.get(product.id)!,
     sizes: [
       ...new Set(

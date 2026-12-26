@@ -303,5 +303,15 @@
   "checkoutFree": "Gratis",
   "checkoutOpeningShopify": "Apertura Shopify…",
   "checkoutContinueToPayment": "Continua al pagamento sicuro",
-  "checkoutShopifyNote": "🔒 Spedizione e pagamento vengono completati in modo sicuro su Shopify."
+  "checkoutShopifyNote": "🔒 Spedizione e pagamento vengono completati in modo sicuro su Shopify.",
+  "adult": "Adulto",
+  "kids": "Bambino",
+  "whoIsItFor": "Per chi è?",
+  "chooseAdultOrKids": "Scegli adulto o bambino",
+  "shirtOnly": "Maglia",
+  "shirtAndShorts": "Maglia + pantaloncini",
+  "adultSizeGuide": "Guida alle taglie adulto",
+  "kidsSizeGuide": "Guida alle taglie bambino",
+  "lookingForKids": "Cerchi la taglia bambino?",
+  "seeKidsKits": "Vedi i completini bambino"
 }

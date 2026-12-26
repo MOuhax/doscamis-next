@@ -12,6 +12,7 @@ import ShopFilters, { type FacetKey, type FacetOption } from "./ShopFilters";
 import { getClub, getClubLogo } from "@/utils/clubs";
 import { KIT_TYPES, getKitType, getSeasonBucket } from "@/utils/productFacets";
 import { formatSeason } from "@/utils/season";
+import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
 
 type Category = { title: string; slug: string };
 
@@ -95,7 +96,9 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     (product: Product, skip?: FilterKey) => {
       const f = facetsById.get(product.id)!;
       return (
-        (skip === "category" || !filters.category || product.categorySlug === filters.category) &&
+        // Kids products only show in their own collection: adult shoppers link to them from the product page
+        (skip === "category" ||
+          (filters.category ? product.categorySlug === filters.category : product.categorySlug !== KIDS_CATEGORY_SLUG)) &&
         (skip === "club" || !filters.club || f.club === filters.club) &&
         (skip === "seasons" || !filters.seasons.length || filters.seasons.includes(f.season)) &&
         (skip === "kitTypes" || !filters.kitTypes.length || (f.kitType !== null && filters.kitTypes.includes(f.kitType))) &&
@@ -165,7 +168,9 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     [initialProducts, matches]
   );
   const collectionTotal = useMemo(
-    () => initialProducts.filter((product) => matches(product, "category")).length,
+    () => initialProducts.filter(
+      (product) => product.categorySlug !== KIDS_CATEGORY_SLUG && matches(product, "category")
+    ).length,
     [initialProducts, matches]
   );
 

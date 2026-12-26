@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { sortBySeason } from "@/utils/season";
 import { CATEGORY_PRIORITY_SLUGS } from "@/lib/categoryPriority";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
+import { findCounterpart, isKidsProduct } from "@/utils/kids";
 
 
 // get product for id and title 
@@ -419,8 +420,36 @@ export const getProductById = async (productId: string) => {
 };
 
 
+const getPairingCandidates = unstable_cache(
+  async () => {
+    const products = await prisma.product.findMany({
+      where: { isActive: true },
+      select: {
+        slug: true,
+        title: true,
+        price: true,
+        discountedPrice: true,
+        quantity: true,
+        category: { select: { slug: true } },
+      },
+    });
+    return products.map(({ price, discountedPrice, ...product }) => ({
+      ...product,
+      price: (discountedPrice ?? price).toNumber(),
+    }));
+  },
+  ["adult-kids-candidates"],
+  { tags: ["products"], revalidate: 300 }
+);
+
+// The kids version of an adult shirt, or the adult version of a kids one
+export async function getCounterpart(product: { title: string; category?: { slug: string } | null }) {
+  const match = findCounterpart(product, await getPairingCandidates());
+  return match && { slug: match.slug, title: match.title, price: match.price };
+}
+
 export const getRelatedProducts = unstable_cache(
-  async (category: string, tags: string[] | undefined, currentProductId: string,productTitle:string) => {
+  async (category: string, tags: string[] | undefined, currentProductId: string,productTitle:string, kids: boolean) => {
     const products = await prisma.product.findMany({
       select: {
         id: true,
@@ -434,7 +463,8 @@ export const getRelatedProducts = unstable_cache(
         tags: true,
         category:{
           select: {
-            title: true
+            title: true,
+            slug: true
           }
         },
         productVariants: {
@@ -497,10 +527,11 @@ export const getRelatedProducts = unstable_cache(
       orderBy: {
         updatedAt: 'asc',
       },
-      take: 8, // or however many related items you want
+      take: 40,
     });
 
-    return products.map(({ _count, ...item }) => ({
+    // Adult shirts next to adult shirts, kids next to kids
+    return products.filter((item) => isKidsProduct(item) === kids).slice(0, 8).map(({ _count, ...item }) => ({
       ...item,
       reviews: _count.reviews,
       price: item.price.toNumber(),
@@ -509,7 +540,7 @@ export const getRelatedProducts = unstable_cache(
         : null,
     }));
   },
-  ['related-products'],
+  ['related-products-v2'],
   { tags: ['products'] }
 );
 
@@ -666,7 +697,9 @@ export const getHomepageCollections = unstable_cache(
           orderBy: { updatedAt: "asc" },
           select: { id: true, slug: true, title: true },
         });
-        const byPriority = [...candidates].sort(
+        // Kids versions belong in the kids row and on the product page, not among adult shirts
+        const isKidsRow = definition.title === "COMPLETI BAMBINO";
+        const byPriority = candidates.filter((product) => isKidsRow || !isKidsProduct(product)).sort(
           (a, b) => (priorityMap.get(a.slug) ?? 999) - (priorityMap.get(b.slug) ?? 999)
         );
         // Retro and Giacche are curated rows, so keep them in priority order
@@ -743,6 +776,6 @@ export const getHomepageCollections = unstable_cache(
 
     return collections.filter((collection) => collection.products.length > 0);
   },
-  ["homepage-collections-v6"],
+  ["homepage-collections-v7"],
   { tags: ["products", "categories"] }
 );

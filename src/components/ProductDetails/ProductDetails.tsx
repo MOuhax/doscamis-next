@@ -13,6 +13,8 @@ import type { Swiper as SwiperType } from "swiper";
 import ProductTrustSection from "./ProductTrustSection";
 import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
 import PatchSelector from "./PatchSelector";
+import AudienceSwitch, { type Counterpart } from "./AudienceSwitch";
+import { isKidsProduct as isKidsVersion } from "@/utils/kids";
 import BlackFridayOffer from "./BlackFridayOffer";
 import { useLanguageTransfer } from "@/i18n/transfer";
 import { getPatchBySlug, MAX_PATCHES_PER_ITEM, PATCH_PRICE, type ProductPatch } from "@/lib/patches";
@@ -99,9 +101,12 @@ function checkIsKidsProduct(category: { title: string; slug: string } | null): b
 
 export default function ProductDetails({
   product,
+  counterpart = null,
   patchUpsellEnabled = false,
 }: {
   product: ProductDetailsData;
+  // The adult or kids version of this shirt, when the shop sells both
+  counterpart?: Counterpart | null;
   patchUpsellEnabled?: boolean;
 }) {
   const copy = useCopy();
@@ -119,6 +124,8 @@ export default function ProductDetails({
 
   // Check if this is a kids product (computed before hooks)
   const isKidsProduct = checkIsKidsProduct(product.category);
+  // Youth shirts filed under a league keep their own size list but still belong to the kids side
+  const isKids = isKidsVersion(product);
 
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -368,6 +375,13 @@ export default function ProductDetails({
 
               <BlackFridayOffer />
 
+              {counterpart && (
+                <AudienceSwitch
+                  current={{ slug: product.slug, title: product.title, price: currentPrice, isKids }}
+                  other={counterpart}
+                />
+              )}
+
               {/* Size Selection */}
               <div className="mt-6">
                 <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
@@ -498,7 +512,7 @@ export default function ProductDetails({
                 onClick={() => setShowSizeGuide(true)}
                 className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#000]"
               >
-                <span aria-hidden="true">📋</span> {copy.adultAndKidsSizeGuide}
+                <span aria-hidden="true">📋</span> {isKids ? copy.kidsSizeGuide : copy.adultSizeGuide}
               </button>
 
               {/* Payments */}
@@ -609,7 +623,7 @@ export default function ProductDetails({
       <SizeGuidePopup
         isOpen={showSizeGuide}
         onClose={() => setShowSizeGuide(false)}
-        defaultTab={isKidsProduct ? "kids" : "adult"}
+        audience={isKids ? "kids" : "adult"}
       />
 
       {/* Gallery Styles */}

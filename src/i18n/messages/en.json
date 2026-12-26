@@ -303,5 +303,15 @@
   "checkoutFree": "Free",
   "checkoutOpeningShopify": "Opening Shopify…",
   "checkoutContinueToPayment": "Continue to secure payment",
-  "checkoutShopifyNote": "🔒 Shipping and payment are completed securely on Shopify."
+  "checkoutShopifyNote": "🔒 Shipping and payment are completed securely on Shopify.",
+  "adult": "Adult",
+  "kids": "Kids",
+  "whoIsItFor": "Who is it for?",
+  "chooseAdultOrKids": "Choose adult or kids",
+  "shirtOnly": "Shirt",
+  "shirtAndShorts": "Shirt + shorts",
+  "adultSizeGuide": "Adult size guide",
+  "kidsSizeGuide": "Kids’ size guide",
+  "lookingForKids": "Looking for kids’ sizes?",
+  "seeKidsKits": "See kids’ kits"
 }

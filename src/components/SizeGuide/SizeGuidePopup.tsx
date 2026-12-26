@@ -6,7 +6,7 @@ import { useEffect, useCallback } from "react";
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  defaultTab?: "adult" | "kids";
+  audience: "adult" | "kids";
 };
 
 const ADULT_SIZES = [
@@ -17,7 +17,7 @@ const ADULT_SIZES = [
   { size: "XXL", chest: "107-112", waist: "91-96", height: "185-190" },
 ];
 
-export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }: Props) {
+export default function SizeGuidePopup({ isOpen, onClose, audience }: Props) {
   const copy = useCopy();
   const KIDS_SIZES = [
     { size: "16", age: copy.label34Years, height: "98-104", chest: "53-56" },
@@ -73,10 +73,9 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
 
         {/* Content with tabs */}
         <div className="max-h-[calc(90vh-80px)] overflow-y-auto p-6">
-          {/* Tab navigation handled by CSS :target or we use details/summary */}
           <div className="space-y-8">
             {/* Adult Sizes */}
-            <div>
+            {audience === "adult" && <div>
               <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#000]">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#000] text-xs text-white">A</span>
                 {copy.adultSizes}
@@ -103,10 +102,10 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div>}
 
             {/* Kids Sizes */}
-            <div>
+            {audience === "kids" && <div>
               <h3 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#000]">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#dc2626] text-xs text-white">B</span>
                 {copy.kidsSizes}
@@ -133,7 +132,7 @@ export default function SizeGuidePopup({ isOpen, onClose, defaultTab = "adult" }
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div>}
 
             {/* How to measure */}
             <div className="rounded-xl bg-gray-50 p-5">

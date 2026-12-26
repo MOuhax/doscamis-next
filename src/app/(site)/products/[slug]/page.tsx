@@ -10,12 +10,14 @@ import ProductDetails, {
 } from "@/components/ProductDetails/ProductDetails";
 import ProductSchema from "@/components/SEO/ProductSchema";
 import {
+  getCounterpart,
   getProductBySlug,
   getRelatedProducts,
 } from "@/get-api-data/product";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/constants";
+import { isKidsProduct } from "@/utils/kids";
 import { getProductSeoDescription, getProductSeoTitle } from "@/lib/productSeo";
 
 // Share the same read and retry budget between metadata and the page.
@@ -99,10 +101,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const relatedProducts = await optionalCatalogueRead(
-    getRelatedProducts(product.category?.title || "", product.tags, product.id, product.title),
-    []
-  );
+  const [relatedProducts, counterpart] = await Promise.all([
+    optionalCatalogueRead(
+      getRelatedProducts(product.category?.title || "", product.tags, product.id, product.title, isKidsProduct(product)),
+      []
+    ),
+    optionalCatalogueRead(getCounterpart(product), null),
+  ]);
 
   const productData: ProductDetailsData = {
     id: product.id,
@@ -132,7 +137,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
     <>
       <ProductSchema product={productData} siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale} />
       <ProductDetails
+        // Switching adult/kids is a new product: start with its own size, photos and price
+        key={product.id}
         product={productData}
+        counterpart={counterpart}
         patchUpsellEnabled={process.env.NEXT_PUBLIC_PATCH_UPSELL_ENABLED !== "false"}
       />
 

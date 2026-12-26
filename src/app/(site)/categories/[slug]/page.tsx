@@ -17,6 +17,8 @@ import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
 import { isListed } from "@/lib/listingVisibility";
+import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import type { Prisma } from "@prisma/client";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
@@ -34,59 +36,79 @@ type Props = {
 // Metadata and the grid share the same active products for this request.
 const getCategory = cache((slug: string) => readCatalogue(() => loadCategory(slug)));
 
+const productSelect = {
+  id: true,
+  title: true,
+  shortDescription: true,
+  price: true,
+  discountedPrice: true,
+  slug: true,
+  quantity: true,
+  updatedAt: true,
+  tags: true,
+  category: {
+    select: {
+      title: true,
+      slug: true,
+    },
+  },
+  productVariants: {
+    select: {
+      image: true,
+      color: true,
+      size: true,
+      isDefault: true,
+    },
+  },
+  productImages: {
+    select: {
+      url: true,
+      alt: true,
+      order: true,
+    },
+    orderBy: {
+      order: "asc",
+    },
+  },
+  _count: {
+    select: {
+      reviews: {
+        where: { isApproved: true },
+      },
+    },
+  },
+} satisfies Prisma.ProductSelect;
+
 async function loadCategory(slug: string) {
-  return prisma.category.findUnique({
+  const category = await prisma.category.findUnique({
     where: { slug },
     include: {
       products: {
         where: { isActive: true },
         // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
         orderBy: { updatedAt: "asc" },
-        select: {
-          id: true,
-          title: true,
-          shortDescription: true,
-          price: true,
-          discountedPrice: true,
-          slug: true,
-          quantity: true,
-          updatedAt: true,
-          tags: true,
-          category: {
-            select: {
-              title: true,
-              slug: true,
-            },
-          },
-          productVariants: {
-            select: {
-              image: true,
-              color: true,
-              size: true,
-              isDefault: true,
-            },
-          },
-          productImages: {
-            select: {
-              url: true,
-              alt: true,
-              order: true,
-            },
-            orderBy: {
-              order: "asc",
-            },
-          },
-          _count: {
-            select: {
-              reviews: {
-                where: { isApproved: true },
-              },
-            },
-          },
-        },
+        select: productSelect,
       },
     },
   });
+  if (!category) return null;
+
+  // Adult collections show adult shirts; the kids version is one tap away on the product page
+  if (slug !== KIDS_CATEGORY_SLUG) {
+    return { ...category, products: category.products.filter((product) => !isKidsProduct(product)) };
+  }
+
+  // Youth shirts filed under a league would otherwise be missing from every grid
+  const elsewhere = await prisma.product.findMany({
+    where: {
+      isActive: true,
+      NOT: { categoryId: category.id },
+      OR: ["bambin", "kid", "youth"].map((word) => ({ title: { contains: word, mode: "insensitive" as const } })),
+    },
+    orderBy: { updatedAt: "asc" },
+    select: productSelect,
+  });
+  return { ...category, products: [...category.products, ...elsewhere.filter(isKidsProduct)] };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

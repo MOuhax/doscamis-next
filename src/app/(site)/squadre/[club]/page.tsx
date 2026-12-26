@@ -5,6 +5,7 @@ import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryContent from "@/components/Category/CategoryContent";
+import KidsLink from "@/components/Category/KidsLink";
 import TeamLinks from "@/components/Category/TeamLinks";
 import ProductLinks from "@/components/Category/ProductLinks";
 import CategorySchema from "@/components/SEO/CategorySchema";
@@ -12,6 +13,7 @@ import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
 import { getTeams } from "@/lib/teams";
 import { isListed } from "@/lib/listingVisibility";
+import { isKidsProduct } from "@/utils/kids";
 import { getTeamSeo } from "@/lib/teamSeo";
 import { getClubBySlug } from "@/utils/clubs";
 import { sortBySeason } from "@/utils/season";
@@ -142,7 +144,11 @@ export default async function TeamPage({ params }: Props) {
     reviews: _count.reviews,
   }));
   // Hidden products drop out of the grid and schema but keep their plain link below
-  const listedProducts = products.filter(isListed);
+  const visible = products.filter(isListed);
+  const adultProducts = visible.filter((product) => !isKidsProduct(product));
+  // A team with only kids kits still needs a grid
+  const listedProducts = adultProducts.length > 0 ? adultProducts : visible;
+  const hasKidsKits = listedProducts.length < visible.length;
   const seo = locale === "en" ? collectionSeo(team.name, true) : getTeamSeo(team.club);
 
   const otherTeams = (await getTeams())
@@ -165,6 +171,7 @@ export default async function TeamPage({ params }: Props) {
               {seo.title}
             </h1>
             <p className="mt-4 text-base leading-7 text-slate sm:text-lg">{seo.intro}</p>
+            {hasKidsKits && <KidsLink club={team.club} locale={locale} />}
           </header>
 
           <CategoryContent products={listedProducts.map(productCard)} />
