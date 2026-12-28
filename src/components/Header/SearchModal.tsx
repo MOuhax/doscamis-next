@@ -6,13 +6,21 @@ import algoliasearch, { type SearchIndex } from "algoliasearch";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AlgoliaProductRecord } from "@/lib/algolia";
-import { rankHits } from "@/utils/searchRank";
+import { rankHits, readRemovedWords } from "@/utils/searchRank";
 import { trackGAEvent } from "@/lib/ga";
 import { captureEvent } from "@/lib/posthog";
 import { CloseIcon, SearchIcon } from "./icons";
 
 // Long enough that half-typed words ("juv", "paler") aren't recorded as searches
 const SEARCH_SETTLED_MS = 1500;
+
+const VISIBLE_HITS = 8;
+const MAX_HITS = 100;
+
+type ResultItem = Pick<
+  AlgoliaProductRecord,
+  "objectID" | "title" | "slug" | "price" | "discountedPrice" | "quantity" | "image"
+> & Partial<Pick<AlgoliaProductRecord, "category" | "shortDescription">>;
 
 type SearchModalProps = {
   isOpen: boolean;
@@ -27,6 +35,12 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<AlgoliaProductRecord[]>([]);
+  const [total, setTotal] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  // What was searched instead, when some words of the query match nothing
+  const [keptWords, setKeptWords] = useState<string | null>(null);
+  const [popular, setPopular] = useState<ResultItem[] | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [settled, setSettled] = useState<{ query: string; results: number } | null>(null);
@@ -62,6 +76,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     const normalizedQuery = query.trim();
     if (!isOpen || normalizedQuery.length < 2) {
       setHits([]);
+      setSettled(null);
       setIsLoading(false);
       setError("");
       return;
@@ -81,7 +96,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           normalizedQuery,
           {
             // Enough to hold every shirt of a big club, so the ranking below can pick from all of them
-            hitsPerPage: 100,
+            hitsPerPage: MAX_HITS,
             attributesToHighlight: ["title"],
             attributesToSnippet: [],
             attributesToRetrieve: [
@@ -98,8 +113,14 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           },
         );
         if (!cancelled) {
-          setHits(rankHits(normalizedQuery, response.hits).slice(0, 8));
-          setSettled({ query: normalizedQuery, results: response.nbHits });
+          const { kept, unrelated } = readRemovedWords(response.queryAfterRemoval);
+          // "maglia gambia" falls back to "maglia": say we don't have it rather than list every shirt
+          const results = unrelated ? 0 : response.nbHits;
+          setHits(unrelated ? [] : rankHits(normalizedQuery, response.hits));
+          setTotal(results);
+          setKeptWords(results ? kept : null);
+          setExpanded(false);
+          setSettled({ query: normalizedQuery, results });
         }
       } catch (searchError) {
         console.error("Algolia search failed", searchError);
@@ -134,9 +155,89 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen, settled, query, trackSearch]);
 
+  const hasQuery = query.trim().length >= 2;
+  const nothingFound = !isLoading && !error && hasQuery && settled?.results === 0;
+
+  useEffect(() => {
+    if (!isOpen || !nothingFound || popular) return;
+    let cancelled = false;
+    fetch("/api/popular-products")
+      .then((response) => (response.ok ? response.json() : []))
+      .catch(() => [])
+      .then((items: ResultItem[]) => {
+        if (!cancelled) setPopular(items);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, nothingFound, popular]);
+
+  // The button disappears once pressed, so keyboard users continue from the first new shirt
+  useEffect(() => {
+    if (expanded) listRef.current?.querySelectorAll("a")[VISIBLE_HITS]?.focus({ preventScroll: true });
+  }, [expanded]);
+
   if (!isOpen) return null;
 
-  const hasQuery = query.trim().length >= 2;
+  const openProduct = () => {
+    trackSearch();
+    onClose();
+  };
+  const whatsappUrl = `https://wa.me/447594633540?text=${encodeURIComponent(
+    copy.searchWhatsAppMessage.replace("{query}", () => query.trim()),
+  )}`;
+
+  const renderItem = (hit: ResultItem) => {
+    const currentPrice = hit.discountedPrice ?? hit.price;
+    return (
+      <li key={hit.objectID}>
+        <Link
+          href={`/products/${hit.slug}`}
+          onClick={openProduct}
+          className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-gray-1 sm:gap-4 sm:p-3"
+        >
+          <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-1">
+            <Image
+              src={hit.image || "/images/no-image.svg"}
+              alt=""
+              fill
+              sizes="64px"
+              className="object-contain p-1"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            {hit.category && (
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-5">
+                {catalogue(hit.category)}
+              </p>
+            )}
+            <h2 className="truncate text-sm font-bold text-ink transition group-hover:text-coral-dark sm:text-base">
+              {catalogue(hit.title)}
+            </h2>
+            <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">
+              {!english && hit.shortDescription}
+            </p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className="text-sm font-bold text-coral-dark">
+              {formatPrice(currentPrice)}
+            </p>
+            {hit.discountedPrice !== null &&
+              hit.discountedPrice < hit.price && (
+                <p className="text-xs text-gray-5 line-through">
+                  {formatPrice(hit.price)}
+                </p>
+              )}
+            {hit.quantity < 1 && (
+              <p className="mt-1 text-[10px] font-bold uppercase text-slate">
+                {copy.soldOut}
+              </p>
+            )}
+          </div>
+        </Link>
+      </li>
+    );
+  };
 
   return (
     <div
@@ -189,69 +290,54 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
               {error}
             </p>
           )}
-          {!isLoading && !error && hasQuery && hits.length === 0 && (
-            <p className="py-10 text-center text-sm text-slate">
-              {copy.noProductsFoundFor}{query.trim()}".
-            </p>
+          {nothingFound && (
+            <div>
+              <div className="px-2 pb-6 pt-6 text-center">
+                <p className="font-bold text-ink" role="status">
+                  {copy.noProductsFoundFor}{query.trim()}".
+                </p>
+                <p className="mx-auto mt-2 max-w-sm text-sm text-slate">{copy.searchAskForShirt}</p>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={trackSearch}
+                  className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-sm font-bold text-white transition hover:bg-coral-dark"
+                >
+                  {copy.searchAskOnWhatsApp}
+                </a>
+              </div>
+              {popular && popular.length > 0 && (
+                <section aria-labelledby="search-popular" className="border-t border-gray-3 pt-4">
+                  <h2 id="search-popular" className="px-2 pb-1 text-sm font-bold text-ink sm:px-3">
+                    {copy.searchPopular}
+                  </h2>
+                  <ul className="space-y-1">{popular.map(renderItem)}</ul>
+                </section>
+              )}
+            </div>
           )}
 
+          {!isLoading && !error && hits.length > 0 && keptWords && (
+            <p className="px-2 pb-3 pt-1 text-sm text-slate sm:px-3" role="status">
+              {copy.searchShowingInstead
+                .replace("{query}", () => query.trim())
+                .replace("{kept}", () => keptWords)}
+            </p>
+          )}
           {!isLoading && !error && hits.length > 0 && (
-            <ul className="space-y-1">
-              {hits.map((hit) => {
-                const currentPrice = hit.discountedPrice ?? hit.price;
-                return (
-                  <li key={hit.objectID}>
-                    <Link
-                      href={`/products/${hit.slug}`}
-                      onClick={() => {
-                        trackSearch();
-                        onClose();
-                      }}
-                      className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-gray-1 sm:gap-4 sm:p-3"
-                    >
-                      <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-1">
-                        <Image
-                          src={hit.image || "/images/no-image.svg"}
-                          alt=""
-                          fill
-                          sizes="64px"
-                          className="object-contain p-1"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        {hit.category && (
-                          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-5">
-                            {catalogue(hit.category)}
-                          </p>
-                        )}
-                        <h2 className="truncate text-sm font-bold text-ink transition group-hover:text-coral-dark sm:text-base">
-                          {catalogue(hit.title)}
-                        </h2>
-                        <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">
-                          {!english && hit.shortDescription}
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-coral-dark">
-                          {formatPrice(currentPrice)}
-                        </p>
-                        {hit.discountedPrice !== null &&
-                          hit.discountedPrice < hit.price && (
-                            <p className="text-xs text-gray-5 line-through">
-                              {formatPrice(hit.price)}
-                            </p>
-                          )}
-                        {hit.quantity < 1 && (
-                          <p className="mt-1 text-[10px] font-bold uppercase text-slate">
-                            {copy.soldOut}
-                          </p>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
+            <ul ref={listRef} className="space-y-1">
+              {(expanded ? hits : hits.slice(0, VISIBLE_HITS)).map(renderItem)}
             </ul>
+          )}
+          {!isLoading && !error && !expanded && hits.length > VISIBLE_HITS && (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="mt-3 min-h-11 w-full rounded-full border border-ink/20 px-6 text-sm font-bold text-ink transition hover:bg-ink hover:text-white"
+            >
+              {total > hits.length ? copy.searchSeeMore : copy.searchSeeAll.replace("{count}", String(total))}
+            </button>
           )}
         </div>
 
