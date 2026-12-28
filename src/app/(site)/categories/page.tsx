@@ -2,24 +2,25 @@ import { languages } from "@/i18n/routes";
 import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import CategoryCard from "@/components/Category/CategoryCard";
-import { prisma } from "@/lib/prismaDB";
+import { Link } from "@/i18n/client";
+import { getFeaturedCategories } from "@/get-api-data/featuredCategories";
 import { SITE_URL } from "@/lib/constants";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Categorie | Tutte le Collezioni | 2TSKits",
+  title: "Categorie | Collezioni più amate | 2TSKits",
   description:
-    "Esplora tutte le collezioni 2TSKits. Kit calcio per squadra, campionato e stile. Trova la maglia perfetta per te.",
+    "Scopri le collezioni più amate di 2TSKits, dalle maglie di Serie A ai completi bambino e alle maglie retro.",
   alternates: {
     canonical: `${SITE_URL}/categories`,
     languages: languages(`${SITE_URL}/categories`),
   },
   openGraph: {
-    title: "Categorie | Tutte le Collezioni | 2TSKits",
+    title: "Categorie | Collezioni più amate | 2TSKits",
     description:
-      "Sfoglia tutte le categorie di kit calcio disponibili su 2TSKits.",
+      "Scopri le maglie di Serie A, i completi bambino e le maglie retro più amate su 2TSKits.",
     url: `${SITE_URL}/categories`,
     siteName: "2TSKits",
     type: "website",
@@ -30,59 +31,28 @@ export const metadata: Metadata = {
 export default async function CategoriesPage({ params }: { params: Promise<{ locale?: string }> }) {
   const locale = (await params).locale === "en" ? "en" : "it";
   const copy = messages[locale];
-  const categories = await prisma.category.findMany({
-    orderBy: { title: "asc" },
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      image: true,
-      img: true,
-      description: true,
-      _count: {
-        select: { products: true },
-      },
-    },
-  });
-
-  const totalProducts = categories.reduce(
-    (total, category) => total + category._count.products,
-    0
-  );
+  const categories = await getFeaturedCategories();
 
   return (
-    <main className="py-6 lg:py-10">
+    <main className="py-5 sm:py-8 lg:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
-        <header className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-coral">
-              {copy.allCollections}
-            </p>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              {copy.browseByCategory}
-            </h1>
-            <p className="mt-4 text-base leading-7 text-slate">
-              {copy.exploreEveryCollectionAndFindYourStyle}
-            </p>
-          </div>
-
-          <div className="flex gap-6 rounded-xl border border-gray-3 bg-gray-1 px-5 py-3">
-            <div>
-              <p className="font-display text-xl font-bold text-ink">{categories.length}</p>
-              <p className="text-xs text-slate">{copy.categories}</p>
-            </div>
-            <div className="w-px bg-gray-3" aria-hidden="true" />
-            <div>
-              <p className="font-display text-xl font-bold text-ink">{totalProducts}</p>
-              <p className="text-xs text-slate">{copy.products}</p>
-            </div>
-          </div>
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-x-3 sm:mb-6">
+          <h1 className="font-display text-[19px] min-[360px]:text-[22px] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+            {copy.popularCollections}
+          </h1>
+          <Link
+            href="/shop"
+            prefetch={false}
+            className="inline-flex items-center gap-1.5 py-3 text-xs font-semibold text-ink underline-offset-4 hover:underline sm:text-sm"
+          >
+            {copy.seeAllShirts} <span aria-hidden="true">→</span>
+          </Link>
         </header>
 
         {categories.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
             {categories.map((category) => (
-              <CategoryCard locale={locale} key={category.id} category={category} />
+              <CategoryCard locale={locale} key={category.slug} category={category} />
             ))}
           </div>
         ) : (
