@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale } from "use-intl";
 import { useCopy } from "./client";
 import { localeCodes, locales, localPath, unprefixedPath, type Locale } from "./routes";
 import { prepareSwitch } from "./transfer";
-
-const preference = "2tskits:language";
-
-function remember(code: Locale) {
-  try {
-    localStorage.setItem(preference, code);
-  } catch {
-    // Language links also work without storage.
-  }
-}
 
 export default function LanguageSwitch({ footer = false }: { footer?: boolean }) {
   const path = usePathname();
@@ -24,24 +14,14 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
   // The English campaign has no Italian equivalent.
   const base = path === "/en/europe" ? "/" : unprefixedPath(path);
   const menu = useRef<HTMLDetailsElement>(null);
-  const [suggest, setSuggest] = useState(false);
 
   useEffect(() => {
     const element = menu.current;
     if (!element) return;
     element.open = false;
-    if (!footer && path === "/") {
-      try {
-        const preferred = localStorage.getItem(preference);
-        setSuggest(preferred === "en" || (!preferred && navigator.language.split("-")[0] === "en"));
-      } catch {
-        setSuggest(false);
-      }
-    }
     const outside = (event: Event) => {
       if (!element.parentElement?.contains(event.target as Node)) {
         element.open = false;
-        setSuggest(false);
       }
     };
     document.addEventListener("pointerdown", outside);
@@ -50,7 +30,7 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
     };
-  }, [path, footer]);
+  }, [path]);
 
   if (!localeCodes.some((code) => localPath(base, code) !== path)) return null;
 
@@ -58,7 +38,6 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
     const destination = localPath(base, code);
     event.currentTarget.href = destination + window.location.search + window.location.hash;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    remember(code);
     if (menu.current) menu.current.open = false;
     prepareSwitch(destination);
   }
@@ -77,7 +56,6 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
       >
         <summary
           aria-label={copy.changeLanguage + " · " + locales[current].name}
-          onClick={() => setSuggest(false)}
           className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1 rounded-lg px-1 text-xs font-bold focus-visible:outline-2 [&::-webkit-details-marker]:hidden"
         >
           <svg
@@ -138,32 +116,6 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
           )}
         </div>
       </details>
-      {suggest && path === "/" && (
-        <span
-          className="absolute left-1/2 top-full flex -translate-x-1/2 items-center whitespace-nowrap rounded-lg border border-black/10 bg-white pl-3 text-xs font-semibold text-black shadow-lg"
-          lang="en"
-        >
-          <a
-            href="/en"
-            hrefLang="en"
-            onClick={(event) => switchTo(event, "en")}
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            View in English
-          </a>
-          <button
-            type="button"
-            aria-label="Dismiss language suggestion"
-            className="size-11 text-lg"
-            onClick={() => {
-              remember(current);
-              setSuggest(false);
-            }}
-          >
-            ×
-          </button>
-        </span>
-      )}
     </div>
   );
 }
