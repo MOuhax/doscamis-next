@@ -1,0 +1,185 @@
+[
+  {
+    "team": "Bologna",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://www.bolognafcstore.com/it/bologna-maglia-gara-third-26-27",
+    "photos": [
+      {
+        "url": "https://www.bolognafcstore.com/images/bologna/products/large/BO26A03.webp",
+        "sha256": "d220d018a1562fff0ca1fe0d208cc9deedfb84d9d103d9170163cd4c0ab3452e"
+      }
+    ],
+    "category": "serie-a",
+    "detail": "Terza maglia dorata con motivo tono su tono, profili rossoblù e monogramma BFC 1909 sul petto."
+  },
+  {
+    "team": "Bologna",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://www.bolognafcstore.com/it/bologna-maglia-gara-third-bambino-26-27",
+    "photos": [
+      {
+        "url": "https://www.bolognafcstore.com/images/bologna/products/large/BO26D03.webp",
+        "sha256": "835652f41e2d6b386346ece9821727d1765775b774c4dcbadfa540dc85e6c073"
+      }
+    ],
+    "category": "completini-bambino",
+    "kids": true,
+    "detail": "Terza maglia dorata per bambini con bordi rossoblù e monogramma BFC 1909. Pantaloncini esclusi."
+  },
+  {
+    "team": "FC Porto",
+    "kit": "Away",
+    "season": "2026/27",
+    "source": "https://store.fcporto.pt/pt/camisola-fcporto-alternativo-26-27",
+    "photos": [
+      {
+        "url": "https://store.fcporto.pt/media/catalog/product/1/2/12600123971_01_3.png",
+        "sha256": "a2028449591c2c1669166c0484f2db7a0f7ecc0ec964417b2b2c84932fde08f7"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Seconda maglia color bordeaux con colletto a polo e stemma del Porto in bianco sul petto."
+  },
+  {
+    "team": "FC Porto",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://store.fcporto.pt/pt/camisola-fcporto-terceiro-equipamento-26-27",
+    "photos": [
+      {
+        "url": "https://store.fcporto.pt/media/catalog/product/m/t/mt6262b6_01_1.png",
+        "sha256": "65fb8a2c41da6b61b5e0c53235bc8d417355131fb753b7488be18d03da86d2bc"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Terza maglia azzurro chiaro con scollo a V e inserti blu sui fianchi."
+  },
+  {
+    "team": "FC Porto",
+    "kit": "Fourth",
+    "season": "2026/27",
+    "source": "https://store.fcporto.pt/pt/camisola-fcporto-quarto-equipamento-2627",
+    "photos": [
+      {
+        "url": "https://store.fcporto.pt/media/catalog/product/m/t/mt62m3qh_01_2.png",
+        "sha256": "52ad25c47db05aa13c53cedd3e39b0e008fdba113d0532cbc902b2603cc73c46"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Quarta maglia nera a girocollo con stemma e dettagli dorati."
+  },
+  {
+    "team": "Fenerbahçe",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://www.futbolemotion.com/en/buy/jersey/adidas/fenerbache-primera-equipacion-2026-2027-bright-yellow",
+    "photos": [
+      {
+        "url": "https://www.futbolemotion.com/imagesarticulos/327094/grandes/camiseta-adidas-fenerbache-primera-equipacion-2026-2027-bright-yellow-0.webp",
+        "sha256": "7e05819e7456bbf7948cd0ad92b4395ebd5bcd1327e3fc5ed27ce0759fbec1bf"
+      },
+      {
+        "url": "https://www.futbolemotion.com/imagesarticulos/327094/grandes/camiseta-adidas-fenerbache-primera-equipacion-2026-2027-bright-yellow-4.webp",
+        "sha256": "6a2e248964a41b4fe5fa57542c489ea764426d3f03b0b34bdf4e8226a8fdbfdd"
+      }
+    ],
+    "category": "altri-campionati",
+    "tags": [
+      "Fenerbahce",
+      "Turchia"
+    ],
+    "detail": "Maglia a strisce verticali gialle e blu con maniche gialle e girocollo a contrasto. Pantaloncini esclusi."
+  },
+  {
+    "team": "PSG",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://www.futbolemotion.com/gb/buy/t-shirt/nike/psg-tercera-equipacion-2026-2027-black-forrest-green",
+    "photos": [
+      {
+        "url": "https://www.futbolemotion.com/imagesarticulos/344054/grandes/camiseta-nike-psg-tercera-equipacion-2026-2027-black-forrest-green-0.webp",
+        "sha256": "927871000019c674a1c56e32556abf584c0b54621a3ff055b4d507f482f5ea4c"
+      },
+      {
+        "url": "https://www.futbolemotion.com/imagesarticulos/344054/grandes/camiseta-nike-psg-tercera-equipacion-2026-2027-black-forrest-green-3.webp",
+        "sha256": "61546c52c2afbc76c1356eaa509613237ff30930dbf3aa7bc953eea7107b82be"
+      }
+    ],
+    "category": "ligue-1",
+    "tags": [
+      "Paris Saint-Germain",
+      "Maniche Corte"
+    ],
+    "detail": "Terza maglia a maniche corte in verde scuro e nero, con righe centrali rosse e scritte dorate."
+  },
+  {
+    "team": "AS Roma",
+    "kit": "Allenamento",
+    "season": "2026/27",
+    "source": "https://www.futbolemotion.com/es/comprar/camiseta/adidas/as-roma-training-2026-2027-grey-sixteam-victory-red",
+    "photos": [
+      {
+        "url": "https://www.futbolemotion.com/imagesarticulos/339081/grandes/camiseta-adidas-as-roma-training-2026-2027-grey-sixteam-victory-red-0.webp",
+        "sha256": "d9ba9098c229042a53a6e83cc05d9a033fea8040699e205a5015d78cef39bba4"
+      }
+    ],
+    "category": "serie-a",
+    "tags": [
+      "Roma",
+      "Training"
+    ],
+    "detail": "Maglia da allenamento grigia con inserti rossi sulle maniche e stemma giallorosso sul petto. Pantaloncini esclusi."
+  },
+  {
+    "team": "Galatasaray",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://tr.puma.com/galatasaray-26-27-erkek-c-saha-formasi-784991-01.html",
+    "photos": [
+      {
+        "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/784991/01/fnd/TUR/w/1000/h/1000/fmt/png",
+        "sha256": "f73c698449b4ce910fb906243f463dec7de6de1fc3eca3e34b42c1fea095d8f4"
+      },
+      {
+        "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/784991/01/bv/fnd/TUR/w/1000/h/1000/fmt/png",
+        "sha256": "67f536156b4bc3c65820f0d06bfc42f1e52ca6ebba96df3771e952026a27990b"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia divisa in due metà gialla e rossa, con maniche a colori invertiti e cinque stelle sopra lo stemma."
+  },
+  {
+    "team": "Galatasaray",
+    "kit": "Away",
+    "season": "2026/27",
+    "source": "https://tr.puma.com/galatasaray-26-27-erkek-deplasman-formasi-785013-05.html",
+    "photos": [
+      {
+        "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/785013/05/fnd/TUR/w/1000/h/1000/fmt/png",
+        "sha256": "7e39cf42370319397c1a056ec8c1a1c5927e9cfe5eab35d5984be67c53240f9d"
+      },
+      {
+        "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/785013/05/bv/fnd/TUR/w/1000/h/1000/fmt/png",
+        "sha256": "d1db56b15b6f7ff1c9e9540ad6bc7f8e478ec5937ab99b7c3beeb0ed5e9d0f58"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Seconda maglia grigio antracite con bordi color prugna e dettagli gialli sul petto e sulle spalle."
+  },
+  {
+    "team": "Benfica",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://lojaoficial.ligaportugal.pt/pt/camisolas/camisola-equipamento-principal-sl-benfica-2026-27_p3138.html",
+    "photos": [
+      {
+        "url": "https://lojaoficial.ligaportugal.pt/temp/JPG_49f4c6130fbbbc3964f1b4d0dd12208b.png",
+        "sha256": "9d3732fa838508528269e0d755446b660a54d726759f88eff9c8ef4507daaa5c"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia rossa con scollo a V bianco e tre righe bianche sulle spalle."
+  }
+]

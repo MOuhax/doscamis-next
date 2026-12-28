@@ -6,7 +6,9 @@ import LanguageSwitch from "@/i18n/LanguageSwitch";
 import { Link, useCopy } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
-import { getMenuData } from "./menuData";
+import { getHelpMenu, getMenuData } from "./menuData";
+import { trackMenuOpen } from "./menuAnalytics";
+import type { MenuTeams } from "./types";
 import MobileMenu from "./MobileMenu";
 import DesktopMenu from "./DesktopMenu";
 import dynamic from "next/dynamic";
@@ -16,10 +18,11 @@ import AnnouncementBar from "./AnnouncementBar";
 
 const SearchModal = dynamic(() => import("./SearchModal"));
 
-const MainHeader = () => {
+const MainHeader = ({ teams }: { teams: MenuTeams }) => {
   const copy = useCopy();
   const locale = useLocale();
-  const menuData = getMenuData(copy).filter((item) => item.path !== "/blog" || locale === "it");
+  const menuData = getMenuData(copy);
+  const help = getHelpMenu(copy, locale === "en" ? "en" : "it");
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -98,7 +101,7 @@ const MainHeader = () => {
 
             {/* Desktop Menu - Center */}
             <div className="hidden xl:flex flex-1 justify-center">
-              <DesktopMenu menuData={menuData} stickyMenu={stickyMenu} />
+              <DesktopMenu menuData={menuData} teams={teams} help={help} />
             </div>
 
             {/* Action Buttons */}
@@ -137,7 +140,13 @@ const MainHeader = () => {
               {/* Mobile Menu Toggle */}
               <button
                 className="ml-2 -mr-2 flex items-center justify-center p-2 border-l border-gray-3 transition xl:hidden focus:outline-none"
-                onClick={() => setNavigationOpen(!navigationOpen)}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={navigationOpen}
+                onClick={() => {
+                  trackMenuOpen("mobile", "main");
+                  setNavigationOpen(true);
+                }}
                 aria-label={navigationOpen ? copy.closeMenu : copy.openMenu}
               >
                 {navigationOpen ? <CloseIcon /> : <MenuIcon />}
@@ -151,7 +160,9 @@ const MainHeader = () => {
 
       {/* Mobile Menu - Offcanvas */}
 
-      <MobileMenu isOpen={navigationOpen} onClose={() => setNavigationOpen(false)} menuData={menuData} />
+      {navigationOpen && (
+        <MobileMenu onClose={() => setNavigationOpen(false)} menuData={menuData} teams={teams} help={help} />
+      )}
       {searchModalOpen && <SearchModal isOpen onClose={() => setSearchModalOpen(false)} />}
     </>
   );

@@ -1,6 +1,5 @@
 import { cache } from "react";
 import { readCatalogue } from "@/lib/readCatalogue";
-import { productCard } from "@/lib/productCard";
 import { languages } from "@/i18n/routes";
 import { collectionSeo } from "@/i18n/catalogue";
 import { messages } from "@/i18n/messages";
@@ -12,12 +11,15 @@ import ProductLinks from "@/components/Category/ProductLinks";
 import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
-import { sortBySeason } from "@/utils/season";
-import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
+import { rankCollection } from "@/lib/merchandising";
+import { sortNewestFirst } from "@/lib/shopOrder";
+import { getDemand } from "@/get-api-data/sales";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
-import { isListed } from "@/lib/listingVisibility";
+import { HIDE_FROM_LISTINGS_TAG, isListed } from "@/lib/listingVisibility";
 import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import { SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { shopCollections } from "@/utils/shopCollections";
 import type { Prisma } from "@prisma/client";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
@@ -44,7 +46,7 @@ const productSelect = {
   discountedPrice: true,
   slug: true,
   quantity: true,
-  updatedAt: true,
+  createdAt: true,
   tags: true,
   category: {
     select: {
@@ -61,6 +63,7 @@ const productSelect = {
     },
   },
   productImages: {
+    take: 1,
     select: {
       url: true,
       alt: true,
@@ -80,20 +83,40 @@ const productSelect = {
 } satisfies Prisma.ProductSelect;
 
 async function loadCategory(slug: string) {
+  // This collection spans leagues. Keep the original categories on the products.
+  if (slug === SEASON_COLLECTION || slug === "nazionali" || slug === "italia") {
+    const candidates = await prisma.product.findMany({
+      where: {
+        isActive: true, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } },
+        ...(slug === SEASON_COLLECTION && { title: { contains: "27" } }),
+      },
+      select: { id: true, slug: true, title: true, category: { select: { slug: true } } },
+    });
+    const ids = candidates
+      .filter(p => !isKidsProduct(p) && shopCollections(p.title, p.slug, p.category?.slug).includes(slug))
+      .map(product => product.id);
+    const products = await prisma.product.findMany({
+      where: { id: { in: ids }, isActive: true },
+      select: productSelect,
+      orderBy: { createdAt: "desc" },
+    });
+    const title = slug === SEASON_COLLECTION ? messages.it.seasonCollection : slug === "italia" ? "Italia" : "Nazionali";
+    return { slug, title, description: null, products };
+  }
+
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
       products: {
         where: { isActive: true },
-        // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
-        orderBy: { updatedAt: "asc" },
+        orderBy: { createdAt: "desc" },
         select: productSelect,
       },
     },
   });
   if (!category) return null;
 
-  // Adult collections show adult shirts; the kids version is one tap away on the product page
+  // Adult collections show adult shirts; kids kits have their own collection
   if (slug !== KIDS_CATEGORY_SLUG) {
     return { ...category, products: category.products.filter((product) => !isKidsProduct(product)) };
   }
@@ -105,10 +128,22 @@ async function loadCategory(slug: string) {
       NOT: { categoryId: category.id },
       OR: ["bambin", "kid", "youth"].map((word) => ({ title: { contains: word, mode: "insensitive" as const } })),
     },
-    orderBy: { updatedAt: "asc" },
+    orderBy: { createdAt: "desc" },
     select: productSelect,
   });
   return { ...category, products: [...category.products, ...elsewhere.filter(isKidsProduct)] };
+}
+
+function categoryCopy(category: { slug: string; title: string; description: string | null }, locale: "it" | "en") {
+  if (category.slug === SEASON_COLLECTION) {
+    const { seasonShirts, seasonIntro } = messages[locale];
+    return { title: seasonShirts, description: seasonIntro, intro: seasonIntro };
+  }
+  return locale === "en" ? collectionSeo(category.title) : getCategorySeo(
+    category.slug,
+    category.title,
+    category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -118,11 +153,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!category) return { title: locale === "en" ? "Category not found | 2TSKits" : "Categoria non trovata | 2TSKits" };
 
-  const seo = locale === "en" ? collectionSeo(category.title) : getCategorySeo(
-    slug,
-    category.title,
-    category.description?.replace(/<[^>]*>/g, "").trim()
-  );
+  const seo = categoryCopy(category, locale);
   const { description } = seo;
   const italianUrl = `${SITE_URL}/categories/${slug}`;
 
@@ -162,8 +193,7 @@ export default async function CategoryPage({ params }: Props) {
 
   if (!category) notFound();
 
-  // Best sellers pinned first, then newest season, for both the grid and the ItemList schema Google reads
-  const products = pinPriority(sortBySeason(category.products), CATEGORY_PRIORITY_SLUGS[slug]).map(({ _count, ...product }) => ({
+  const products = category.products.map(({ _count, ...product }) => ({
     ...product,
     price: Number(product.price),
     discountedPrice: product.discountedPrice
@@ -171,11 +201,7 @@ export default async function CategoryPage({ params }: Props) {
       : null,
     reviews: _count.reviews,
   }));
-  const seo = locale === "en" ? collectionSeo(category.title) : getCategorySeo(
-    slug,
-    category.title,
-    category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
-  );
+  const seo = categoryCopy(category, locale);
 
   // Team pages for the clubs in this collection, so the league pages pass links to them
   const productIds = new Set(products.map((p) => p.id));
@@ -184,10 +210,12 @@ export default async function CategoryPage({ params }: Props) {
     .filter((team) => team.count > 0);
 
   // Hidden products drop out of the grid and schema but keep their plain link below
-  const listedProducts = products.filter(isListed);
+  const listedProducts = rankCollection(products.filter(isListed), await getDemand());
 
-  // Prepare products for schema
-  const schemaProducts = listedProducts.map((p) => ({
+  // The grid keeps a popularity order available for explicit shopper choices.
+  // Its initial order, structured data and complete product list must agree.
+  const defaultProducts = slug === SEASON_COLLECTION ? sortNewestFirst(listedProducts) : listedProducts;
+  const schemaProducts = defaultProducts.map((p) => ({
     id: p.id,
     title: p.title,
     slug: p.slug,
@@ -204,22 +232,19 @@ export default async function CategoryPage({ params }: Props) {
         products={schemaProducts}
         siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale}
       />
-      <main className="py-6 lg:py-10">
+      <main className="py-3 lg:py-8">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
-          <header className="mb-10 max-w-3xl">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <header className="mb-2 max-w-3xl lg:mb-5">
+            <h1 className="font-display text-[22px] leading-tight font-bold tracking-tight text-ink sm:text-4xl">
               {seo.title}
             </h1>
-            {seo.intro && (
-              <p className="mt-4 text-base leading-7 text-slate sm:text-lg">
-                {seo.intro}
-              </p>
-            )}
           </header>
 
-          <CategoryContent products={listedProducts.map(productCard)} />
+          <CategoryContent products={listedProducts} locale={locale} />
 
-          <ProductLinks locale={locale} products={products} />
+          {seo.intro && <p className="mt-6 max-w-3xl text-sm leading-6 text-slate sm:text-base">{seo.intro}</p>}
+
+          <ProductLinks locale={locale} products={slug === SEASON_COLLECTION ? defaultProducts : products} />
 
           {teams.length > 1 && <TeamLinks locale={locale} title={copy.shirtsByTeam} teams={teams} />}
         </div>

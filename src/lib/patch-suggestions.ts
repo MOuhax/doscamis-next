@@ -21,7 +21,7 @@ const SUGGESTION_RULES: SuggestionRule[] = [
       "bologna", "genoa", "sampdoria", "udinese", "cagliari", "lecce", "como", "parma", "verona",
       "monza", "empoli", "serie a",
     ],
-    slugs: ["serie-a-2024-25", "scudetto", "coppa-italia", "champions-league-foundation"],
+    slugs: ["serie-a-2024-25", "champions-league-foundation", "scudetto", "coppa-italia"],
   },
   {
     // After the Serie A rule so "Inter Milan" does not match here

@@ -73,7 +73,7 @@ const ACRONYMS = new Set([
   "ac", "as", "fc", "cf", "sc", "ss", "ssc", "psg", "usa", "uk", "ucl", "figc", "ea7", "ca", "rtw", "d&p",
 ]);
 
-function fixCase(title: string) {
+export function fixCase(title: string) {
   const letters = title.replace(/[^a-zA-Z]/g, "");
   const upper = letters.replace(/[^A-Z]/g, "");
   if (letters.length === 0 || upper.length / letters.length < 0.7) return title;

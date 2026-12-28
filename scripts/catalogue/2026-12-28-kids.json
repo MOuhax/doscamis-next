@@ -1,0 +1,82 @@
+[
+  {
+    "team": "AC Milan",
+    "kit": "Portiere Away",
+    "season": "2026/27",
+    "category": "completini-bambino",
+    "detail": "Maglia da portiere da trasferta rosa con grafica tono su tono e dettagli bianchi. Modello da bambino. Pantaloncini e calzettoni esclusi.",
+    "source": "https://store.acmilan.com/en-me/products/acm-gk-jersey-replica-jr-785947-c75",
+    "photos": [
+      {
+        "url": "https://store.acmilan.com/cdn/shop/files/785947-C75_03.jpg?v=1779357172",
+        "sha256": "7cf159db9f6a5cc0605895ab64f548e51eacee22d81e49437252b81dc83fb508"
+      }
+    ],
+    "tags": [
+      "Milan",
+      "Goalkeeper",
+      "Rosa"
+    ],
+    "kids": true
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Home",
+    "season": "2026/27",
+    "category": "completini-bambino",
+    "detail": "Maglia a strisce verticali nere e verdi con girocollo verde. Modello da bambino, pantaloncini esclusi.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/87-kit-gara-home-2627/30543-2606-sassuolo-maglia-gara-home-2025-26-bambino.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/100398-thickbox_default/sassuolo-maglia-gara-home-2025-26-bambino.jpg",
+        "sha256": "e33981b6e8f4a2f45ad2eaecdeb05039df0c67dc17a81b122583b36fa8581e9c"
+      }
+    ],
+    "kids": true,
+    "sourceSku": "791711-01"
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Away",
+    "season": "2026/27",
+    "category": "completini-bambino",
+    "detail": "Maglia bianca con motivo grigio chiaro e profili verdi al collo e alle maniche. Modello da bambino, pantaloncini esclusi.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/kit-gara-away-2627/30715-2663-sassuolo-maglia-gara-away-2025-26-bambino.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/101150-thickbox_default/sassuolo-maglia-gara-away-2025-26-bambino.jpg",
+        "sha256": "8787422ff9410379010a237859d45174c2cd808a8fadaf92ea207217f5d411c7"
+      }
+    ],
+    "kids": true,
+    "sourceSku": "791714-02"
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Third",
+    "season": "2026/27",
+    "category": "completini-bambino",
+    "detail": "Maglia blu a righe sottili bianche con girocollo a contrasto. Modello da bambino, pantaloncini esclusi.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/87-kit-gara-home-2627/31509-2721-sassuolo-maglia-gara-home-2025-26-bambino.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/104686-thickbox_default/sassuolo-maglia-gara-home-2025-26-bambino.jpg",
+        "sha256": "bcc0eb01f5a9a4357826df7bedcd94fce3f0814a14bfb084c1689baf29d8dee1"
+      }
+    ],
+    "kids": true,
+    "sourceSku": "791717-03"
+  }
+]

@@ -7,7 +7,6 @@ import { getShirtSeason } from "./season";
 export const KIDS_CATEGORY_SLUG = "completini-bambino";
 
 type Titled = { title: string; category?: { slug: string } | null };
-type Pairable = Titled & { slug: string; quantity: number };
 
 const KIDS_TITLE = /\b(bambin[oi]|kid['’]?s|youth)\b/i;
 
@@ -61,20 +60,4 @@ export function getPairKey(title: string): string | null {
   // "Juventus 2024/25" doesn't say which kit it is
   if (words.length < 2 || !words.some((word) => KITS.includes(word))) return null;
   return `${[...new Set(words)].sort().join(" ")}|${season}`;
-}
-
-// A full kit beats a shirt on its own, then the clearest listing wins; slug keeps it stable
-const rank = (product: Pairable) =>
-  (product.quantity > 0 ? 0 : 4) + (/completin|\bkit\b/i.test(product.title) ? 0 : 2);
-
-/** The other version (adult <-> kids) of `product` among `candidates`. */
-export function findCounterpart<T extends Pairable>(product: Titled, candidates: T[]): T | null {
-  const key = getPairKey(product.title);
-  if (!key) return null;
-  const wantKids = !isKidsProduct(product);
-  return (
-    candidates
-      .filter((item) => isKidsProduct(item) === wantKids && getPairKey(item.title) === key)
-      .sort((a, b) => rank(a) - rank(b) || a.slug.localeCompare(b.slug))[0] ?? null
-  );
 }

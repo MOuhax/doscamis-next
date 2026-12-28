@@ -27,6 +27,9 @@ const terms: Record<string, string> = {
   "repubblica ceca": "Czech Republic",
   "stati uniti": "United States",
   "arabia saudita": "Saudi Arabia",
+  "capo verde": "Cape Verde",
+  islanda: "Iceland",
+  ucraina: "Ukraine",
   egitto: "Egypt",
   giamaica: "Jamaica",
   galles: "Wales",
@@ -172,6 +175,7 @@ export function englishTitle(title: string) {
   const translation = translations.get(title);
   if (translation) return translation;
   return title
+    .replace(/perù/gi, "Peru")
     .replace(/rep\. dem\. congo/gi, "DR Congo")
     .replace(pattern, (word) => terms[word.toLowerCase()])
     .replace(/^Training Short (.+)$/i, "$1 Training Shorts")

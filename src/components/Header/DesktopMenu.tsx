@@ -1,92 +1,98 @@
 "use client";
 
-import { Link } from "@/i18n/client";
-import { useState } from "react";
-import type { MenuItem } from "./types";
-import { unprefixedPath } from "@/i18n/routes";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Link, useCopy } from "@/i18n/client";
+import { unprefixedPath } from "@/i18n/routes";
+import { ChevronDown } from "./icons";
+import { GroupLinks, TeamFinder } from "./MenuParts";
+import { trackMenuOpen, trackMenuSelection } from "./menuAnalytics";
+import type { MenuGroup, MenuItem, MenuTeams } from "./types";
 
-interface DesktopMenuProps {
-  menuData: MenuItem[];
-  stickyMenu: boolean;
-}
+type Props = { menuData: MenuItem[]; teams: MenuTeams; help: MenuGroup };
 
-const DesktopMenu = ({ menuData, stickyMenu }: DesktopMenuProps) => {
-  const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
-  const pathname = unprefixedPath(usePathname());
+export default function DesktopMenu({ menuData, teams, help }: Props) {
+  const copy = useCopy();
+  const path = unprefixedPath(usePathname());
+  const nav = useRef<HTMLElement>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const pinned = useRef(false);
 
-  const handleMouseEnter = (index: number) => {
-    setActiveDropdown(index);
-  };
+  function close() {
+    pinned.current = false;
+    setActive(null);
+  }
 
-  const handleMouseLeave = () => {
-    setActiveDropdown(null);
-  };
+  useEffect(() => {
+    if (!active) return;
+    const outside = (event: PointerEvent) => {
+      if (!nav.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", outside);
+    // Disregard brief pointer passes across the navigation.
+    const timer = window.setTimeout(() => trackMenuOpen("desktop", active), 250);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [active]);
 
   return (
-    <nav className="w-full">
-      <ul className="flex flex-wrap items-center justify-center gap-x-4">
-        {menuData.map((menuItem, i) => (
-          <li
-            key={i}
-            className="relative group"
-            onMouseEnter={() => handleMouseEnter(i)}
-            onMouseLeave={handleMouseLeave}
-          >
-            {menuItem.submenu ? (
-              <>
-                <button
-                  className={`flex items-center gap-1 hover:underline hover:underline-offset-4 font-medium py-3 relative text-sm tracking-wide uppercase ${menuItem.submenu?.some(subItem => pathname === subItem.path) ? "text-dark underline underline-offset-4" : "text-dark"}`}
-                >
-                  {menuItem.title}
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`transition-transform duration-200 ${activeDropdown === i ? "rotate-180" : ""
-                      }`}
-                  >
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </button>
-
-                {/* Dropdown Menu */}
-                <div
-                  className={`absolute left-1/2 -translate-x-1/2 border border-gray-200 top-full bg-white shadow-lg rounded-lg p-2 min-w-[180px] z-50 transform transition-all duration-200 ${activeDropdown === i
-                      ? "opacity-100 translate-y-0 visible"
-                      : "opacity-0 translate-y-2 invisible"
-                    }`}
-                >
-                  {menuItem.submenu.map((subItem, j) => (
-                    <Link
-                      key={j}
-                      href={subItem.path || "#"}
-                      className={`block px-4 py-2.5 text-sm font-medium rounded-lg hover:text-dark hover:bg-gray-100 uppercase tracking-wide ${subItem.path && pathname.split('?')[0] === subItem.path.split('?')[0] ? "text-dark" : "text-gray-600"}`}
-                    >
-                      {subItem.title}
-                    </Link>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <Link
-                href={menuItem.path || "#"}
-                className={`hover:underline hover:underline-offset-4 font-medium py-3 block relative text-sm tracking-wide uppercase ${menuItem.path && pathname.split('?')[0] === menuItem.path.split('?')[0] ? "text-dark underline underline-offset-4" : "text-dark"}`}
-              >
-                {menuItem.title}
+    <nav ref={nav} aria-label={copy.navMain} className="w-full"
+      onClickCapture={event => trackMenuSelection(event, "desktop")}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+      onKeyDown={event => {
+        if (event.key !== "Escape" || !active) return;
+        nav.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+        close();
+      }}
+      onPointerLeave={() => { if (!pinned.current) close(); }}
+    >
+      <ul className="flex items-center justify-center gap-x-4 whitespace-nowrap text-[13px] font-semibold">
+        {[...menuData, help].map(item => {
+          if ("path" in item) return (
+            <li key={item.path} onPointerEnter={close} onFocus={close}>
+              <Link href={item.path} onClick={close} prefetch={false} aria-current={path === item.path ? "page" : undefined}
+                className={`block py-4 uppercase underline-offset-4 hover:underline aria-[current=page]:underline ${item.featured ? "font-bold text-[#b91c1c]" : "text-ink"}`}>
+                {item.title}
               </Link>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+          const open = active === item.group;
+          const isTeams = item.group === "teams";
+          const current = item.submenu.some(link => link.path === path) || (isTeams && path.startsWith("/squadre"));
+          return (
+            <li key={item.group} className="relative" data-section={item.group}
+              onPointerEnter={event => {
+                if (event.pointerType === "mouse" && !pinned.current) setActive(item.group);
+              }}
+              onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+            >
+              <button type="button" aria-expanded={open} aria-controls={`desktop-${item.group}`}
+                onClick={() => {
+                  if (open && pinned.current) return close();
+                  pinned.current = true;
+                  setActive(item.group);
+                }}
+                className={`flex min-h-12 items-center gap-0.5 uppercase underline-offset-4 hover:underline ${current ? "underline" : ""} ${item.group === "help" ? "text-slate" : "text-ink"}`}
+              >
+                {item.title}
+                <span className={open ? "rotate-180" : ""}><ChevronDown /></span>
+              </button>
+              <div id={`desktop-${item.group}`} hidden={!open}
+                className={`absolute top-full z-50 max-h-[calc(100dvh-108px)] overflow-y-auto overscroll-contain rounded-2xl border border-gray-3 bg-white text-ink shadow-xl ${isTeams ? "left-1/2 w-[430px] -translate-x-1/2 p-4" : "right-0 min-w-[220px] p-2"}`}
+                onFocus={() => { pinned.current = true; }}
+              >
+                {isTeams ? open && (
+                  <TeamFinder teams={teams} close={close}>
+                    <GroupLinks item={item} teams={teams} close={close} />
+                  </TeamFinder>
+                ) : <GroupLinks item={item} teams={teams} close={close} />}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
-};
-
-export default DesktopMenu;
+}

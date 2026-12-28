@@ -1,11 +1,15 @@
 import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
-import { sortBySeason } from "@/utils/season";
-import { CATEGORY_PRIORITY_SLUGS } from "@/lib/categoryPriority";
+import { getDemand } from "./sales";
+import { bundlePicks, byDemand, designKey, menuClubs } from "@/lib/merchandising";
+import { sortNewestFirst } from "@/lib/shopOrder";
+import { productCard, shopCards } from "@/lib/productCard";
+import { getClub, getClubSlug, getClubLogo } from "@/utils/clubs";
+import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import { isSeasonShirt, SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
-import { findCounterpart, isKidsProduct } from "@/utils/kids";
-
 
 // get product for id and title 
 export const getProductsIdAndTitle = unstable_cache(
@@ -420,362 +424,117 @@ export const getProductById = async (productId: string) => {
 };
 
 
-const getPairingCandidates = unstable_cache(
-  async () => {
-    const products = await prisma.product.findMany({
-      where: { isActive: true },
+// Share one small catalogue across product pages, then hydrate only the
+// recommended cards. ISO timestamps from the data cache must be rehydrated.
+const bundleCandidates = unstable_cache(async () => {
+  const items = await prisma.product.findMany({
+    where: { isActive: true, quantity: { gt: 0 }, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
+    select: {
+      id: true, title: true, slug: true, quantity: true, createdAt: true,
+      category: { select: { slug: true } },
+    },
+    orderBy: { slug: "asc" },
+  });
+  return items.map(item => ({ ...item, createdAt: item.createdAt.getTime() }));
+}, ["product-bundle-candidates-v1"], { tags: ["products"], revalidate: 300 });
+
+export const getBundleProducts = unstable_cache(
+  async (title: string, slug: string, categorySlug?: string) => {
+    const [items, demand] = await Promise.all([bundleCandidates(), getDemand()]);
+    const picks = bundlePicks(
+      { title, slug, category: categorySlug ? { slug: categorySlug } : null },
+      items.map(item => ({ ...item, createdAt: new Date(item.createdAt) })),
+      demand
+    );
+    const rows = await prisma.product.findMany({
+      where: {
+        id: { in: picks.map(item => item.id) },
+        isActive: true, quantity: { gt: 0 }, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } },
+      },
       select: {
-        slug: true,
-        title: true,
-        price: true,
-        discountedPrice: true,
-        quantity: true,
+        id: true, slug: true, title: true, price: true, discountedPrice: true, quantity: true, createdAt: true,
         category: { select: { slug: true } },
+        productVariants: { select: { size: true, color: true, image: true, isDefault: true } },
+        productImages: { take: 1, select: { url: true }, orderBy: { order: "asc" } },
       },
     });
-    return products.map(({ price, discountedPrice, ...product }) => ({
-      ...product,
-      price: (discountedPrice ?? price).toNumber(),
-    }));
+    const cards = shopCards(rows.map(row => ({
+      ...row, price: Number(row.price), discountedPrice: row.discountedPrice?.toNumber() ?? null, reviews: 0,
+    })));
+    const byId = new Map(cards.map(card => [card.id, card]));
+    return picks.flatMap(item => byId.get(item.id) ?? []);
   },
-  ["adult-kids-candidates"],
+  ["product-bundle-picks-v3"],
   { tags: ["products"], revalidate: 300 }
 );
 
-// The kids version of an adult shirt, or the adult version of a kids one
-export async function getCounterpart(product: { title: string; category?: { slug: string } | null }) {
-  const match = findCounterpart(product, await getPairingCandidates());
-  return match && { slug: match.slug, title: match.title, price: match.price };
-}
-
-export const getRelatedProducts = unstable_cache(
-  async (category: string, tags: string[] | undefined, currentProductId: string,productTitle:string, kids: boolean) => {
-    const products = await prisma.product.findMany({
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        shortDescription: true,
-        price: true,
-        discountedPrice: true,
-        quantity: true,
-        updatedAt: true,
-        tags: true,
-        category:{
-          select: {
-            title: true,
-            slug: true
-          }
-        },
-        productVariants: {
-          select: {
-            image: true,
-            color: true,
-            size: true,
-            isDefault: true,
-          },
-        },
-        productImages: {
-          select: {
-            url: true,
-            alt: true,
-            order: true,
-          },
-          orderBy: {
-            order: "asc",
-          },
-        },
-        _count: {
-          select: {
-            reviews: {
-              where: {
-                isApproved: true,
-              },
-            },
-          },
-        },
-      },
-      where: {
-        isActive: true,
-        id: {
-          not: currentProductId, // Exclude the current product
-        },
-        OR: [
-          {
-            category:{
-              title: {
-                contains: category,
-                mode: 'insensitive',
-              },
-            }
-          },
-          {
-            tags: {
-              hasSome: tags,
-            }
-          },
-          {
-            title: {
-              contains: productTitle,
-              mode: 'insensitive',
-            }
-          }
-        ]
-      },
-
-      // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
-      orderBy: {
-        updatedAt: 'asc',
-      },
-      take: 40,
-    });
-
-    // Adult shirts next to adult shirts, kids next to kids
-    return products.filter((item) => isKidsProduct(item) === kids).slice(0, 8).map(({ _count, ...item }) => ({
-      ...item,
-      reviews: _count.reviews,
-      price: item.price.toNumber(),
-      discountedPrice: item?.discountedPrice
-        ? item.discountedPrice.toNumber()
-        : null,
-    }));
-  },
-  ['related-products-v2'],
-  { tags: ['products'] }
-);
-
-// Static priority slugs per collection - update via: npx tsx scripts/sync-best-sellers.ts
-// Last synced: 2026-09-17 from WooCommerce (25/26 season data)
-// Products matching these slugs appear first in order, then others by date
-const COLLECTION_PRIORITY_SLUGS: Record<string, string[]> = {
-  "SERIE A": [
-    // Priority based on 25/26 best-selling teams, mapped to 26/27 products
-    "juventus-away-26-27", // Juventus - top seller team
-    "ac-milan-away-26-27", // AC Milan - 2nd best team
-    "ac-milan-x-slam-jam-26-27", // AC Milan special
-    "inter-milan-home-26-27", // Inter - 3rd best team
-    "inter-away-26-27", // Inter away
-    "como-home-jersey-2025-2026", // Como - 4th best team
-    "como-home-court-26-27", // Como court edition
-    "napoli-home-26-27", // Napoli - 6th best team
-    "napoli-away-26-27", // Napoli away
-    "napoli-third-away-26-27", // Napoli third
-  ],
-  "PREMIER LEAGUE": [
-    "25-26-liverpool-home", // 1. 25/26 Liverpool Home - 332 sales
-    "25-26-arsenal-home", // 2. 25/26 Arsenal Home - 215 sales
-    "manchester-united-2007-08-black-kit", // 3. Manchester United 2007/08 Black kit - 192 sales
-    "manchester-utd-cl-final-07-08-home", // 4. Manchester Utd CL Final 07/08 Home - 184 sales
-    "25-26-arsenal-third", // 5. 25/26 Arsenal Third - 171 sales
-    "25-26-chelsea-home", // 6. 25/26 Chelsea Home - 126 sales
-    "25-26-manchester-city-home", // 7. 25/26 Manchester City Home - 111 sales
-    "liverpool-25-26-home-long-sleeve", // 8. Liverpool 25/26 Home Long Sleeve - 89 sales
-    "25-26-manchester-utd-home", // 9. 25/26 Manchester Utd Home - 67 sales
-    "25-26-newcastle-home-2", // 10. 25/26 Newcastle Home - 66 sales
-  ],
-  "MAGLIE LA LIGA": [
-    // Priority based on WooCommerce best sellers (Real Madrid & Barcelona top)
-    "real-madrid-202526-black-and-yellow-special-edition", // Real Madrid - top seller
-    "real-madrid-202526-purple-special-edition", // Real Madrid special
-    "real-madrid-202526-olaf", // Real Madrid collab
-    "barcelona-202526-modernist-jersey", // Barcelona - 2nd best seller
-    "barcelona-202526-black-special-edition", // Barcelona special
-    "barcelona-2025-26-x-kobe-bryant-pre-match-away", // Barcelona x Kobe
-    "mens-barcelona-202526-academy-pro-third", // Barcelona third
-    "mens-barcelona-202526-powder-blue-jersey", // Barcelona powder blue
-    "sevilla-fc-202526-third-jersey", // Sevilla
-    "mens-sevilla-fc-202526-black-travel", // Sevilla travel
-  ],
-  "RETRO": [
-    // Priority based on WooCommerce best sellers, mapped to actual DB slugs
-    "19-20-juventus-home", // Juventus retro - top seller
-    "barcellona-14-15-home", // Barcellona 14/15 - 135 sales
-    "real-madrid-home-1998-00", // Real Madrid retro
-    "argentina-home-2021", // Argentina - popular national
-    "italy-home-1990", // Italia 1990 - classic
-    "inter-97-98-away", // Inter retro
-    "juventus-1999-00-home", // Juventus 99/00
-    "argentina-1986-home", // Argentina 1986 - iconic
-    "palmeiras-home-1994", // Palmeiras classic
-    "brasile-22-23", // Brasile retro
-  ],
-  "NAZIONALI": [
-    "italia-24-25", // 1. Italia 24/25 - 266 sales
-    "argentina-24-25", // 2. Argentina 24/25 - 193 sales
-    "italia-away-25-26", // 3. Italia Away 25/26 - 163 sales
-    "italia-125-anniversario", // 4. Italia 125 Anniversario - 108 sales
-    "portogallo-24-25", // 5. Portogallo 24/25 - 94 sales
-    "brasile-24-25-2", // 6. Brasile 24/25 - 92 sales
-    "maglia-italia-uomo-casa-2026-2027", // 7. Italy Home 26/27 (was italia-home-2026) - 90 sales
-    "italia-24-25-2", // 8. Italia 24/25 - 83 sales
-    "giappone-24-25", // 9. Giappone 24/25 - 77 sales
-    "portogallo-24-25-2", // 10. Portogallo 24/25 - 74 sales
-  ],
-  "COMPLETI BAMBINO": CATEGORY_PRIORITY_SLUGS["completini-bambino"],
-  "COMPLETI UOMO": [
-    "training-short-real-madrid-3", // 1. Training Short Real Madrid - 56 sales
-    "training-short-psg-2", // 2. Training Short PSG - 22 sales
-    "training-short-juventus-2", // 3. Training Short Juventus - 19 sales
-    "training-short-juventus", // 4. Training Short Juventus - 13 sales
-    "training-short-bayern-2", // 5. Training Short Bayern - 9 sales
-    "training-short-ol", // 6. Training Short OL - 8 sales
-    "training-short-real-madrid-2", // 7. Training Short Real Madrid - 7 sales
-    "training-short-manchester-united-3", // 8. Training Short Manchester United - 6 sales
-    "training-short-ajax", // 9. Training Short Ajax - 4 sales
-    "training-short-psg", // 10. Training Short PSG - 4 sales
-  ],
-  "SET TRAINING KIT": [
-    "italia-training-kit", // 1. Italia Training Kit - 71 sales
-    "barcellona-training-kit-24-25", // 2. Barcellona Training Kit 24/25 - 59 sales
-    "inter-training-kit", // 3. Inter Training Kit - 32 sales
-    "arsenal-training-kit-2", // 4. Arsenal Training Kit - 24 sales
-    "juventus-training-kit", // 5. Juventus Training Kit - 23 sales
-    "arsenal-training-kit-5", // 6. Arsenal Training Kit - 22 sales
-    "real-madrid-training-kit", // 7. Real Madrid Training Kit - 20 sales
-    "arsenal-training-kit", // 8. Arsenal Training Kit - 18 sales
-    "psg-training-kit", // 9. PSG Training Kit - 18 sales
-    "brasile-training-kit-4", // 10. Brasile Training Kit - 14 sales
-  ],
-  "SPECIAL EDITION": [
-    "barcelona-special-edition-2", // 1. Barcelona Special Edition - 244 sales
-    "italia-x-versace", // 2. Italia X Versace - 206 sales
-    "barcelona-x-travis-scott-cactus-jack", // 3. Barcelona X Travis Scott "Cactus Jack" - 202 sales
-    "inter-special-edition", // 4. Inter Special Edition - 124 sales
-    "inter-special-edition-25-26", // 5. Inter Special Edition 25/26 - 90 sales
-    "adidas-x-oasis-tour-jacquard", // 6. Adidas x Oasis Tour Jacquard - 86 sales
-    "real-madrid-special-edition", // 7. Real Madrid Special Edition - 73 sales
-    "25-26-manchester-city-special-edition", // 8. 25/26 Manchester City Special Edition - 31 sales
-    "napoli-special-edition", // 9. Napoli Special Edition - 21 sales
-    "barcelona-special-edition", // 10. Barcelona special edition - 14 sales
-  ],
-  // New category (Nov 2026), no sales yet: one per team and colour so the row isn't all windbreakers
-  "GIACCHE": [
-    "brasile-giacca-antivento-nera",
-    "marocco-giacca-antivento-training-beige-2026-27",
-    "algeria-giacca-antivento-training-nera-2026-27",
-    "brasile-giacca-imbottita-full-zip",
-    "marocco-giacca-antivento-training-rosa-2026-27",
-    "brasile-giacca-antivento-bianca",
-  ],
-};
-
-const homepageCollectionDefinitions = [
-  { title: "SERIE A", category: "SERIE A" },
-  { title: "RETRO", category: "RETRO" },
-  { title: "MAGLIE LA LIGA", category: "LA LIGA" },
-  { title: "COMPLETI UOMO", category: "COMPLETI CORTI" },
-  { title: "SET TRAINING KIT", category: "SET TRAINING KIT" },
-  { title: "SPECIAL EDITION", category: "SPECIAL EDITION" },
-  { title: "COMPLETI BAMBINO", category: "COMPLETINI BAMBINO" },
-  { title: "NAZIONALI", category: "NAZIONALI" },
-  { title: "GIACCHE", category: "GIACCHE" },
+const homeCategories = [
+  "serie-a", "retro", KIDS_CATEGORY_SLUG, "special-edition", "la-liga",
+  "nazionali", "completi-corti", "set-training-kit", "giacche",
 ] as const;
 
-// Curated homepage rows. Each query is capped so the homepage never serializes
-// the full product catalog.
-// Collections use static priority slugs for ordering (no external API calls).
-export const getHomepageCollections = unstable_cache(
-  async () => {
-    const collections = await Promise.all(
-      homepageCollectionDefinitions.map(async (definition) => {
-        const prioritySlugs = COLLECTION_PRIORITY_SLUGS[definition.title] ?? [];
-        const priorityMap = new Map(prioritySlugs.map((slug, index) => [slug, index]));
+// Rank lightweight candidates first, then fetch images and prices only for
+// the cards we actually display. Never serialize order data to the browser.
+export const getHomepageCollections = unstable_cache(async () => {
+  const [demand, candidates] = await Promise.all([
+    getDemand(),
+    prisma.product.findMany({
+      where: { isActive: true, quantity: { gt: 0 }, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
+      select: {
+        id: true, slug: true, title: true, quantity: true, createdAt: true,
+        category: { select: { slug: true } },
+      },
+      orderBy: { slug: "asc" },
+    }),
+  ]);
 
-        // Rank the whole category on titles only, then load full rows for the 6 shown.
-        // Newest season first (26/27 before 25/26), best sellers first within a season.
-        const candidates = await prisma.product.findMany({
-          where: {
-            isActive: true,
-            NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } },
-            category: {
-              title: {
-                equals: definition.category,
-                mode: "insensitive",
-              },
-            },
-          },
-          orderBy: { updatedAt: "asc" },
-          select: { id: true, slug: true, title: true },
-        });
-        // Kids versions belong in the kids row and on the product page, not among adult shirts
-        const isKidsRow = definition.title === "COMPLETI BAMBINO";
-        const byPriority = candidates.filter((product) => isKidsRow || !isKidsProduct(product)).sort(
-          (a, b) => (priorityMap.get(a.slug) ?? 999) - (priorityMap.get(b.slug) ?? 999)
-        );
-        // Retro and Giacche are curated rows, so keep them in priority order
-        const ranked = definition.title === "RETRO" || definition.title === "GIACCHE" ? byPriority : sortBySeason(byPriority);
-        const shownIds = ranked.slice(0, 6).map((product) => product.id);
+  const adults = candidates.filter(item => !isKidsProduct(item));
+  const clubs = menuClubs(adults.flatMap(item => getClub(item.title) ?? []), demand)
+    .slice(0, 10)
+    .map(name => ({ name, slug: getClubSlug(name)!, logo: getClubLogo(name)! }));
 
-        const rows = await prisma.product.findMany({
-          where: { id: { in: shownIds } },
-          select: {
-            id: true,
-            title: true,
-            shortDescription: true,
-            price: true,
-            discountedPrice: true,
-            slug: true,
-            quantity: true,
-            updatedAt: true,
-            category: {
-              select: {
-                title: true,
-                slug: true,
-              },
-            },
-            productVariants: {
-              select: {
-                image: true,
-                color: true,
-                size: true,
-                isDefault: true,
-              },
-            },
-            productImages: {
-              select: {
-                url: true,
-                alt: true,
-                order: true,
-              },
-              orderBy: {
-                order: "asc",
-              },
-            },
-            _count: {
-              select: {
-                reviews: {
-                  where: { isApproved: true },
-                },
-              },
-            },
-          },
-        });
+  // Don't repeat a design in the first two rows or in its league below.
+  const seen = new Set<string>();
+  function row(slug: typeof homeCategories[number] | typeof SEASON_COLLECTION | "popular", items: typeof candidates) {
+    const ids: string[] = [];
+    for (const item of items) {
+      const key = designKey(item);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      ids.push(item.id);
+      if (ids.length === 6) break;
+    }
+    return { slug, ids };
+  }
+  const sections = [
+    row("popular", byDemand(adults, demand)),
+    row(SEASON_COLLECTION, sortNewestFirst(adults.filter(item => isSeasonShirt(item.title, item.category?.slug)))),
+    ...homeCategories.map(slug => {
+      const items = slug === KIDS_CATEGORY_SLUG
+        ? candidates.filter(isKidsProduct)
+        : adults.filter(item => item.category?.slug === slug);
+      return row(slug, byDemand(pinPriority(items, CATEGORY_PRIORITY_SLUGS[slug]), demand));
+    }),
+  ].filter(section => section.ids.length);
 
-        const products = shownIds
-          .map((id) => rows.find((row) => row.id === id))
-          .filter((row): row is (typeof rows)[number] => Boolean(row));
-
-        return {
-          title: definition.title,
-          // Use the category slug stored in the database so homepage links
-          // always resolve to the real category page.
-          slug:
-            products[0]?.category?.slug ??
-            definition.category.toLowerCase().replace(/\s+/g, "-"),
-          products: products.map(({ _count, ...product }) => ({
-            ...product,
-            reviews: _count.reviews,
-            price: product.price.toNumber(),
-            discountedPrice: product.discountedPrice
-              ? product.discountedPrice.toNumber()
-              : null,
-          })),
-        };
-      })
-    );
-
-    return collections.filter((collection) => collection.products.length > 0);
-  },
-  ["homepage-collections-v7"],
-  { tags: ["products", "categories"] }
-);
+  const products = await prisma.product.findMany({
+    where: { id: { in: sections.flatMap(section => section.ids) }, isActive: true, quantity: { gt: 0 },
+      NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
+    select: {
+      id: true, title: true, slug: true, price: true, discountedPrice: true, quantity: true,
+      productVariants: { select: { image: true, color: true, size: true, isDefault: true } },
+      productImages: { take: 1, select: { url: true }, orderBy: { order: "asc" } },
+      _count: { select: { reviews: { where: { isApproved: true } } } },
+    },
+  });
+  const cards = new Map(products.map(product => [product.id, productCard({
+    ...product,
+    reviews: product._count.reviews,
+    price: Number(product.price),
+    discountedPrice: product.discountedPrice?.toNumber() ?? null,
+  })]));
+  const collections = sections.map(({ slug, ids }) => ({
+    slug, products: ids.flatMap(id => cards.get(id) ?? []),
+  })).filter(section => section.products.length);
+  return { clubs, collections };
+}, ["homepage-sales-v2"], { tags: ["products", "categories"], revalidate: 300 });

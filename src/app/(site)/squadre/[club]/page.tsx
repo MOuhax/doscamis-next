@@ -1,4 +1,3 @@
-import { productCard } from "@/lib/productCard";
 import { languages } from "@/i18n/routes";
 import { collectionSeo } from "@/i18n/catalogue";
 import { messages } from "@/i18n/messages";
@@ -16,7 +15,8 @@ import { isListed } from "@/lib/listingVisibility";
 import { isKidsProduct } from "@/utils/kids";
 import { getTeamSeo } from "@/lib/teamSeo";
 import { getClubBySlug } from "@/utils/clubs";
-import { sortBySeason } from "@/utils/season";
+import { rankCollection } from "@/lib/merchandising";
+import { getDemand } from "@/get-api-data/sales";
 
 // ISR: Revalidate every 5 minutes, like the category pages
 export const revalidate = 300;
@@ -43,8 +43,7 @@ async function getTeam(slug: string) {
 async function getTeamProducts(ids: string[]) {
   return prisma.product.findMany({
     where: { id: { in: ids }, isActive: true },
-    // Note: Products were migrated with inverted timestamps, so use "asc" to show new season products first
-    orderBy: { updatedAt: "asc" },
+    orderBy: { createdAt: "desc" },
     select: {
       id: true,
       title: true,
@@ -53,7 +52,7 @@ async function getTeamProducts(ids: string[]) {
       discountedPrice: true,
       slug: true,
       quantity: true,
-      updatedAt: true,
+      createdAt: true,
       tags: true,
       category: {
         select: {
@@ -70,6 +69,7 @@ async function getTeamProducts(ids: string[]) {
         },
       },
       productImages: {
+        take: 1,
         select: {
           url: true,
           alt: true,
@@ -134,8 +134,7 @@ export default async function TeamPage({ params }: Props) {
 
   const rows = await getTeamProducts(team.productIds);
 
-  // Newest season first, for both the grid and the ItemList schema Google reads
-  const products = sortBySeason(rows).map(({ _count, ...product }) => ({
+  const products = rows.map(({ _count, ...product }) => ({
     ...product,
     price: Number(product.price),
     discountedPrice: product.discountedPrice
@@ -147,7 +146,7 @@ export default async function TeamPage({ params }: Props) {
   const visible = products.filter(isListed);
   const adultProducts = visible.filter((product) => !isKidsProduct(product));
   // A team with only kids kits still needs a grid
-  const listedProducts = adultProducts.length > 0 ? adultProducts : visible;
+  const listedProducts = rankCollection(adultProducts.length > 0 ? adultProducts : visible, await getDemand());
   const hasKidsKits = listedProducts.length < visible.length;
   const seo = locale === "en" ? collectionSeo(team.name, true) : getTeamSeo(team.club);
 
@@ -164,17 +163,18 @@ export default async function TeamPage({ params }: Props) {
         siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale}
         section={{ name: copy.teams, path: "/squadre" }}
       />
-      <main className="py-6 lg:py-10">
+      <main className="py-3 lg:py-8">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
-          <header className="mb-10 max-w-3xl">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <header className="mb-2 max-w-3xl lg:mb-5">
+            <h1 className="font-display text-[22px] leading-tight font-bold tracking-tight text-ink sm:text-4xl">
               {seo.title}
             </h1>
-            <p className="mt-4 text-base leading-7 text-slate sm:text-lg">{seo.intro}</p>
             {hasKidsKits && <KidsLink club={team.club} locale={locale} />}
           </header>
 
-          <CategoryContent products={listedProducts.map(productCard)} />
+          <CategoryContent products={listedProducts} locale={locale} />
+
+          {seo.intro && <p className="mt-6 max-w-3xl text-sm leading-6 text-slate sm:text-base">{seo.intro}</p>}
 
           <ProductLinks locale={locale} products={products} />
 

@@ -1,0 +1,36 @@
+[
+  {
+    "team": "AC Monza",
+    "kit": "Away",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia Away del Monza per la stagione 2026/27, modello adulto a manica corta.",
+    "tags": [
+      "Monza",
+      "Biancorossi"
+    ],
+    "source": "https://zeroplayer.it/products/ac-monza-maglia-gara-ufficiale-away-adulto-2026-2027",
+    "photos": [
+      {
+        "url": "https://zeroplayer.it/cdn/shop/files/ma_mz2627_away_front.png?v=1790596857&width=533"
+      }
+    ]
+  },
+  {
+    "team": "AC Monza",
+    "kit": "Third",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia Third del Monza per la stagione 2026/27, modello adulto a manica corta.",
+    "tags": [
+      "Monza",
+      "Biancorossi"
+    ],
+    "source": "https://zeroplayer.it/products/ac-monza-maglia-gara-ufficiale-third-adulto-2026-2027",
+    "photos": [
+      {
+        "url": "https://zeroplayer.it/cdn/shop/files/front_7855fca1-f4e6-4ad6-bc18-fe7566efa597.png?v=1791380971&width=533"
+      }
+    ]
+  }
+]

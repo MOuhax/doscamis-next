@@ -24,7 +24,8 @@ for (const locale of ["it", "en"]) {
   });
   for (const count of [1, 2]) {
     const values = { count, take: 3, pay: 2, free: count, strong: (text) => text };
-    for (const key of ["cartFirstOffer", "cartNextOffer", "nextShirtOffer"]) {
+    for (const key of ["cartToGo", "cartWonHelp", "cartEarned"]) t(key, { count, amount: "€29.99" });
+    for (const key of ["nextShirtOffer"]) {
       const sentence = t.rich(key, values);
       if (locale === "en") assert(sentence.includes(count === 1 ? "1 more shirt " : "2 more shirts "), sentence);
     }
@@ -105,7 +106,7 @@ for (const path of [...pages, ...sample, "/cart", "/wishlist", "/my-account"]) {
         }
       }
       if (path === "/squadre" || path.startsWith("/squadre/") || path.startsWith("/categories/")) {
-        assert($("main header p").text().includes(offer), route);
+        assert($("main p").text().includes(offer), route);
       }
       for (const a of $('a[href^="/"]:not([hreflang])').toArray()) {
         const href = $(a).attr("href");

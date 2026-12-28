@@ -1,12 +1,13 @@
-import { productCard } from "@/lib/productCard";
-import { compareNewestFirst } from "@/lib/shopOrder";
+import { isKidsProduct } from "@/utils/kids";
+import { shopCards } from "@/lib/productCard";
+import { rankCollection, shopCollectionOrder } from "@/lib/merchandising";
+import { getDemand } from "@/get-api-data/sales";
 import { languages } from "@/i18n/routes";
 import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { prisma } from "@/lib/prismaDB";
 import ShopContent from "@/components/Shop/ShopContent";
 import { SITE_URL } from "@/lib/constants";
-import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 
 // ISR: Revalidate every 60 seconds for fresh product data while maintaining edge caching
@@ -40,79 +41,73 @@ export const metadata: Metadata = {
 export default async function ShopPage({ params }: { params: Promise<{ locale?: string }> }) {
   const locale = (await params).locale === "en" ? "en" : "it";
   const copy = messages[locale];
-  const rawProducts = await prisma.product.findMany({
-    where: { isActive: true, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      price: true,
-      discountedPrice: true,
-      slug: true,
-      quantity: true,
-      createdAt: true,
-      category: {
-        select: {
-          slug: true,
+  const [rawProducts, categories, demand] = await Promise.all([
+    prisma.product.findMany({
+      where: { isActive: true, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } } },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        discountedPrice: true,
+        slug: true,
+        quantity: true,
+        createdAt: true,
+        category: {
+          select: {
+            slug: true,
+          },
         },
-      },
-      productVariants: {
-        select: {
-          image: true,
-          color: true,
-          size: true,
-          isDefault: true,
+        productVariants: {
+          select: {
+            image: true,
+            color: true,
+            size: true,
+            isDefault: true,
+          },
         },
-      },
-      productImages: {
-        take: 2,
-        select: { url: true },
-        orderBy: {
-          order: "asc",
+        productImages: {
+          take: 1,
+          select: { url: true },
+          orderBy: {
+            order: "asc",
+          },
         },
-      },
-      _count: {
-        select: {
-          reviews: {
-            where: { isApproved: true },
+        _count: {
+          select: {
+            reviews: {
+              where: { isApproved: true },
+            },
           },
         },
       },
-    },
-  });
-
-  // Compute the curated rank once per revalidation. Keep the original input
-  // order as the tie-breaker for price and popularity sorts.
-  const ranks = new Map([...rawProducts].sort(compareNewestFirst).map((product, i) => [product.id, i]));
-  const products = rawProducts.map((product) => ({
-    ...productCard({
-      ...product,
-      reviews: product._count.reviews,
-      price: Number(product.price),
-      discountedPrice: product.discountedPrice === null ? null : Number(product.discountedPrice),
     }),
-    // Youth shirts filed under a league join the kids collection, which the grid keeps separate
-    categorySlug: isKidsProduct(product) ? KIDS_CATEGORY_SLUG : product.category?.slug ?? null,
-    rank: ranks.get(product.id)!,
-    sizes: [
-      ...new Set(
-        product.productVariants.map((v) => v.size).filter((size) => size && size.toLowerCase() !== "default"),
-      ),
-    ],
-  }));
+    prisma.category.findMany({
+      orderBy: { updatedAt: "desc" },
+      select: { slug: true, title: true },
+    }),
+    getDemand(),
+  ]);
+  const ranked = [
+    ...rankCollection(rawProducts.filter(product => !isKidsProduct(product)), demand),
+    ...rankCollection(rawProducts.filter(isKidsProduct), demand),
+  ];
+  const products = shopCards(ranked.map(({ _count, ...product }) => ({
+    ...product,
+    reviews: _count.reviews,
+    price: Number(product.price),
+    discountedPrice: product.discountedPrice?.toNumber() ?? null,
+  })));
 
-  const categories = await prisma.category.findMany({
-    orderBy: { updatedAt: "desc" },
-    select: { slug: true, title: true },
-  });
+  const collectionOrder = shopCollectionOrder(ranked, demand);
 
   return (
-    <section className="py-6 font-product lg:py-10">
+    <section className="py-3 font-product lg:py-8">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 xl:px-0">
-        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        <h1 className="mb-2 font-display text-2xl lg:mb-5 font-bold tracking-tight text-ink sm:text-3xl">
           {copy.footballShirts}
         </h1>
-        <ShopContent initialProducts={products} categories={categories} />
+        <ShopContent initialProducts={products} categories={categories} collectionOrder={collectionOrder} />
       </div>
     </section>
   );

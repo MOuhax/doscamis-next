@@ -1,4 +1,22 @@
 {
+  "homeCollections": {
+    "popular": "Most popular",
+    "stagione-2027": "New arrivals 26/27",
+    "serie-a": "Serie A",
+    "retro": "Retro shirts",
+    "completini-bambino": "Kids’ kits",
+    "special-edition": "Special editions",
+    "la-liga": "La Liga",
+    "nazionali": "National teams",
+    "completi-corti": "Men’s kits",
+    "set-training-kit": "Training kits",
+    "giacche": "Jackets"
+  },
+  "mixTeams": "Mix and match teams",
+  "freeShirt": "free shirt",
+  "freeShirts": "free shirts",
+  "chooseShirts": "Choose your shirts",
+  "seeAllShirts": "All shirts",
   "signInRegister": "Sign in / Register",
   "wishlistAlt": "Wishlist",
   "shop": "Shop",

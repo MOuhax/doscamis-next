@@ -1,158 +1,91 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useCopy } from "@/i18n/client";
-import type { MenuItem } from "./types";
-import { CloseIcon } from "./icons";
+import type { MenuGroup, MenuItem, MenuTeams } from "./types";
+import { ChevronDown, CloseIcon } from "./icons";
+import { GroupLinks, TeamFinder } from "./MenuParts";
+import { trackMenuOpen, trackMenuSelection } from "./menuAnalytics";
 
-interface MobileMenuProps {
-  isOpen: boolean;
+type Props = {
   onClose: () => void;
   menuData: MenuItem[];
-}
-
-const MobileMenu = ({ isOpen, onClose, menuData }: MobileMenuProps) => {
-  const copy = useCopy();
-  const [expandedItems, setExpandedItems] = useState<number[]>([]);
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        isOpen &&
-        !target.closest(".mobile-menu-container") &&
-        !target.closest("#Toggle")
-      ) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose]);
-
-  // Prevent body scroll when menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
-  const toggleSubmenu = (index: number) => {
-    setExpandedItems((prev) =>
-      prev.includes(index)
-        ? prev.filter((item) => item !== index)
-        : [...prev, index]
-    );
-  };
-
-  return (
-    <>
-      {/* Overlay */}
-      <div
-        className={`fixed inset-0 bg-dark/50 z-50 transition-opacity duration-300 ${
-          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-        onClick={onClose}
-      />
-
-      {/* Offcanvas Menu */}
-      <div
-        className={`fixed top-0 right-0 h-full w-[300px] max-w-full bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out mobile-menu-container ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="flex items-center justify-end p-4 border-b border-gray-3">
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 focus:outline-none"
-              aria-label={copy.closeMenu}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-
-          {/* Menu Items */}
-          <div className="flex-1 py-2 overflow-y-auto">
-            <nav>
-              <ul className="px-2">
-                {menuData.map((menuItem, i) => (
-                  <li key={i} className="">
-                    {menuItem.submenu ? (
-                      <div>
-                        <button
-                          onClick={() => toggleSubmenu(i)}
-                          className="flex items-center justify-between w-full px-4 py-3 text-sm text-gray-800 rounded-lg hover:text-[#dc2626] text-dark hover:bg-gray-2"
-                        >
-                          <span className="font-medium">{menuItem.title}</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className={`transition-transform duration-200 ${
-                              expandedItems.includes(i) ? "rotate-180" : ""
-                            }`}
-                          >
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                          </svg>
-                        </button>
-
-                        {/* Submenu */}
-                        <div
-                          className={`overflow-hidden transition-all duration-300 ${
-                            expandedItems.includes(i) ? "max-h-96" : "max-h-0"
-                          }`}
-                        >
-                          <div className="pl-4 bg-gray-50">
-                            {menuItem.submenu.map((subItem, j) => (
-                              <Link
-                                key={j}
-                                href={subItem.path || "#"}
-                                className="block px-4 py-3 text-sm rounded-lg hover:bg-gray-2 text-dark border-gray-3 hover:text-[#dc2626] "
-                                onClick={onClose}
-                              >
-                                {subItem.title}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <Link
-                        href={menuItem.path || "#"}
-                        className="block px-4 py-3 text-sm font-medium rounded-lg hover:text-[#dc2626] text-dark hover:bg-gray-2"
-                        onClick={onClose}
-                      >
-                        {menuItem.title}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-
-        </div>
-      </div>
-    </>
-  );
+  teams: MenuTeams;
+  help: MenuGroup;
 };
 
-export default MobileMenu;
+export default function MobileMenu({ onClose, menuData, teams, help }: Props) {
+  const copy = useCopy();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  useEffect(() => {
+    const panel = dialog.current!;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.showModal();
+    return () => {
+      panel.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={copy.navMain}
+      onCancel={onClose}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      className="mobile-menu-container m-0 ml-auto h-dvh max-h-dvh w-full max-w-[400px] overflow-y-auto overscroll-contain bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+    >
+      <nav aria-label={copy.navMain} className="min-h-full px-4 pb-6" onClickCapture={event => trackMenuSelection(event, "mobile")}>
+        <div className="flex min-h-16 items-center justify-between gap-2" data-section="shop">
+          <Link href="/shop" onClick={onClose} className="flex min-h-11 items-center gap-3">
+            <span className="text-lg font-extrabold tracking-tight">SHOP</span>
+            <span className="text-sm font-medium text-slate">{copy.navAllShirts} →</span>
+          </Link>
+          <button type="button" className="grid h-11 w-11 place-items-center rounded-full bg-gray-2" aria-label={copy.closeMenu} onClick={onClose}>
+            <CloseIcon />
+          </button>
+        </div>
+        <TeamFinder teams={teams} close={onClose}>
+          <div className="mb-3 grid grid-cols-2 gap-2" data-section="collections">
+            {menuData.map(item => "path" in item && item.path !== "/shop" && (
+              <Link key={item.path} href={item.path} prefetch={false} onClick={onClose}
+                className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold ${item.featured ? "border-2 border-[#b91c1c] bg-white text-ink" : "bg-gray-2 text-ink"}`}>
+                {item.title}
+              </Link>
+            ))}
+          </div>
+          {menuData.map(item => {
+            if (!("group" in item)) return null;
+            const open = expanded === item.group;
+            return (
+              <div key={item.group} className="border-b border-gray-3" data-section={item.group}>
+                <button type="button" aria-expanded={open} aria-controls={`mobile-${item.group}`}
+                  onClick={() => {
+                    if (!open) trackMenuOpen("mobile", item.group);
+                    setExpanded(open ? null : item.group);
+                  }}
+                  className="flex min-h-[50px] w-full items-center justify-between gap-2 text-left text-sm font-semibold">
+                  {item.title}
+                  <span className={open ? "rotate-180" : ""}><ChevronDown /></span>
+                </button>
+                <div hidden={!open} id={`mobile-${item.group}`} className="pb-2">
+                  <GroupLinks item={item} teams={teams} close={onClose} />
+                </div>
+              </div>
+            );
+          })}
+          <div className="flex items-center justify-between gap-3 pt-1 text-sm font-medium text-slate" data-section="help">
+            {help.submenu.map(item => (
+              <Link key={item.path} href={item.path} prefetch={false} onClick={onClose} className="flex min-h-11 items-center px-1">
+                {item.title}
+              </Link>
+            ))}
+          </div>
+        </TeamFinder>
+      </nav>
+    </dialog>
+  );
+}

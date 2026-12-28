@@ -2,7 +2,7 @@
 import { usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import Image from "next/image";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   MAX_PATCHES_PER_ITEM,
   PATCH_CATEGORIES,
@@ -12,6 +12,7 @@ import {
 import { getSuggestedPatches } from "@/lib/patch-suggestions";
 
 type PatchSelectorProps = {
+  productId: string;
   productTitle: string;
   categoryTitle?: string | null;
   selected: ProductPatch[];
@@ -27,7 +28,7 @@ type PatchTileProps = {
   onToggle: (patch: ProductPatch) => void;
 };
 
-function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
+export function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
   const catalogue = useCatalogue();
   const formatPrice = usePrice();
   return (
@@ -74,11 +75,11 @@ function PatchTile({ patch, isSelected, disabled, onToggle }: PatchTileProps) {
   );
 }
 
-export default function PatchSelector({ productTitle, categoryTitle, selected, onChange }: PatchSelectorProps) {
+export default function PatchSelector({ productId, productTitle, categoryTitle, selected, onChange }: PatchSelectorProps) {
   const copy = useCopy();
   const formatPrice = usePrice();
   const catalogue = useCatalogue();
-  const baseId = useId();
+  const baseId = `shirt-patches-${productId}`;
   const suggestions = useMemo(() => getSuggestedPatches(productTitle, categoryTitle), [productTitle, categoryTitle]);
   const suggestedSlugs = new Set(suggestions.map((patch) => patch.slug));
   const selectedSlugs = new Set(selected.map((patch) => patch.slug));
@@ -113,20 +114,9 @@ export default function PatchSelector({ productTitle, categoryTitle, selected, o
   const panelId = `${baseId}-panel`;
 
   return (
-    <section
-      className="relative mt-5 rounded-xl border border-[#d0d5dd] bg-white p-1"
-      aria-labelledby={`${baseId}-title`}
-    >
-      {/* The module itself is a patch: a stitched inner border */}
-      <div className="rounded-[9px] border-[1.5px] border-dashed border-[#d0d5dd] p-3.5 sm:p-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id={`${baseId}-title`} className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
-            Patch
-          </h2>
-          <span className="shrink-0 text-[12px] font-semibold text-[#dc2626]">+{formatPrice(PATCH_PRICE)} {copy.each}</span>
-        </div>
-        <p className="mt-1 text-[13px] text-[#667085]">{copy.recommendedForThisShirtTapToAdd}</p>
-
+    <section className="border-t border-gray-3 px-3 pb-3 pt-2" aria-labelledby={`${baseId}-title`}>
+      <div>
+        <h2 id={`${baseId}-title`} className="text-[13px] text-slate">{copy.recommendedForThisShirtTapToAdd}</h2>
         <div className="mt-3 grid grid-cols-4 gap-2">{suggestions.map(renderTile)}</div>
 
         {selected.length > 0 && (

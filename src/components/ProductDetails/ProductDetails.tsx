@@ -3,7 +3,14 @@ import { Link, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
 import { useCart } from "@/hooks/useCart";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useTranslations } from "use-intl";
+import type { ShopProduct } from "@/lib/productCard";
+import { arrangePicks, nextShirtCost, previewBundle, resolvePatches, shirtLine, type ShirtChoice } from "@/lib/shirtBundle";
+import { fixCase } from "@/lib/productSeo";
+import { getSuggestedPatches } from "@/lib/patch-suggestions";
+import BundlePicker from "./BundlePicker";
+import { Printing, SizeOptions } from "./ShirtOptions";
 import toast from "react-hot-toast";
 import { trackEvent } from "@/lib/meta-pixel";
 import { trackGAEvent } from "@/lib/ga";
@@ -13,11 +20,10 @@ import type { Swiper as SwiperType } from "swiper";
 import ProductTrustSection from "./ProductTrustSection";
 import SizeGuidePopup from "../SizeGuide/SizeGuidePopup";
 import PatchSelector from "./PatchSelector";
-import AudienceSwitch, { type Counterpart } from "./AudienceSwitch";
 import { isKidsProduct as isKidsVersion } from "@/utils/kids";
 import BlackFridayOffer from "./BlackFridayOffer";
 import { useLanguageTransfer } from "@/i18n/transfer";
-import { getPatchBySlug, MAX_PATCHES_PER_ITEM, PATCH_PRICE, type ProductPatch } from "@/lib/patches";
+import { PATCH_PRICE, type ProductPatch } from "@/lib/patches";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -85,8 +91,6 @@ export type ProductDetailsData = {
   reviewCount: number;
 };
 
-// Kids sizes with age labels
-
 // Adult sizes
 const ADULT_SIZES = ["S", "M", "L", "XL", "XXL"];
 
@@ -101,26 +105,34 @@ function checkIsKidsProduct(category: { title: string; slug: string } | null): b
 
 export default function ProductDetails({
   product,
-  counterpart = null,
+  bundleProducts = [],
   patchUpsellEnabled = false,
 }: {
   product: ProductDetailsData;
-  // The adult or kids version of this shirt, when the shop sells both
-  counterpart?: Counterpart | null;
+  bundleProducts?: ShopProduct[];
   patchUpsellEnabled?: boolean;
 }) {
   const copy = useCopy();
   const formatPrice = usePrice();
   const catalogue = useCatalogue();
-  const KIDS_SIZES = [
-    { value: "16", label: copy.label1634YEARS },
-    { value: "18", label: copy.label1845YEARS },
-    { value: "20", label: copy.label2056YEARS },
-    { value: "22", label: copy.label2267YEARS },
-    { value: "24", label: copy.label2478YEARS },
-    { value: "26", label: copy.label2689YEARS },
-    { value: "28", label: copy.label281013YEARS },
-  ];
+  const t = useTranslations();
+  const KIDS_SIZES = ["16", "18", "20", "22", "24", "26", "28"];
+  const sizePanel = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [sizeError, setSizeError] = useState(false);
+  const [photo, setPhoto] = useState(0);
+  const zoom = useRef<HTMLDialogElement>(null);
+  const zoomScroll = useRef<HTMLDivElement>(null);
+
+  function enlargePhoto() {
+    zoom.current?.showModal();
+    const scroller = zoomScroll.current;
+    if (scroller) {
+      scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+      scroller.scrollTop = 0;
+    }
+  }
+  useEffect(() => setMounted(true), []);
 
   // Check if this is a kids product (computed before hooks)
   const isKidsProduct = checkIsKidsProduct(product.category);
@@ -134,10 +146,9 @@ export default function ProductDetails({
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedPatches, setSelectedPatches] = useState<ProductPatch[]>([]);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const { addItem, handleCartClick } = useCart();
+  const { addItem, handleCartClick, cartDetails } = useCart();
 
   const currentPrice = product.discountedPrice ?? product.price;
-  const configuredUnitPrice = currentPrice + selectedPatches.length * PATCH_PRICE;
   // Only show a crossed-out price that the shirt really sold at (EU Omnibus rule)
   const comparisonPrice = product.price;
   const discountPercent = Math.round((1 - currentPrice / comparisonPrice) * 100);
@@ -171,35 +182,66 @@ export default function ProductDetails({
     || PLACEHOLDER_IMAGE;
 
   // Get unique sizes from variants or use defaults
-  const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-  const variantSizes = [...new Set(
-    product.productVariants
-      .map(v => v.size)
-      .filter(s => s && s.toLowerCase() !== "default")
-  )].sort((a, b) => {
-    const aIndex = sizeOrder.indexOf(a.toUpperCase());
-    const bIndex = sizeOrder.indexOf(b.toUpperCase());
-    return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex);
-  });
+  const variantSizes = [...new Set(product.productVariants.map(v => v.size)
+    .filter(size => size && size.toLowerCase() !== "default"))];
+  const sizes = isKidsProduct ? KIDS_SIZES : variantSizes.length ? variantSizes : ADULT_SIZES;
 
-  // Use variant sizes if available, otherwise use defaults based on product type
-  const sizes = variantSizes.length > 0 ? variantSizes : (isKidsProduct ? KIDS_SIZES.map(s => s.value) : ADULT_SIZES);
+  const cart = mounted ? Object.values(cartDetails) : [];
+  const available = bundleProducts.filter(item => !cart.some(line => line.productId === item.id || line.slug === item.slug));
+  const draft = [
+    shirtLine({ ...product, image: primaryImage },
+      { id: product.id, size: selectedSize, name: customName, number: customNumber }, quantity, selectedPatches),
+  ];
+  const preview = previewBundle(cart, draft);
+  // The offer follows the real cart, so it always agrees with the side cart. With
+  // an empty cart it counts the shirt on this page instead.
+  const offerPreview = cart.length ? previewBundle(cart, []) : preview;
+  const nextCosts = new Map<string, number>();
+  if (cart.length && offerPreview.missing === 1 && offerPreview.target) {
+    for (const item of available) nextCosts.set(item.id, nextShirtCost(cart, item.discountedPrice ?? item.price));
+  }
+  // Another size of this same shirt says nothing about which design comes next
+  const shelf = arrangePicks(product, available,
+    cart.filter(line => line.productId !== product.id).map(line => ({ title: line.name, slug: line.slug ?? "" })));
+
+  const suggestedLine = (item: ShopProduct, choice: ShirtChoice) =>
+    shirtLine(item, choice, 1, patchUpsellEnabled ? resolvePatches(choice.patches) : []);
+
+  function addLine(line: ReturnType<typeof shirtLine>) {
+    addItem(line);
+    trackEvent("AddToCart", {
+      content_ids: [line.productId],
+      content_name: line.name,
+      content_type: "product",
+      value: line.price * line.quantity,
+      currency: "EUR",
+      quantity: line.quantity,
+    });
+  }
+
+  function addSuggested(item: ShopProduct, choice: ShirtChoice) {
+    const line = suggestedLine(item, choice);
+    addLine(line);
+    trackGAEvent("bundle_shirt_added", {
+      item_id: item.id, from_item_id: product.id, patch_count: line.patches.length,
+      position: shelf.findIndex(other => other.id === item.id), shirt_count: preview.inCart + 1,
+    });
+    handleCartClick();
+  }
+  const suggestions = patchUpsellEnabled ? getSuggestedPatches(product.title, product.category?.title) : [];
 
   useLanguageTransfer(`product:${product.id}`, {
     size: selectedSize, name: customName, number: customNumber, quantity,
     patches: selectedPatches.map(patch => patch.slug),
   }, draft => {
-    const availableSizes = isKidsProduct ? KIDS_SIZES.map(s => s.value) : sizes;
-    if (availableSizes.includes(draft.size)) setSelectedSize(draft.size);
+    if (sizes.includes(draft.size)) setSelectedSize(draft.size);
     if (typeof draft.name === "string") setCustomName(draft.name);
     if (typeof draft.number === "string" && /^\d{0,2}$/.test(draft.number)) setCustomNumber(draft.number);
     if (Number.isInteger(draft.quantity) && canAddToCart) {
       setQuantity(Math.max(1, Math.min(draft.quantity, product.quantity)));
     }
     if (patchUpsellEnabled && Array.isArray(draft.patches)) {
-      const patches = [...new Set(draft.patches)].slice(0, MAX_PATCHES_PER_ITEM)
-        .map(getPatchBySlug).filter((patch): patch is ProductPatch => Boolean(patch));
-      setSelectedPatches(patches);
+      setSelectedPatches(resolvePatches(draft.patches));
     }
   });
 
@@ -210,68 +252,36 @@ export default function ProductDetails({
     }
 
     if (!selectedSize) {
-      toast.error(copy.selectASize);
+      setSizeError(true);
+      sizePanel.current?.scrollIntoView({ block: "center" });
+      sizePanel.current?.querySelector<HTMLButtonElement>('[aria-pressed]')?.focus({ preventScroll: true });
       return;
     }
 
-    // Create unique ID for each size + customization combination
-    const customizationSuffix = [
-      selectedSize,
-      customName.trim(),
-      customNumber.trim(),
-      ...selectedPatches.map((patch) => patch.slug).sort(),
-    ].filter(Boolean).join("-");
-    const uniqueId = `${product.id}-${customizationSuffix}`;
-
-    addItem({
-      id: uniqueId,
-      productId: product.id,
-      name: product.title,
-      price: configuredUnitPrice,
-      basePrice: currentPrice,
-      quantity,
-      currency: "eur",
-      image: primaryImage,
-      slug: product.slug,
-      availableQuantity: product.quantity,
-      color: "",
-      size: selectedSize,
-      attribute: {
-        ...(customName.trim() && { name: customName.trim() }),
-        ...(customNumber.trim() && { number: customNumber.trim() }),
-      },
-      patches: selectedPatches,
-    });
-
-    // Track AddToCart event for Meta Pixel (client + server)
-    trackEvent("AddToCart", {
-      content_ids: [product.id],
-      content_name: product.title,
-      content_type: "product",
-      value: configuredUnitPrice * quantity,
-      currency: "EUR",
-      quantity,
-    });
-
-    toast.success(`${quantity} ${quantity === 1 ? copy.itemAdded : copy.itemsAdded} ${copy.toYourCart}`);
+    draft.forEach(addLine);
+    toast.success(`${preview.selected} ${preview.selected === 1 ? copy.itemAdded : copy.itemsAdded} ${copy.toYourCart}`);
     handleCartClick();
   };
 
   return (
     <main className="bg-white">
-      <section className="py-4 lg:py-8">
+      <section className="py-2 lg:py-8">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-7 lg:px-9">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
+          <nav aria-label="Breadcrumb" className="mb-1.5 flex items-center gap-2 overflow-hidden text-xs font-medium text-slate lg:mb-4">
+            <Link className="py-1 hover:underline" href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link className="py-1 hover:underline" href="/shop">{copy.products}</Link>
+            {product.category && <>
+              <span aria-hidden="true">/</span>
+              <Link className="truncate py-1 hover:underline" href={`/categories/${product.category.slug}`}>{catalogue(product.category.title)}</Link>
+            </>}
+          </nav>
+          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
             {/* Image Gallery */}
-            <div className="relative min-w-0 font-product">
-              {/* Saldi badge - top left */}
-              <span className="absolute left-2 top-2 z-20 rounded bg-[#0f1f39] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
-                {copy.christmas} <span className="text-[#73d5fc]">{copy.special}</span>
-              </span>
-
-              {/* Discount badge - top right */}
+            <div className="relative min-w-0 font-product lg:sticky lg:top-32">
+              {/* Discount badge */}
               {comparisonPrice > currentPrice && (
-                <span className="absolute right-2 top-2 z-20 rounded bg-[#dc2626] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
+                <span className="absolute left-1 top-1 z-20 rounded-md bg-[#dc2626] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white leading-[1.2]">
                   -{discountPercent}%
                 </span>
               )}
@@ -282,9 +292,10 @@ export default function ProductDetails({
                   <Swiper
                     modules={[Navigation, Pagination, Thumbs]}
                     navigation
+                    onSlideChange={swiper => setPhoto(swiper.realIndex)}
                     pagination={{ clickable: true }}
                     thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
-                    className="aspect-square w-full overflow-hidden bg-white product-gallery-main"
+                    className="h-[clamp(215px,32svh,345px)] w-full overflow-hidden bg-white product-gallery-main lg:h-auto lg:aspect-square"
                   >
                     {galleryImages.map((img, index) => (
                       <SwiperSlide key={index}>
@@ -330,7 +341,7 @@ export default function ProductDetails({
                 </>
               ) : (
                 /* Single image fallback */
-                <div className="flex aspect-square items-center justify-center overflow-hidden bg-white">
+                <div className="flex h-[clamp(215px,32svh,345px)] items-center justify-center overflow-hidden bg-white lg:aspect-square lg:h-auto">
                   <Image
                     src={primaryImage}
                     alt={catalogue(product.title)}
@@ -342,178 +353,124 @@ export default function ProductDetails({
                   />
                 </div>
               )}
+              <button type="button" onClick={enlargePhoto} aria-label={copy.bundleZoom}
+                className="absolute bottom-1 right-1 z-20 lg:bottom-auto lg:top-1 grid size-11 place-items-center rounded-full border border-gray-3 bg-white/90 text-ink">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6M10 7v6" />
+                </svg>
+              </button>
+              <dialog ref={zoom} aria-label={copy.bundleZoom} className="m-auto max-h-[95dvh] w-[min(96vw,1000px)] max-w-none overflow-hidden rounded-xl bg-white backdrop:bg-ink/70">
+                <button type="button" className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-white text-2xl shadow" aria-label={copy.close} onClick={() => zoom.current?.close()}>×</button>
+                <div ref={zoomScroll} className="max-h-[95dvh] overflow-auto overscroll-contain">
+                  <Image src={galleryImages[photo]?.url || primaryImage} width={1000} height={1000}
+                    alt={catalogue(product.title)} className="h-auto w-full min-w-[min(90dvh,1000px)] max-w-none object-contain" />
+                </div>
+              </dialog>
             </div>
 
             {/* Product Info */}
-            <div className="min-w-0 pt-0 font-product lg:pt-0.5">
-              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
-                <span className="flex gap-0.5" aria-label={copy.label5OutOf5Stars}>
-                  {[0, 1, 2, 3, 4].map((star) => (
-                    <span key={star} className="flex size-5 items-center justify-center bg-[#00b67a] text-[11px] leading-none text-white">
-                      ★
-                    </span>
-                  ))}
-                </span>
-                <span className="leading-tight">{copy.over} <strong className="font-bold">5000</strong> {copy.happyCustomers}</span>
-              </div>
-
-              <h1 className="mt-3 text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-[#000] sm:text-[26px] lg:text-[28px]">
-                {catalogue(product.title)}
+            <div className="min-w-0 font-product text-ink">
+              <h1 className="text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-[28px]">
+                {catalogue(fixCase(product.title))}
               </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="text-[22px] font-bold text-[#dc2626]">{formatPrice(currentPrice)}</span>
+                {comparisonPrice > currentPrice && <s className="text-sm text-slate">{formatPrice(comparisonPrice)}</s>}
+                <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-slate">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7">
+                    <path d="M3 6h11v10H3zM14 9h3l4 4v3h-7z" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" />
+                  </svg>
+                  {copy.freeShipping}
+                </span>
+              </div>
 
-              <div className="mt-3 flex items-baseline gap-3">
-                {comparisonPrice > currentPrice && (
-                  <span className="text-[18px] text-black/70 line-through sm:text-[20px]">{formatPrice(comparisonPrice)}</span>
+              {canAddToCart && <BlackFridayOffer preview={offerPreview} />}
+
+              <div ref={sizePanel} className="mt-1.5 scroll-mt-28">
+                <div className="flex min-h-10 items-center justify-between gap-2">
+                  <p className="text-sm font-bold">{isKidsProduct ? copy.kidsSize : copy.size}</p>
+                  <button type="button" onClick={() => setShowSizeGuide(true)} className="min-h-10 text-xs font-semibold underline underline-offset-4">
+                    {copy.sizeGuide}
+                  </button>
+                </div>
+                <SizeOptions sizes={sizes} selected={selectedSize}
+                  onSelect={size => { setSelectedSize(size); setSizeError(false); }} />
+                {sizeError && <p role="alert" className="mt-2 text-sm font-semibold text-[#b42318]">{copy.selectASize}</p>}
+              </div>
+
+              <Printing name={customName} number={customNumber} onName={setCustomName} onNumber={setCustomNumber} />
+
+              {patchUpsellEnabled && canAddToCart && (
+                <details className="group mt-3 rounded-xl border border-gray-3 bg-white">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-3 marker:hidden [&::-webkit-details-marker]:hidden">
+                    <span className="flex -space-x-2" aria-hidden="true">
+                      {(selectedPatches.length ? selectedPatches : suggestions).slice(0, 3).map(patch => (
+                        <Image key={patch.slug} src={patch.image} alt="" width={30} height={30} className="size-8 rounded-full border border-gray-3 bg-white object-contain p-1" />
+                      ))}
+                    </span>
+                    <span className="flex-1 text-xs font-bold">{selectedPatches.length ? `${selectedPatches.length} ${selectedPatches.length === 1 ? copy.patchAdded : copy.patchesAdded}` : copy.bundlePatch}</span>
+                    <span className="text-xs font-semibold text-slate">+{formatPrice(PATCH_PRICE * (selectedPatches.length || 1))} {selectedPatches.length ? copy.perShirt : copy.each}</span>
+                    <DetailChevron />
+                  </summary>
+                  <PatchSelector productId={product.id} productTitle={product.title} categoryTitle={product.category?.title}
+                    selected={selectedPatches} onChange={patches => {
+                      setSelectedPatches(patches);
+                      trackGAEvent("patch_selection", { item_id: product.id, patch_count: patches.length });
+                    }} />
+                </details>
+              )}
+
+              {canAddToCart && (
+                <div className="mt-3 flex items-center justify-between gap-2 text-sm font-semibold">
+                  {copy.quantity}
+                  <div className="flex h-11 items-center rounded-xl border border-gray-3 bg-white">
+                    <button type="button" className="size-11 text-lg disabled:opacity-35" aria-label={copy.decreaseQuantity}
+                      onClick={() => setQuantity(value => Math.max(1, value - 1))} disabled={quantity === 1}>−</button>
+                    <span className="min-w-6 text-center tabular-nums">{quantity}</span>
+                    <button type="button" className="size-11 text-lg disabled:opacity-35" aria-label={copy.increaseQuantity}
+                      onClick={() => setQuantity(value => Math.min(product.quantity, value + 1))} disabled={quantity >= product.quantity}>+</button>
+                  </div>
+                </div>
+              )}
+
+              {available.length > 0 && canAddToCart && (
+                <BundlePicker shelf={shelf} preview={offerPreview} nextCosts={nextCosts} onAdd={addSuggested}
+                  costOf={(item, choice) => previewBundle(cart, [suggestedLine(item, choice)]).addedCost} patchesEnabled={patchUpsellEnabled} />
+              )}
+
+              {!canAddToCart && bundleProducts.length > 0 && (
+                <section className="mt-5 border-t border-gray-3 pt-3">
+                  <h2 className="mb-2 text-lg font-bold">{copy.bundleAlternatives}</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    {bundleProducts.slice(0, 4).map(item => (
+                      <Link key={item.id} href={`/products/${item.slug}`} className="text-sm font-semibold">
+                        <Image src={item.image} width={220} height={220} alt="" className="mb-2 aspect-square w-full rounded-lg object-contain" />
+                        {catalogue(fixCase(item.title))} · {formatPrice(item.discountedPrice ?? item.price)}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Leave space for the floating WhatsApp button until the page gutter is wide enough. */}
+              <div className="sticky bottom-0 z-40 -mx-4 mt-3 border-t border-gray-3 bg-white pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-4 pr-[82px] pt-2 shadow-[0_-4px_18px_#0f1f390a] sm:-mx-7 sm:pl-7 sm:pr-[92px] lg:mx-0 lg:pl-0 lg:pr-14 min-[1320px]:pr-0">
+                {canAddToCart && (
+                  <div aria-live="polite" className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 text-[11px] font-semibold text-slate">
+                    <span>{preview.inCart > 0 && `${t("bundleCart", { count: preview.inCart })} + `}{t("bundleSelected", { count: preview.selected })}</span>
+                    {preview.saving > 0 && <strong className="text-[#087451]">{t("bundleSave", { amount: formatPrice(preview.saving) })}</strong>}
+                    {preview.saving < 0 && <p className="mt-1 w-full font-normal leading-4">{t("bundleRepriced", { amount: formatPrice(-preview.saving) })}</p>}
+                  </div>
                 )}
-                <span className="text-[22px] font-medium text-[#dc2626] sm:text-[24px]">{formatPrice(currentPrice)}</span>
-              </div>
-
-              <ul className="mt-5 space-y-2 text-[14px] text-[#475467]">
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> {copy.freeShipping}</li>
-                <li className="flex items-center gap-2"><span aria-hidden="true">✅</span> {copy.label14DayReturns}</li>
-              </ul>
-
-              <BlackFridayOffer />
-
-              {counterpart && (
-                <AudienceSwitch
-                  current={{ slug: product.slug, title: product.title, price: currentPrice, isKids }}
-                  other={counterpart}
-                />
-              )}
-
-              {/* Size Selection */}
-              <div className="mt-6">
-                <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#000]">
-                  {isKidsProduct ? copy.kidsSize : copy.size}: <span className="font-medium">
-                    {selectedSize
-                      ? (isKidsProduct
-                          ? KIDS_SIZES.find(s => s.value === selectedSize)?.label || selectedSize
-                          : selectedSize)
-                      : copy.select}
-                  </span>
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {isKidsProduct ? (
-                    // Kids sizes with age labels
-                    KIDS_SIZES.map((sizeObj) => {
-                      const isSelected = selectedSize === sizeObj.value;
-                      return (
-                        <button
-                          key={sizeObj.value}
-                          type="button"
-                          onClick={() => setSelectedSize(sizeObj.value)}
-                          aria-pressed={isSelected}
-                          className={`rounded border bg-white px-3 py-2 text-[13px] font-medium transition ${
-                            isSelected
-                              ? "border-black text-black"
-                              : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
-                          }`}
-                        >
-                          {sizeObj.label}
-                        </button>
-                      );
-                    })
-                  ) : (
-                    // Adult sizes
-                    (sizes.length ? sizes : ADULT_SIZES).map((size) => {
-                      const isSelected = selectedSize === size;
-                      return (
-                        <button
-                          key={size}
-                          type="button"
-                          onClick={() => setSelectedSize(size)}
-                          aria-pressed={isSelected}
-                          className={`min-w-11 rounded border bg-white px-3 py-2 text-[14px] font-medium transition ${
-                            isSelected
-                              ? "border-black text-black"
-                              : "border-[#d0d5dd] text-[#475467] hover:border-[#000]"
-                          }`}
-                        >
-                          {size}
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* Customization */}
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <label className="text-[13px] font-medium text-[#000]">
-                  {copy.name}
-                  <input
-                    type="text"
-                    value={customName}
-                    onChange={(event) => setCustomName(event.target.value)}
-                    placeholder={copy.enterName}
-                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
-                  />
-                </label>
-                <label className="text-[13px] font-medium text-[#000]">
-                  {copy.number}
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={customNumber}
-                    onChange={(event) => setCustomNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
-                    placeholder={copy.enterNumber}
-                    className="mt-1.5 h-11 w-full rounded-lg border-[#d0d5dd] px-3 text-[14px] placeholder:text-[#98a2b3] focus:border-[#000] focus:ring-[#000]"
-                  />
-                </label>
-              </div>
-
-              {patchUpsellEnabled && (
-                <PatchSelector
-                  productTitle={product.title}
-                  categoryTitle={product.category?.title}
-                  selected={selectedPatches}
-                  onChange={setSelectedPatches}
-                />
-              )}
-
-              {/* Quantity & Add to Cart */}
-              <div className="mt-6 flex gap-2">
-                <div className="grid h-11 w-20 shrink-0 grid-cols-[1fr_28px] overflow-hidden rounded border border-[#d0d5dd] bg-white">
-                  <span className="row-span-2 flex items-center justify-center text-[14px] font-medium text-[#000]">{quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((value) => Math.min(product.quantity, value + 1))}
-                    disabled={!canAddToCart || quantity >= product.quantity}
-                    className="border-b border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
-                    aria-label={copy.increaseQuantity}
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                    disabled={quantity === 1}
-                    className="border-l border-[#d0d5dd] text-[16px] hover:bg-gray-1 disabled:opacity-40"
-                    aria-label={copy.decreaseQuantity}
-                  >
-                    −
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={addToCart}
-                  disabled={!canAddToCart}
-                  className="h-11 flex-1 rounded bg-[#dc2626] px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4"
-                >
-                  {canAddToCart
-                    ? `${copy.addToCart} · ${formatPrice(configuredUnitPrice * quantity)}`
-                    : copy.soldOut}
+                <button type="button" onClick={addToCart} disabled={!canAddToCart}
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#dc2626] px-2 py-2 text-[13px] font-bold text-white transition hover:bg-[#be123c] disabled:cursor-not-allowed disabled:bg-gray-4 min-[380px]:text-sm">
+                  {canAddToCart ? <>
+                    <span>{copy.addToCart}</span>
+                    <span className="whitespace-nowrap border-l border-white/40 pl-2">
+                      <span className="sr-only">{copy.bundleEstimate} </span>{formatPrice(preview.addedCost)}
+                    </span>
+                  </> : copy.soldOut}
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setShowSizeGuide(true)}
-                className="mt-5 flex w-full items-center justify-center gap-1.5 text-center text-[13px] font-medium uppercase tracking-[0.02em] text-[#475467] transition hover:text-[#000]"
-              >
-                <span aria-hidden="true">📋</span> {isKids ? copy.kidsSizeGuide : copy.adultSizeGuide}
-              </button>
 
               {/* Payments */}
               <div className="mt-4 py-2">
@@ -628,6 +585,11 @@ export default function ProductDetails({
 
       {/* Gallery Styles */}
       <style jsx global>{`
+        @media (max-width: 1023px) {
+          .product-gallery-thumbs { display: none !important; }
+          .product-gallery-main .swiper-slide { padding-bottom: 18px; }
+          .product-gallery-main .swiper-pagination { bottom: 0 !important; }
+        }
         .product-gallery-main .swiper-button-prev,
         .product-gallery-main .swiper-button-next {
           color: #282425;

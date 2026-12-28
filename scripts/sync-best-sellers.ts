@@ -2,12 +2,11 @@
  * Sync Best Sellers from WooCommerce
  *
  * This script fetches best seller data from WooCommerce and outputs
- * the priority slugs to update in product.ts
+ * the priority slugs for manual comparison.
  *
  * Run: npx tsx scripts/sync-best-sellers.ts
  *
- * After running, copy the output to COLLECTION_PRIORITY_SLUGS in
- * src/get-api-data/product.ts
+ * The storefront uses npm run catalog:woo-sales and recent paid orders.
  */
 
 import 'dotenv/config';

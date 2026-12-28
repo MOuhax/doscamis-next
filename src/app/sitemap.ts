@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/constants";
 import { getAllBlogPosts } from "@/lib/blog";
 import { getTeams } from "@/lib/teams";
 import { MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
+import { SEASON_COLLECTION } from "@/utils/seasonCollection";
 
 // Rebuild hourly so products added in the admin show up without a redeploy
 export const revalidate = 3600;
@@ -46,6 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/shop`,
+      lastModified: latestProductUpdate,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/categories/${SEASON_COLLECTION}`,
       lastModified: latestProductUpdate,
       changeFrequency: "daily",
       priority: 0.9,

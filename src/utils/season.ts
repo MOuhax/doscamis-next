@@ -20,13 +20,6 @@ export const getSeason = (title: string) => {
 export const getShirtSeason = (title: string) =>
   /(?:^|[^\d/-])2026(?![\d/-])/.test(title) ? 2026 : getSeason(title);
 
-// Newest season first; within a season, keep the incoming order. Timestamps are unreliable after
-// the product migration, so the season in the title is the source of truth.
-export const sortBySeason = <T extends { title: string }>(items: T[]) => {
-  const seasons = new Map(items.map((item) => [item, getSeason(item.title)]));
-  return [...items].sort((a, b) => seasons.get(b)! - seasons.get(a)!);
-};
-
 // Football seasons start in July: in October 2026 the current season is 26/27 -> 2026
 export const getCurrentSeason = (date = new Date()) =>
   date.getMonth() >= 6 ? date.getFullYear() : date.getFullYear() - 1;

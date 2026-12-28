@@ -1,0 +1,196 @@
+[
+  {
+    "team": "AC Milan",
+    "kit": "Portiere Away",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia da portiere da trasferta rosa con grafica tono su tono e dettagli bianchi. Pantaloncini e calzettoni esclusi.",
+    "source": "https://store.acmilan.com/en-me/products/acm-gk-jersey-replica-785946-c75",
+    "photos": [
+      {
+        "url": "https://store.acmilan.com/cdn/shop/files/785946-C75_04_d2f4c555-e1f6-4fd8-816b-5db6dc0f8c7f.jpg?v=1790697051",
+        "sha256": "a0ed1cc5312de7611e32c6fd8b3e78f6653b696aead54f8b553e022261477c15"
+      }
+    ],
+    "tags": [
+      "Milan",
+      "Goalkeeper",
+      "Rosa"
+    ]
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Home",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia a strisce verticali nere e verdi con girocollo verde.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/87-kit-gara-home-2627/30536-2585-sassuolo-maglia-gara-home-2025-26.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/100363-thickbox_default/sassuolo-maglia-gara-home-2025-26.jpg",
+        "sha256": "e33981b6e8f4a2f45ad2eaecdeb05039df0c67dc17a81b122583b36fa8581e9c"
+      }
+    ],
+    "sourceSku": "791710-01"
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Away",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia bianca con motivo grigio chiaro e profili verdi al collo e alle maniche.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/87-kit-gara-home-2627/30713-2653-sassuolo-maglia-gara-away-2025-26.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/101138-thickbox_default/sassuolo-maglia-gara-away-2025-26.jpg",
+        "sha256": "a49557e5b616269f6d8dbd365349f19a26d44499916b4f421643ad6af137284c"
+      }
+    ],
+    "sourceSku": "791713-02"
+  },
+  {
+    "team": "Sassuolo",
+    "kit": "Third",
+    "season": "2026/27",
+    "category": "serie-a",
+    "detail": "Maglia blu a righe sottili bianche con girocollo a contrasto.",
+    "tags": [
+      "US Sassuolo",
+      "Neroverdi"
+    ],
+    "source": "https://store.sassuolocalcio.it/it/87-kit-gara-home-2627/31503-2692-sassuolo-maglia-gara-home-2025-26.html",
+    "photos": [
+      {
+        "url": "https://store.sassuolocalcio.it/104655-thickbox_default/sassuolo-maglia-gara-home-2025-26.jpg",
+        "sha256": "304e85aa9d147d2a2c343a292a93ab4c026d67a2eeca3bb05544a09c86dac28b"
+      }
+    ],
+    "sourceSku": "791716-03"
+  },
+  {
+    "team": "AC Monza",
+    "kit": "Home",
+    "season": "2026/27",
+    "category": "serie-a",
+    "tags": [
+      "Monza",
+      "Serie A"
+    ],
+    "source": "https://calcioitalia.com/it_IT/products/monza-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/2f/8f/f11e742614fed35e86ea0bda9227.jpeg",
+        "sha256": "a059b5d4bf8027e10c40c2c33cbf897f6d7be27c97460f93981e4042ef9decd4"
+      }
+    ],
+    "detail": "Prima maglia del Monza in rosso con colletto bianco a polo e scudo sul petto."
+  },
+  {
+    "team": "Sampdoria",
+    "kit": "Home",
+    "season": "2026/27",
+    "category": "altri-campionati",
+    "tags": [
+      "Sampdoria",
+      "Serie B"
+    ],
+    "source": "https://calcioitalia.com/it_IT/products/sampdoria-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/8b/3d/e54ad51ff437f0f0313bda5fc0e1.jpeg",
+        "sha256": "005f6835296bc9784eca41a84a8c72e676699864438ffe28017651a561b76fac"
+      }
+    ],
+    "detail": "Maglia blu con colletto a polo e fascia blucerchiata orizzontale con la croce di San Giorgio."
+  },
+  {
+    "team": "Sampdoria",
+    "kit": "Away",
+    "season": "2026/27",
+    "category": "altri-campionati",
+    "tags": [
+      "Sampdoria",
+      "Serie B"
+    ],
+    "source": "https://calcioitalia.com/it_IT/products/sampdoria-maglia-away-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/92/b0/2f9e4e2dc9962524dd8ab7bf143f.jpeg",
+        "sha256": "245d7b403929729641bbe45dc2ec6387d0c588c667990b7cfa57101fee71f79e"
+      }
+    ],
+    "detail": "Seconda maglia color avorio con scollo a V nero e fascia rossonera sul petto."
+  },
+  {
+    "team": "Sampdoria",
+    "kit": "Third",
+    "season": "2026/27",
+    "category": "altri-campionati",
+    "tags": [
+      "Sampdoria",
+      "Serie B"
+    ],
+    "source": "https://calcioitalia.com/it_IT/products/sampdoria-maglia-3rd-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/59/78/d7687bbdb7fe02421d01d3c49bf7.jpeg",
+        "sha256": "b09aa68e84bba726760257c7b20b95aff05bf42a5bb8206e89d7db431ac67e7f"
+      }
+    ],
+    "detail": "Terza maglia divisa in due metà bianche e blu scuro con maniche a colori invertiti."
+  },
+  {
+    "team": "Hellas Verona",
+    "kit": "Home",
+    "season": "2026/27",
+    "category": "altri-campionati",
+    "tags": [
+      "Hellas Verona",
+      "Serie B"
+    ],
+    "source": "https://calcioitalia.com/it_IT/products/hellas-verona-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/85/51/183b8166888d6a54b20220f7d48a.jpeg",
+        "sha256": "5cf3c2e98b2a9ff17135157487e8f3ca22933d51021d8a6f49257f9c232c7e7b"
+      }
+    ],
+    "detail": "Maglia blu con girocollo giallo e una grande croce delineata in giallo sul davanti."
+  },
+  {
+    "team": "Cagliari",
+    "kit": "Away",
+    "season": "2026/27",
+    "source": "https://store.cagliaricalcio.com/prodotto/away-jersey-2026-27/",
+    "photos": [
+      {
+        "url": "https://store.cagliaricalcio.com/wp-content/uploads/2026/05/fronte-away-2627-600x600-1.jpg",
+        "sha256": "16e5777912509a734bd5dcfb3d8c9d58e796ad9e4ddfd08b72fe152f808c020f"
+      }
+    ],
+    "category": "serie-a",
+    "detail": "Maglia bianca con maniche blu e fasce rosse e bianche sulle spalle e sulle maniche."
+  },
+  {
+    "team": "Cagliari",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://store.cagliaricalcio.com/prodotto/third-jersey-2026-27/",
+    "photos": [
+      {
+        "url": "https://store.cagliaricalcio.com/wp-content/uploads/2026/09/CC-2026-27_T-SHIRT-GARA-THIRD_FRONT-1.png",
+        "sha256": "6d403e0df89ac9826ed6f132e53de73c728eacb689ce244afb74256a4f065f80"
+      }
+    ],
+    "category": "serie-a",
+    "detail": "Terza maglia color tortora con maniche nere e stemma dei quattro mori tono su tono."
+  }
+]

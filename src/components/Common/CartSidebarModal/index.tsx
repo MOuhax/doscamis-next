@@ -1,17 +1,17 @@
 "use client";
-import { useLocale, useTranslations } from "use-intl";
-import { Link, usePrice, useCopy } from "@/i18n/client";
-import { useEffect } from "react";
+import { useLocale } from "use-intl";
+import { usePrice, useCopy } from "@/i18n/client";
+import { useEffect, useRef } from "react";
 import { useCart } from "@/hooks/useCart";
 import EmptyCart from "./EmptyCart";
 import SingleItem from "./SingleItem";
+import CartOffer from "@/components/Cart/CartOffer";
 import { useRouter } from "next/navigation";
 import { localPath, type Locale } from "@/i18n/routes";
-import { getPatchAddonTotal, getPromotionDiscount, getPromotionProgress } from "@/lib/commerce";
+import { getPatchAddonTotal, getPromotionDiscount } from "@/lib/commerce";
 
 const CartSidebarModal = () => {
   const copy = useCopy();
-  const t = useTranslations();
   const formatPrice = usePrice();
   const {
     cartCount,
@@ -21,9 +21,17 @@ const CartSidebarModal = () => {
     totalPrice,
   } = useCart();
 
+  // A double tap on "add to cart" lands its second tap here while the cart is still
+  // sliding in. Ignore it, or it closes the cart or presses Checkout by accident.
+  const openedAt = useRef(0);
+  const justOpened = () => Date.now() - openedAt.current < 500;
+  useEffect(() => {
+    if (shouldDisplayCart) openedAt.current = Date.now();
+  }, [shouldDisplayCart]);
+
   useEffect(() => {
     function handleClickOutside(event: any) {
-      if (!event.target.closest(".modal-content")) {
+      if (!justOpened() && !event.target.closest(".modal-content")) {
         handleCartClick();
       }
     }
@@ -47,7 +55,6 @@ const CartSidebarModal = () => {
   const items = Object.values(cartDetails ?? {});
   const patchTotal = getPatchAddonTotal(items);
   const discount = getPromotionDiscount(items);
-  const { freeShirtCount, shirtsUntilNextFree } = getPromotionProgress(items);
 
   return (
     <>
@@ -56,11 +63,12 @@ const CartSidebarModal = () => {
         className={`fixed inset-0 z-[9999] bg-ink/60 backdrop-blur-sm transition-opacity duration-300 ${
           shouldDisplayCart ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
-        onClick={() => handleCartClick()}
+        onClick={() => { if (!justOpened()) handleCartClick(); }}
       />
 
       {/* Sidebar */}
       <div
+        onClickCapture={event => { if (justOpened()) { event.preventDefault(); event.stopPropagation(); } }}
         className={`fixed top-0 right-0 z-[99999] h-full w-full max-w-[420px] bg-white shadow-2xl transition-transform duration-300 ease-out modal-content flex flex-col ${
           shouldDisplayCart ? "translate-x-0" : "translate-x-full"
         }`}
@@ -97,22 +105,7 @@ const CartSidebarModal = () => {
 
         {/* Footer */}
         <div className="px-6 py-6 bg-mist border-t border-gray-2">
-          {/* Promo progress: free shirts earned and how many more for the next one */}
-          {cartCount > 0 && (
-            <div className="mb-5 text-center">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-coral text-white text-xs font-semibold tracking-wider uppercase mb-2">
-                <span>🔥</span>
-                <span>{copy.offerApplied}</span>
-              </span>
-              <p className="text-sm text-slate">
-                {t.rich(freeShirtCount > 0 ? "cartNextOffer" : "cartFirstOffer", {
-                  free: freeShirtCount,
-                  count: shirtsUntilNextFree,
-                  strong: (text) => <span className="font-semibold text-coral">{text}</span>,
-                })}
-              </p>
-            </div>
-          )}
+          {cartCount > 0 && <CartOffer items={items} className="mb-5" />}
 
           {/* Totals */}
           {cartCount > 0 && (
@@ -140,24 +133,23 @@ const CartSidebarModal = () => {
             </dl>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-3">
-            <Link
-              onClick={() => handleCartClick()}
-              href="/cart"
-              className="flex items-center justify-center w-full px-6 py-3.5 text-sm font-semibold tracking-wider uppercase transition-all duration-200 bg-gray-2 text-ink rounded-lg hover:bg-gray-3"
-            >
-              {copy.viewCart}
-            </Link>
-
+          {/* One main action. The text link only closes the cart. */}
+          <button
+            onClick={() => handleCheckout()}
+            disabled={!cartCount}
+            className="flex items-center justify-center w-full min-h-[52px] px-6 text-sm font-semibold tracking-wider uppercase text-white transition-all duration-200 rounded-lg bg-coral hover:bg-coral-dark disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Checkout{cartCount > 0 && ` · ${formatPrice(totalPrice - discount)}`}
+          </button>
+          {cartCount > 0 && (
             <button
-              onClick={() => handleCheckout()}
-              disabled={!cartCount}
-              className="flex items-center justify-center w-full px-6 py-3.5 text-sm font-semibold tracking-wider uppercase text-white transition-all duration-200 rounded-lg bg-coral hover:bg-coral-dark disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              onClick={() => handleCartClick()}
+              className="w-full min-h-11 mt-1 -mb-3 text-sm font-medium text-slate underline underline-offset-4 hover:text-ink"
             >
-              Checkout
+              {copy.continueShopping}
             </button>
-          </div>
+          )}
         </div>
       </div>
     </>

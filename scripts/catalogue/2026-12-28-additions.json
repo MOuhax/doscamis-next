@@ -1,0 +1,288 @@
+[
+  {
+    "team": "SSC Napoli",
+    "kit": "Allenamento Azzurra",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ssc-napoli-maglia-allenamento-azzurra-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/dd/67/78f39c9be6f8d7361ed18048179e.jpeg",
+        "sha256": "45de50efcafd804f4dae2afb516eb0473149b24e9b6dfed687a2ec49d2768101"
+      }
+    ],
+    "category": "serie-a",
+    "tags": [
+      "Training",
+      "Napoli"
+    ],
+    "detail": "Maglia da allenamento azzurra a girocollo con inserti chiari sulle spalle e blu scuro ai lati."
+  },
+  {
+    "team": "SSC Napoli",
+    "kit": "Allenamento Nera",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ssc-napoli-maglia-allenamento-nera-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/6b/31/c2b9ee48acfb876bda56649bacd0.jpeg",
+        "sha256": "a9a00b5d8bca4dcd42da03794025c806e9dfdea4c2cab6492a32dc3c63d513bd"
+      }
+    ],
+    "category": "serie-a",
+    "tags": [
+      "Training",
+      "Napoli"
+    ],
+    "detail": "Maglia da allenamento nera con stemma azzurro e inserti blu sulle spalle."
+  },
+  {
+    "team": "SSC Napoli",
+    "kit": "Allenamento Bianca",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ssc-napoli-maglia-allenamento-bianca-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/84/7a/c8257abe8e38d72d67a4770c54cb.jpeg",
+        "sha256": "20054b428753f7db7c402a4877803e822a3c5a9c8bc636f71d8befba30ab8aba"
+      }
+    ],
+    "category": "serie-a",
+    "tags": [
+      "Training",
+      "Napoli"
+    ],
+    "detail": "Maglia da allenamento bianca con dettagli azzurri sul petto e inserti blu sotto le maniche."
+  },
+  {
+    "team": "Cesena",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/cesena-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/b0/ef/921b9c66c09f431c86d25a5094f0.jpeg",
+        "sha256": "110760ab189bd9c240b540909113dffc22e30e15fac941cda0e7b504319070c7"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia bianca con girocollo nero e profili sottili che scendono lungo i fianchi."
+  },
+  {
+    "team": "Modena",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/modena-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/a1/85/8e874d189455cba02656b069452a.jpeg",
+        "sha256": "7972993e0cdf83f26929c1688635abd1988276328aef68fb3f10425c5161f4a7"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia gialla con colletto a polo e fascia blu orizzontale sul petto."
+  },
+  {
+    "team": "Avellino",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/avellino-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/92/aa/023649edf478d98aa8624e79c62f.jpeg",
+        "sha256": "80452f5078efa7b702d1cd07567d6611fc755fe126131ee4f5a29e2210c96fda"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia verde con scollo a V bianco e bordi bianchi alle maniche."
+  },
+  {
+    "team": "Carrarese",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/carrarese-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/53/9e/3cfc418cd5b3335f7981b5f13b77.jpeg",
+        "sha256": "fb7b58541206d08e99230564736d53f217a552f3551f24e088e51a28b216ba21"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia divisa in diagonale tra azzurro e giallo, con piccoli motivi sulle spalle."
+  },
+  {
+    "team": "Padova",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/padova-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/1f/9c/4596feec98dae2964c23114cb276.jpeg",
+        "sha256": "fffb29907a71d08022ca844434d2c78c203b9c1bd5434e776581b26a03c2518d"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia bianca a righe sottili rosse, con colletto a polo rosso e scudo sul petto."
+  },
+  {
+    "team": "Pescara",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/pescara-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/a8/07/ab909bd8a574eecc74db0fd5e460.jpeg",
+        "sha256": "fcff78c614a775235539c09b6e521cdff7232ce72a786ecb97a805ccdf26a169"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia a strisce verticali bianche e azzurre con girocollo azzurro."
+  },
+  {
+    "team": "Südtirol",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/sudtirol-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/d7/51/5a8065b9f9c27f6877fb3606ae5e.jpeg",
+        "sha256": "77b229dad336d05d65d8ab88b5379a5a80021c1545a1e7148a54febf981ced38"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia bianca con inserti rossi diagonali sul fianco e sulla manica destra."
+  },
+  {
+    "team": "Salernitana",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/us-salernitana-1919-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/c4/c9/ec7ef7ac0b36d29bd8fe04fcdad4.jpeg",
+        "sha256": "0e9120f487f857bec4e6026df6e7592bb74ce1ffde8f15d1fd26082c108ba08f"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia granata con sottili bordi bianchi sul girocollo e sulle maniche."
+  },
+  {
+    "team": "Reggina",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/reggina-1914-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/4a/04/cc2c7e90e43efa0048bba906e754.jpeg",
+        "sha256": "2a43e732f23ccfac213f75d14e58dec22e461d90f6301d3d35439f830a146290"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia amaranto con motivo a esagoni tono su tono e dettagli bianchi sulle spalle."
+  },
+  {
+    "team": "SPAL",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/spal-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/05/27/7dd66a86543632c7c12654d8d731.jpeg",
+        "sha256": "3485097043769c5b80f2edc5552ecf4fa3705216a2c99f7ecd7d2dddd14aca50"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia bianca con strisce verticali azzurre e colletto a polo con bordi a contrasto."
+  },
+  {
+    "team": "Genoa",
+    "kit": "Away",
+    "season": "2026/27",
+    "source": "https://www.ferrarisport.it/prodotto/maglia-away-kombat-genoa-2026-27-kappa/",
+    "photos": [
+      {
+        "url": "https://www.ferrarisport.it/wp-content/uploads/2026/08/3263RWGENA0P-D-scaled-1.webp",
+        "sha256": "7f3a39ee6d545fa1999ce4b302c1d7025e18fc5efd4c2ab4b110c2d2b102ba3e"
+      },
+      {
+        "url": "https://www.ferrarisport.it/wp-content/uploads/2026/08/3263RWGENA0P-B.webp",
+        "sha256": "28a0e58eec5697f8c9772f61d0120e1619b3655231e579db510b51e669e14477"
+      },
+      {
+        "url": "https://www.ferrarisport.it/wp-content/uploads/2026/08/3263RWGENA0P.webp",
+        "sha256": "114716a7ec742de0c16b87e68f218b949965a229f08bda8ee91e5fe202250822"
+      }
+    ],
+    "category": "serie-a",
+    "detail": "Seconda maglia color avorio con scollo a V rossoblù e bordi delle maniche in colori alternati."
+  },
+  {
+    "team": "Chelsea",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/chelsea-maglia-3rd-2026-27-nike-II6651",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/dd/37/fe379a323f9f07f1436257c9b974.jpeg",
+        "sha256": "8a67d154883b9b1cf8c1cb2a629cab33d60839b7547696c67782d234fe99f453"
+      }
+    ],
+    "category": "premier-league",
+    "detail": "Terza maglia bianca a sottili righe verticali rosse, con scollo e bordi delle maniche blu."
+  },
+  {
+    "team": "Ajax",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ajax-maglia-home-2026-27-adidas-JZ4694",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/87/7c/bc875691a3ab4f8bca44d89a5d4b.jpeg",
+        "sha256": "9ba7f8967179ee78c68320ec9307602519cb9418d95df4764c8e38edc844ff61"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia bianca con ampia banda centrale rossa, girocollo bianco e tre stelle sopra lo stemma."
+  },
+  {
+    "team": "Ajax",
+    "kit": "Away",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ajax-maglia-away-2026-27-adidas-JZ4693",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/63/0b/cca8d8b932a407e4931f8d5553b9.jpeg",
+        "sha256": "f6231c4102c6b135db7df130656e9541f30ba349b6e34cce75f1aeb166826072"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Seconda maglia nera a righe orizzontali sottili con scollo a V e dettagli dorati."
+  },
+  {
+    "team": "Ajax",
+    "kit": "Third",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/ajax-maglia-3rd-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/ca/59/94d8159b805daaa721b1eeb8bcda.jpeg",
+        "sha256": "54b972344b99ba44de31a8c6abc642ae011e6fc1851607ce8d0ddfcf1bbb2e8d"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Maglia celeste con sfumature chiare, girocollo blu scuro e bordi delle maniche coordinati."
+  },
+  {
+    "team": "FC Porto",
+    "kit": "Home",
+    "season": "2026/27",
+    "source": "https://calcioitalia.com/it_IT/products/porto-maglia-home-2026-27",
+    "photos": [
+      {
+        "url": "https://calcioitalia.com/media/image/3a/17/80839d941055e0e7b129ba010abd.jpeg",
+        "sha256": "0c6848bf72ce7d8d48c44813afaa46039fdae6cd545e12971b2f9fd309286ec0"
+      }
+    ],
+    "category": "altri-campionati",
+    "detail": "Prima maglia a strisce verticali bianche e blu con scollo a V. Pantaloncini esclusi."
+  }
+]

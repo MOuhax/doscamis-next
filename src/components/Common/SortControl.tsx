@@ -14,17 +14,17 @@ export default function SortControl({ options, value, onChange }: Props) {
 
   return (
     <>
-      <label className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gray-3 bg-white py-2 pl-4 pr-3 text-sm text-ink shadow-1 focus-within:border-electric focus-within:ring-2 focus-within:ring-electric/30 sm:hidden">
-        <span className="text-slate">{copy.sortBy}</span>
-        <span className="font-semibold">{activeLabel}</span>
-        <svg className="h-4 w-4 text-slate" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <label className="relative inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-3 bg-white py-2 pl-4 pr-3 text-sm text-ink shadow-1 focus-within:border-electric focus-within:ring-2 focus-within:ring-electric/30 lg:hidden">
+        <span className="hidden text-slate sm:inline">{copy.sortBy}</span>
+        <span className="truncate font-semibold">{activeLabel}</span>
+        <svg className="h-4 w-4 shrink-0 text-slate" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clipRule="evenodd" />
         </svg>
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-label={copy.sortByAlt}
-          className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+          className="absolute inset-0 w-full cursor-pointer appearance-none opacity-0"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -34,7 +34,7 @@ export default function SortControl({ options, value, onChange }: Props) {
         </select>
       </label>
 
-      <div role="radiogroup" aria-label={copy.sortByAlt} className="hidden items-center gap-2 sm:flex">
+      <div role="radiogroup" aria-label={copy.sortByAlt} className="hidden items-center gap-2 lg:flex">
         <span className="mr-1 text-sm text-slate">{copy.sortByAlt}</span>
         {options.map((option) => {
           const active = option.value === value;

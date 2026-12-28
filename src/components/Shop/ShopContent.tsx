@@ -1,4 +1,6 @@
 "use client";
+import { usePathname } from "next/navigation";
+import { unprefixedPath } from "@/i18n/routes";
 import { useLanguageTransfer } from "@/i18n/transfer";
 import { useCopy, useCatalogue } from "@/i18n/client";
 
@@ -9,16 +11,19 @@ import ClubRail from "@/components/Common/ClubRail";
 import SortControl from "@/components/Common/SortControl";
 import ShopCollections, { type CollectionCard } from "./ShopCollections";
 import ShopFilters, { type FacetKey, type FacetOption } from "./ShopFilters";
-import { getClub, getClubLogo } from "@/utils/clubs";
+import { getFilterTeam } from "@/utils/filterTeams";
 import { KIT_TYPES, getKitType, getSeasonBucket } from "@/utils/productFacets";
 import { formatSeason } from "@/utils/season";
 import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import { defaultCollectionSort, SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { shopCollections } from "@/utils/shopCollections";
 
 type Category = { title: string; slug: string };
 
 type Props = {
   initialProducts: Product[];
-  categories: Category[];
+  categories?: Category[];
+  collectionOrder?: Record<string, number[]>;
 };
 
 const PRODUCTS_PER_LOAD = 12;
@@ -26,16 +31,15 @@ const PRODUCTS_PER_LOAD = 12;
 // Collections lead with what Italian shoppers come for; the rest follow by size
 const COLLECTION_ORDER = [
   "serie-a",
-  "world-cup-2026",
+  "retro",
   "completini-bambino",
   "italia",
-  "retro",
+  "world-cup-2026",
   "nazionali",
   "premier-league",
   "la-liga",
 ];
 const MIN_COLLECTION_SIZE = 3;
-const MAX_CLUBS = 24;
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
@@ -49,16 +53,18 @@ type Filters = {
 
 type FilterKey = keyof Filters;
 
-type Facets = { club: string | null; season: string; kitType: string | null; sizes: string[] };
+type Facets = { collections: string[]; club: string | null; season: string; kitType: string | null; sizes: string[] };
 
-const getPrice = (product: Product) => product.discountedPrice || product.price;
+const getPrice = (product: Product) => product.discountedPrice ?? product.price;
 
-export default function ShopContent({ initialProducts, categories }: Props) {
+export default function ShopContent({ initialProducts, categories, collectionOrder }: Props) {
+  const fixedCollection = !categories;
+  const path = unprefixedPath(usePathname());
   const copy = useCopy();
   const catalogue = useCatalogue();
   const SORT_OPTIONS = [
-    { value: "newest", label: copy.newest, byPrice: false },
     { value: "popular", label: copy.mostPopular, byPrice: false },
+    { value: "newest", label: copy.newest, byPrice: false },
     { value: "price-low", label: copy.priceLowToHigh, byPrice: true },
     { value: "price-high", label: copy.priceHighToLow, byPrice: true },
   ] as const;
@@ -70,7 +76,9 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     kitTypes: [],
     sizes: [],
   });
-  const [sortBy, setSortBy] = useState<string>("newest");
+  const defaultSort = defaultCollectionSort(fixedCollection ? path.split("/").pop() ?? "" : filters.category);
+  const [sortOverride, setSortBy] = useState<string | null>(null);
+  const sortBy = sortOverride ?? defaultSort;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
 
@@ -78,15 +86,16 @@ export default function ShopContent({ initialProducts, categories }: Props) {
   const facetsById = useMemo(
     () =>
       new Map<string, Facets>(
-        initialProducts.map((product) => [
-          product.id,
-          {
-            club: getClub(product.title),
+        initialProducts.map((product) => {
+          const club = getFilterTeam(product.title, product.slug);
+          return [product.id, {
+            collections: shopCollections(product.title, product.slug, product.categorySlug, club),
+            club,
             season: getSeasonBucket(product.title),
             kitType: getKitType(product.title),
             sizes: product.sizes,
-          },
-        ])
+          }];
+        })
       ),
     [initialProducts]
   );
@@ -97,21 +106,27 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       const f = facetsById.get(product.id)!;
       return (
         // Kids products only show in their own collection: adult shoppers link to them from the product page
-        (skip === "category" ||
-          (filters.category ? product.categorySlug === filters.category : product.categorySlug !== KIDS_CATEGORY_SLUG)) &&
+        (fixedCollection || skip === "category" ||
+          (filters.category ? f.collections.includes(filters.category) : product.categorySlug !== KIDS_CATEGORY_SLUG)) &&
         (skip === "club" || !filters.club || f.club === filters.club) &&
         (skip === "seasons" || !filters.seasons.length || filters.seasons.includes(f.season)) &&
         (skip === "kitTypes" || !filters.kitTypes.length || (f.kitType !== null && filters.kitTypes.includes(f.kitType))) &&
         (skip === "sizes" || !filters.sizes.length || f.sizes.some((size) => filters.sizes.includes(size)))
       );
     },
-    [facetsById, filters]
+    [facetsById, filters, fixedCollection]
   );
+
+  const orderedProducts = useMemo(() => {
+    const positions = collectionOrder?.[filters.category];
+    return Array.isArray(positions) ? positions.map(index => initialProducts[index]) : initialProducts;
+  }, [collectionOrder, filters.category, initialProducts]);
 
   const countBy = useCallback(
     (skip: FilterKey, keyOf: (product: Product) => string | string[] | null) => {
       const counts = new Map<string, number>();
-      initialProducts.forEach((product) => {
+      const candidates = skip === "category" ? initialProducts : orderedProducts;
+      candidates.forEach((product) => {
         if (!matches(product, skip)) return;
         const keys = keyOf(product);
         (Array.isArray(keys) ? new Set(keys) : keys ? [keys] : []).forEach((key) =>
@@ -120,7 +135,7 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       });
       return counts;
     },
-    [initialProducts, matches]
+    [initialProducts, orderedProducts, matches]
   );
 
   const collectionSizes = useMemo(() => {
@@ -133,12 +148,14 @@ export default function ShopContent({ initialProducts, categories }: Props) {
 
   // Collection pills in the curated order
   const collections = useMemo<CollectionCard[]>(() => {
-    const counts = countBy("category", (product) => product.categorySlug ?? null);
+    if (!categories) return [];
+    const counts = countBy("category", (product) => facetsById.get(product.id)!.collections);
     const rank = (slug: string) => {
       const index = COLLECTION_ORDER.indexOf(slug);
       return index === -1 ? COLLECTION_ORDER.length : index;
     };
-    return categories
+    const cards = categories
+      .filter(category => category.slug !== SEASON_COLLECTION)
       .map((category) => {
         return {
           slug: category.slug,
@@ -154,15 +171,18 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       )
       .sort((a, b) => rank(a.slug) - rank(b.slug) || b.size - a.size)
       .map(({ size: _size, ...card }) => card);
-  }, [categories, countBy, filters.category, collectionSizes, catalogue]);
+    const count = counts.get(SEASON_COLLECTION) ?? 0;
+    if (count || filters.category === SEASON_COLLECTION) {
+      cards.unshift({ slug: SEASON_COLLECTION, title: copy.seasonCollection, count });
+    }
+    return cards;
+  }, [categories, countBy, filters.category, collectionSizes, catalogue, facetsById, copy.seasonCollection]);
 
   const clubs = useMemo(() => {
     const counts = countBy("club", (product) => facetsById.get(product.id)!.club);
-    return Array.from(counts, ([name, count]) => ({ name, count }))
-      .filter((club) => getClubLogo(club.name) || club.name === filters.club)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, MAX_CLUBS);
-  }, [countBy, facetsById, filters.club]);
+    // First appearance in the sales-ranked grid, independent of catalogue size.
+    return Array.from(counts, ([name, count]) => ({ name, count }));
+  }, [countBy, facetsById]);
   const clubTotal = useMemo(
     () => initialProducts.filter((product) => matches(product, "club")).length,
     [initialProducts, matches]
@@ -191,20 +211,27 @@ export default function ShopContent({ initialProducts, categories }: Props) {
       label: catalogue(type.label),
       count: typeCounts.get(type.value) ?? 0,
     }));
+    const kidsLabels: Record<string, string> = {
+      "16": copy.label1634YEARS, "18": copy.label1845YEARS, "20": copy.label2056YEARS,
+      "22": copy.label2267YEARS, "24": copy.label2478YEARS, "26": copy.label2689YEARS,
+      "28": copy.label281013YEARS,
+    };
     const sizes: FacetOption[] = Array.from(new Set(Array.from(facetsById.values(), (f) => f.sizes).flat()))
       .sort((a, b) => {
+        // Show the numbered sizes and age ranges first for parents.
+        if (kidsLabels[a] || kidsLabels[b]) return Number(!!kidsLabels[b]) - Number(!!kidsLabels[a]) || Number(a) - Number(b);
         const ai = SIZE_ORDER.indexOf(a);
         const bi = SIZE_ORDER.indexOf(b);
         if (ai !== -1 || bi !== -1) return ai === -1 ? 1 : bi === -1 ? -1 : ai - bi;
         return a.localeCompare(b, "it", { numeric: true });
       })
-      .map((value) => ({ value, label: catalogue(value), count: sizeCounts.get(value) ?? 0 }));
+      .map((value) => ({ value, label: kidsLabels[value] ?? catalogue(value), count: sizeCounts.get(value) ?? 0 }));
 
     return [
-      { key: "seasons" as const, title: copy.season, options: seasons },
-      { key: "kitTypes" as const, title: copy.shirtType, options: kitTypes },
       { key: "sizes" as const, title: copy.size, options: sizes },
-    ];
+      { key: "kitTypes" as const, title: copy.shirtType, options: kitTypes },
+      { key: "seasons" as const, title: copy.season, options: seasons },
+    ].filter(facet => facet.options.length > 1);
   }, [countBy, facetsById, catalogue, copy]);
 
   const hasPriceRange = useMemo(
@@ -214,39 +241,80 @@ export default function ShopContent({ initialProducts, categories }: Props) {
   const sortOptions = SORT_OPTIONS.filter((option) => hasPriceRange || !option.byPrice);
 
   const filteredProducts = useMemo(() => {
-    const result = initialProducts.filter((product) => matches(product));
+    const result = orderedProducts.filter((product) => matches(product));
     switch (sortBy) {
       case "price-low":
         return result.sort((a, b) => getPrice(a) - getPrice(b));
       case "price-high":
         return result.sort((a, b) => getPrice(b) - getPrice(a));
-      case "popular":
-        return result.sort((a, b) => b.reviews - a.reviews);
-      default:
+      case "newest":
         return result.sort((a, b) => a.rank - b.rank);
+      default:
+        return result;
     }
-  }, [initialProducts, matches, sortBy]);
+  }, [orderedProducts, matches, sortBy]);
 
-  // Restore ?category=, ?squadra= and ?sort= from shared links. Read in the browser so the
-  // page itself can be cached; this runs before the URL sync below rewrites the query.
+  // Preserve the expanded grid and the tapped shirt's viewport position on
+  // this history entry only. A fresh visit to the same URL starts at the top.
+  const [ready, setReady] = useState(false);
+  const [anchor, setAnchor] = useState<{ id: string; top: number } | null>(null);
+
+  function rememberProduct(event: React.MouseEvent<HTMLDivElement>) {
+    if (!(event.target instanceof Element) || !event.target.closest("a") || event.metaKey || event.ctrlKey) return;
+    const item = event.target.closest<HTMLElement>("article[data-product]");
+    if (!item) return;
+    const listing = {
+      path: location.pathname + location.search, filters, sortBy, visibleCount,
+      anchor: { id: item.dataset.product, top: item.getBoundingClientRect().top },
+    };
+    window.history.replaceState({ ...window.history.state, listing }, "");
+  }
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const category = params.get("category");
+    const params = new URLSearchParams(location.search);
+    const slug = params.get("category");
+    const category = !fixedCollection && (slug === SEASON_COLLECTION || categories?.some(c => c.slug === slug))
+      ? slug : null;
     const sort = params.get("sort");
     const requested = params.get("squadra")?.toLowerCase();
     const club = requested
-      ? Array.from(facetsById.values()).find((f) => f.club?.toLowerCase() === requested)?.club
+      ? Array.from(facetsById.values()).find(f => f.club?.toLowerCase() === requested)?.club
       : undefined;
-    if (category || club) {
-      setFilters((current) => ({ ...current, category: category || current.category, club: club ?? current.club }));
+    const saved = window.history.state?.listing;
+    if (saved?.path === location.pathname + location.search) {
+      setFilters(saved.filters);
+      setSortBy(saved.sortBy);
+      setVisibleCount(saved.visibleCount);
+      setAnchor(saved.anchor);
+    } else {
+      // Next may retain the small scroll offset of a homepage shelf because
+      // the top of the new section is technically visible behind the fixed header.
+      if (!location.hash && window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
+      // A menu link can change only the query on an already mounted grid.
+      // "Tutte le nazionali", for example, should clear the previous country.
+      setFilters({ category: category ?? "", club: club ?? null, seasons: [], kitTypes: [], sizes: [] });
+      setVisibleCount(PRODUCTS_PER_LOAD);
+      const validSort = sort === "popular" || sort === "newest" ||
+        (hasPriceRange && (sort === "price-low" || sort === "price-high"));
+      setSortBy(validSort ? sort : null);
     }
-    if (sort) setSortBy(sort);
-  }, [facetsById]);
+    setReady(true);
+  }, [facetsById, categories, fixedCollection, hasPriceRange]);
 
-  useLanguageTransfer("shop", { filters, sortBy, visibleCount }, draft => {
+  useEffect(() => {
+    if (!anchor) return;
+    const frame = requestAnimationFrame(() => {
+      const item = document.querySelector<HTMLElement>(`article[data-product="${CSS.escape(anchor.id)}"]`);
+      if (item) window.scrollBy({ top: item.getBoundingClientRect().top - anchor.top, behavior: "instant" });
+      setAnchor(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anchor]);
+
+  useLanguageTransfer(fixedCollection ? "collection" : "shop", { filters, sortBy, visibleCount }, draft => {
+    if (!draft.filters) return;
     const { seasons, sizes, kitTypes } = draft.filters;
     if ([seasons, sizes, kitTypes].every(list => Array.isArray(list) && list.every(v => typeof v === "string"))) {
-      // Collection and team are already restored from the URL.
       setFilters(current => ({ ...current, seasons, sizes, kitTypes }));
     }
     if (sortOptions.some(option => option.value === draft.sortBy)) setSortBy(draft.sortBy);
@@ -255,15 +323,16 @@ export default function ShopContent({ initialProducts, categories }: Props) {
     }
   });
 
-  // Keep the URL shareable: collection and club only, the rest is browsing state
   useEffect(() => {
+    if (!ready) return;
     const url = new URL(window.location.href);
     const set = (key: string, value: string | null) =>
       value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
-    set("category", filters.category || null);
+    if (!fixedCollection) set("category", filters.category || null);
     set("squadra", filters.club?.toLowerCase() ?? null);
-    window.history.replaceState(null, "", url);
-  }, [filters.category, filters.club]);
+    set("sort", sortBy === defaultSort ? null : sortBy);
+    if (url.href !== location.href) window.history.replaceState(null, "", url);
+  }, [ready, fixedCollection, filters.category, filters.club, sortBy, defaultSort]);
 
   // Bottom sheet: lock page scroll and close on Escape
   useEffect(() => {
@@ -281,11 +350,15 @@ export default function ShopContent({ initialProducts, categories }: Props) {
   // Visible products: more are revealed by the "Carica altri" button so the footer stays reachable
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
+  const listId = [path, filters.category, sortBy].filter(Boolean).join("/");
 
   const loadMore = () =>
     setVisibleCount((prev) => Math.min(prev + PRODUCTS_PER_LOAD, filteredProducts.length));
 
   const update = (next: Partial<Filters>) => {
+    if (next.category !== undefined && defaultCollectionSort(next.category) !== defaultSort && !fixedCollection) {
+      setSortBy(null);
+    }
     setFilters((current) => ({ ...current, ...next }));
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
@@ -325,29 +398,28 @@ export default function ShopContent({ initialProducts, categories }: Props) {
 
   return (
     <div>
-      <section aria-label={copy.collections} className="mb-4 sm:mb-6">
+      {!fixedCollection && <section aria-label={copy.collections} className="mb-1 sm:mb-4">
         <ShopCollections
           collections={collections}
           total={collectionTotal}
           selected={filters.category}
           onChange={(category) => update({ category })}
         />
-      </section>
+      </section>}
 
-      {clubs.length > 0 && (
-        <section aria-label={copy.teams} className="mb-4 lg:mb-8">
+      {clubs.length > 1 && (
+        <section aria-label={copy.teams} className="lg:mb-6">
           <ClubRail
             clubs={clubs}
             total={clubTotal}
             selected={filters.club}
             onChange={(club) => update({ club })}
-            wrapOnDesktop={false}
           />
         </section>
       )}
 
       {/* Phones: filter + sort bar that stays under the header */}
-      <div className="sticky top-24 z-30 -mx-4 mb-4 flex items-center gap-3 border-b border-gray-3 bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
+      <div className="sticky top-24 z-30 -mx-4 mb-3 flex items-center gap-2 border-b border-gray-3 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
@@ -363,8 +435,10 @@ export default function ShopContent({ initialProducts, categories }: Props) {
             </span>
           )}
         </button>
-        <div className="ml-auto" />
-        <SortControl options={sortOptions} value={sortBy} onChange={handleSortChange} />
+        <span aria-live="polite" className="mx-auto hidden whitespace-nowrap text-xs text-slate min-[360px]:inline">
+          <span className={panelFilterCount || sortBy.startsWith("price") ? "hidden min-[450px]:inline" : ""}>{countLabel}</span>
+        </span>
+        <div className="ml-auto min-w-0"><SortControl options={sortOptions} value={sortBy} onChange={handleSortChange} /></div>
       </div>
 
       <div className="flex gap-10">
@@ -416,9 +490,9 @@ export default function ShopContent({ initialProducts, categories }: Props) {
             <>
               {/* Keeps the outline H1 > H2 > H3: product cards use H3 titles */}
               <h2 className="sr-only">{copy.products}</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-                {visibleProducts.map((product) => (
-                  <ProductItem key={product.id} item={product} />
+              <div onClickCapture={rememberProduct} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                {visibleProducts.map((product, index) => (
+                  <ProductItem key={product.id} item={product} listing={{ id: listId, index }} priority={index < 2} />
                 ))}
               </div>
 

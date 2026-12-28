@@ -41,7 +41,7 @@ export default function CookieConsent() {
       role="dialog"
       aria-live="polite"
       aria-label={copy.cookiePolicy}
-      className="fixed inset-x-0 bottom-0 z-[99999] px-3 pb-3 sm:px-6 sm:pb-5"
+      className="fixed inset-x-0 bottom-0 z-[9998] px-3 pb-3 sm:px-6 sm:pb-5"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 border border-gray-3 bg-white px-4 py-4 shadow-3 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
         <p className="flex-1 text-xs leading-5 text-slate sm:text-[13px]">

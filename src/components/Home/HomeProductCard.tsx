@@ -1,7 +1,11 @@
-import { productCard } from "@/lib/productCard";
+import type { ProductCard } from "@/lib/productCard";
 import ProductItem from "@/components/Common/ProductItem";
-import type { Product } from "@/types/product";
 
-export default function HomeProductCard({ product }: { product: Product }) {
-  return <ProductItem item={productCard(product)} />;
+export default function HomeProductCard({ product, shelf, index, priority }: {
+  product: ProductCard;
+  shelf: string;
+  index: number;
+  priority: boolean;
+}) {
+  return <ProductItem item={product} listing={{ id: "home-" + shelf, index }} priority={priority} />;
 }

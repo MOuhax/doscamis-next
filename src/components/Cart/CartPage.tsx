@@ -3,6 +3,7 @@ import { Link as StoreLink, usePrice, useCopy, useCatalogue } from "@/i18n/clien
 
 import Image from "next/image";
 import Link from "next/link";
+import CartOffer from "./CartOffer";
 import { useCart } from "@/hooks/useCart";
 import type { CartItem } from "@/redux/features/cart-slice";
 import { getPatchAddonTotal, getPromotionDiscount, getShirtSubtotal } from "@/lib/commerce";
@@ -192,6 +193,7 @@ export default function CartPage() {
           <>
             <div className="grid gap-8 xl:grid-cols-[minmax(0,2.05fr)_minmax(370px,1fr)] xl:gap-10">
               <section aria-labelledby="cart-items-heading">
+                <CartOffer items={items} className="mb-6 rounded-xl border border-gray-3 p-4 sm:p-5" />
                 <h1 id="cart-items-heading" className="sr-only">{copy.cart}</h1>
                 <div className="hidden grid-cols-[minmax(310px,1.65fr)_0.55fr_0.72fr_0.65fr] border-b border-gray-3 pb-3.5 lg:grid">
                   <span className="text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">{copy.product}</span>

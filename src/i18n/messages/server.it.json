@@ -1,4 +1,22 @@
 {
+  "homeCollections": {
+    "popular": "Le più amate",
+    "stagione-2027": "Nuovi arrivi 26/27",
+    "serie-a": "Serie A",
+    "retro": "Maglie retro",
+    "completini-bambino": "Completi bambino",
+    "special-edition": "Special edition",
+    "la-liga": "La Liga",
+    "nazionali": "Nazionali",
+    "completi-corti": "Completi uomo",
+    "set-training-kit": "Kit allenamento",
+    "giacche": "Giacche"
+  },
+  "mixTeams": "Anche di squadre diverse",
+  "freeShirt": "maglia gratis",
+  "freeShirts": "maglie gratis",
+  "chooseShirts": "Scegli le maglie",
+  "seeAllShirts": "Tutte le maglie",
   "signInRegister": "Accedi / Registrati",
   "wishlistAlt": "Lista Desideri",
   "shop": "Negozio",

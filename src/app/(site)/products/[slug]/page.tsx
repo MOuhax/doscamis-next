@@ -1,23 +1,18 @@
 import { cache } from "react";
 import { optionalCatalogueRead, readCatalogue } from "@/lib/readCatalogue";
-import { productCard } from "@/lib/productCard";
 import { languages } from "@/i18n/routes";
 import { englishTitle, productDescription } from "@/i18n/catalogue";
-import { messages } from "@/i18n/messages";
-import ProductItem from "@/components/Common/ProductItem";
 import ProductDetails, {
   ProductDetailsData,
 } from "@/components/ProductDetails/ProductDetails";
 import ProductSchema from "@/components/SEO/ProductSchema";
 import {
-  getCounterpart,
   getProductBySlug,
-  getRelatedProducts,
+  getBundleProducts,
 } from "@/get-api-data/product";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/lib/constants";
-import { isKidsProduct } from "@/utils/kids";
 import { getProductSeoDescription, getProductSeoTitle } from "@/lib/productSeo";
 
 // Share the same read and retry budget between metadata and the page.
@@ -94,20 +89,16 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug, locale: language } = await params;
   const locale = language === "en" ? "en" : "it";
-  const copy = messages[locale];
   const product = await loadProduct(slug);
 
   if (!product?.id || product.price === undefined) {
     notFound();
   }
 
-  const [relatedProducts, counterpart] = await Promise.all([
-    optionalCatalogueRead(
-      getRelatedProducts(product.category?.title || "", product.tags, product.id, product.title, isKidsProduct(product)),
-      []
-    ),
-    optionalCatalogueRead(getCounterpart(product), null),
-  ]);
+  const bundleProducts = await optionalCatalogueRead(
+    getBundleProducts(product.title, product.slug, product.category?.slug),
+    []
+  );
 
   const productData: ProductDetailsData = {
     id: product.id,
@@ -137,30 +128,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
     <>
       <ProductSchema product={productData} siteUrl={locale === "en" ? SITE_URL + "/en" : SITE_URL} locale={locale} />
       <ProductDetails
-        // Switching adult/kids is a new product: start with its own size, photos and price
         key={product.id}
         product={productData}
-        counterpart={counterpart}
+        bundleProducts={bundleProducts}
         patchUpsellEnabled={process.env.NEXT_PUBLIC_PATCH_UPSELL_ENABLED !== "false"}
       />
-
-      {relatedProducts.length > 0 && (
-        <section className="bg-white py-14 lg:py-20">
-          <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
-            <div className="mb-9">
-              
-              <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
-                {copy.relatedProducts}
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-              {relatedProducts.slice(0, 4).map((item) => (
-                <ProductItem key={item.id} item={productCard(item)} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

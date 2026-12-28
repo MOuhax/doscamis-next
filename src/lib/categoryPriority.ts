@@ -1,5 +1,4 @@
-// Products pinned to the top of a category page, in this order. Everything else follows newest
-// season first. Ranked by team from WooCommerce kids sales (Mar 2025 - Sep 2026):
+// Homepage tie-breakers for shirts imported at the same time. Ranked by team from WooCommerce kids sales (Mar 2025 - Sep 2026):
 // Juventus, Milan, Inter, Barcelona, Roma, Real Madrid, Napoli, Italia, PSG, Brasile.
 export const CATEGORY_PRIORITY_SLUGS: Record<string, string[]> = {
   "completini-bambino": [
@@ -11,7 +10,7 @@ export const CATEGORY_PRIORITY_SLUGS: Record<string, string[]> = {
     "psg-completino-bambino-home-2026-27",
     "brasile-completino-bambino-home-2026-27",
     "italia-completino-bambino-away-2026-27",
-    // Top teams with no 26/27 kids kit yet: latest home kit
+    // Earlier home kits
     "25-26-kit-bambino-barcelona-home",
     "kit-bambini-25-26-roma-home",
     "real-madrid-completino-bambino-home-2025-26",

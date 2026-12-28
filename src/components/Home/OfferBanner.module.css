@@ -1,0 +1,43 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 62% 190% at 100% -55%, #258fc8 0%, transparent 65%),
+    radial-gradient(ellipse 54% 200% at 0% 135%, #17649b 0%, transparent 65%),
+    linear-gradient(115deg, #102c50, #07152c 48%, #0b2444);
+}
+
+/* Angled sleeve stripes frame the type without adding a banner image download. */
+.banner::before,
+.banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 40%;
+  height: 16px;
+  transform: rotate(-48deg);
+  background: repeating-linear-gradient(#87e6ff45 0 2px, transparent 2px 6px);
+}
+
+.banner::before {
+  top: 0;
+  left: -16%;
+}
+
+.banner::after {
+  bottom: 0;
+  right: -16%;
+}
+
+.offer {
+  position: relative;
+}
+
+.offer + .offer::before {
+  content: "";
+  position: absolute;
+  inset: 4% auto 4% 0;
+  width: 1px;
+  transform: skewX(-10deg);
+  background: linear-gradient(transparent, #89dbffb3 30% 70%, transparent);
+}

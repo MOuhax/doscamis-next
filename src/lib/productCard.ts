@@ -1,3 +1,5 @@
+import { isKidsProduct, KIDS_CATEGORY_SLUG } from "../utils/kids";
+import { sortNewestFirst } from "./shopOrder";
 import type { Product } from "@/types/product";
 
 type CardSource = Pick<
@@ -34,3 +36,30 @@ export type ShopProduct = ProductCard & {
   sizes: string[];
   rank: number;
 };
+
+type ListingSource = CardSource & {
+  createdAt: Date;
+  category?: { slug: string } | null;
+};
+
+// Match the size choices in ProductDetails. Older kids imports have placeholder
+// sizes in their variants. Youth shirts in league categories use their own sizes.
+function listingSizes(product: ListingSource): string[] {
+  if (product.category?.slug === KIDS_CATEGORY_SLUG || product.category?.slug === "kids") {
+    return ["16", "18", "20", "22", "24", "26", "28"];
+  }
+  const sizes = product.productVariants.map(v => v.size).filter(size => size && size.toLowerCase() !== "default");
+  return sizes.length ? [...new Set(sizes)] : ["S", "M", "L", "XL", "XXL"];
+}
+
+// The input is already in popularity order. Send only the secondary sort
+// position, never the order counts or the underlying sales scores.
+export function shopCards(products: ListingSource[]): ShopProduct[] {
+  const newest = new Map(sortNewestFirst(products).map((product, index) => [product.id, index]));
+  return products.map(product => ({
+    ...productCard(product),
+    categorySlug: isKidsProduct(product) ? KIDS_CATEGORY_SLUG : product.category?.slug ?? null,
+    rank: newest.get(product.id)!,
+    sizes: listingSizes(product),
+  }));
+}

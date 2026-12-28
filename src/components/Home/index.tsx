@@ -4,7 +4,9 @@ import { englishTitle } from "@/i18n/catalogue";
 import Image from "next/image";
 import { Link } from "@/i18n/client";
 import HomeProductCard from "./HomeProductCard";
-import OfferCountdown from "./OfferCountdown";
+import HomeSearch from "./HomeSearch";
+import OfferBanner from "./OfferBanner";
+import { SEASON_COLLECTION } from "@/utils/seasonCollection";
 
 const reviewScreenshots = [
   "/home/2tskits review screenshot01.webp",
@@ -22,62 +24,69 @@ export default async function Home({ locale = "it" }: { locale?: Locale }) {
     { src: "/home/2tskitsofficial client02.webp", alt: copy.shopSecurely },
     { src: "/home/2tskitsofficial client03.png", alt: copy.fastDelivery },
   ];
-  const collections = await getHomepageCollections();
-  const firstCollections = collections.slice(0, 5);
-  const lastCollections = collections.slice(5);
+  const { clubs, collections } = await getHomepageCollections();
+  // Keep the original poster after the kids' kits, even when new arrivals are empty.
+  const special = collections.findIndex(collection => collection.slug === "special-edition");
+  const split = special < 0 ? Math.min(5, collections.length) : special;
+  const firstCollections = collections.slice(0, split);
+  const [featuredCollection, ...lastCollections] = collections.slice(split);
+  const shortcuts = [
+    ["serie-a", "Serie A"], ["retro", "Retro"], ["completini-bambino", copy.kids],
+    [SEASON_COLLECTION, copy.seasonCollection], ["nazionali", copy.homeCollections.nazionali],
+  ];
 
   return (
-    <main className="bg-white pt-[70px] font-product text-[#000]">
-      <section className="mx-auto w-full max-w-[1080px]">
-        <Link href="/shop" aria-label={copy.christmasSpecial3For25For37For4AndAFreeT}>
-          <Image
-            src={locale === "it" ? "/home/2tskits saldi invernali.jpg" : "/home/2tskits winter sale en.jpg"}
-            alt={copy.christmasSpecial3For25For37For4AndAFreeT}
-            width={1122}
-            height={1402}
-            priority
-            fetchPriority="high"
-            // Capped at 1080px wide, so phones get a phone-sized file instead of the 3840px one
-            sizes="(max-width: 1080px) 100vw, 1080px"
-            className="h-auto w-full"
-          />
-        </Link>
-        <Link
-          href="/shop"
-          className="block bg-[#0f1f39] px-4 py-3 text-center text-[13px] font-bold uppercase leading-snug tracking-[0.06em] text-white sm:text-[15px]"
-        >
-          {copy.shirtsFrom} <span className="text-[#73d5fc]">{copy.offerPrice}</span>{" "}
-          <s className="font-semibold text-white/50">{copy.regularPrice}</s>
-          <span className="block text-[11px] font-semibold text-white/80 sm:inline sm:text-[13px]">
-            <span className="hidden sm:inline"> · </span>
-            {copy.get7ForThePriceOf4AtJust} <span className="text-[#73d5fc]">{copy.offerPricePerShirt}</span>
-          </span>
-        </Link>
-        <h1 className="px-4 pt-5 text-center text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]">
-          {copy.homeHeading}
-        </h1>
-      </section>
-
-      <OfferCountdown />
-
-      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-8 xl:px-6">
-        {firstCollections.map((collection) => (
-          <ProductCollection locale={locale} key={collection.title} collection={collection} />
+    <main className="bg-white pt-[70px] font-product text-ink">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-6 sm:px-8 xl:px-6">
+        <h1 className="sr-only">{copy.homeHeading}</h1>
+        <OfferBanner locale={locale} />
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
+          <HomeSearch />
+          <nav
+            aria-label={copy.shirtsByTeam}
+            className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:justify-between sm:px-0 lg:flex-1"
+          >
+            {clubs.map(club => (
+              <Link key={club.slug} href={`/squadre/${club.slug}`} prefetch={false}
+                className="group flex w-[60px] shrink-0 snap-start flex-col items-center gap-1.5 py-0.5 text-center text-[11px] font-semibold leading-tight">
+                <span className="grid h-12 w-12 place-items-center rounded-full border border-[#e3e7ec] transition-colors group-hover:border-ink">
+                  <Image unoptimized src={club.logo} width={34} height={34} className="h-[34px] w-[34px] object-contain" alt="" />
+                </span>
+                <span className="whitespace-nowrap">{locale === "en" ? englishTitle(club.name) : club.name}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <nav aria-label={copy.collections} className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-3 text-[13px] font-semibold [scrollbar-width:none] sm:mx-0 sm:px-0 lg:justify-center lg:py-4">
+          {shortcuts.map(([slug, name]) => (
+            <Link key={slug} href={`/categories/${slug}`} prefetch={false}
+              className="shrink-0 snap-start rounded-full bg-[#f2f4f7] px-4 py-2.5 transition-colors hover:bg-gray-3">
+              {name}
+            </Link>
+          ))}
+          <Link href="/shop" className="shrink-0 rounded-full bg-ink px-4 py-2.5 text-white">{copy.seeAllShirts} →</Link>
+        </nav>
+        {firstCollections.map((collection, index) => (
+          <ProductCollection locale={locale} key={collection.slug} collection={collection} first={index === 0} />
         ))}
       </div>
 
-      {locale === "it" && (
-        <CampaignBanner
-          src="/home/2tskits official banner.png"
-          alt={copy.sale3For2}
-          width={1536}
-          height={500}
-        />
-      )}
-
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 xl:px-6">
-        {lastCollections.slice(0, 2).map((collection) => (
-          <ProductCollection locale={locale} key={collection.title} collection={collection} />
+      <div className="mx-auto w-full max-w-7xl px-4 pb-6 sm:px-8 xl:px-6">
+        <div className={featuredCollection ? "md:grid md:grid-cols-[42%_1fr] md:items-center md:gap-6 lg:gap-10" : ""}>
+          <Link href="/shop" className="mx-auto block w-full max-w-[30rem] overflow-hidden rounded-xl">
+            <Image
+              src={locale === "it" ? "/home/2tskits saldi invernali.jpg" : "/home/2tskits winter sale en.jpg"}
+              alt={`${copy.christmasSpecial3For25For37For4} · ${copy.freeKeyringFeaturingYourTeam}`}
+              width={1122}
+              height={1402}
+              sizes="(max-width: 512px) calc(100vw - 32px), (max-width: 767px) 480px, (max-width: 1199px) 40vw, 480px"
+              className="h-auto w-full"
+            />
+          </Link>
+          {featuredCollection && <ProductCollection collection={featuredCollection} locale={locale} besidePoster />}
+        </div>
+        {lastCollections.slice(0, 1).map(collection => (
+          <ProductCollection locale={locale} key={collection.slug} collection={collection} />
         ))}
       </div>
 
@@ -91,8 +100,8 @@ export default async function Home({ locale = "it" }: { locale?: Locale }) {
       )}
 
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 xl:px-6">
-        {lastCollections.slice(2).map((collection) => (
-          <ProductCollection locale={locale} key={collection.title} collection={collection} />
+        {lastCollections.slice(1).map((collection) => (
+          <ProductCollection locale={locale} key={collection.slug} collection={collection} />
         ))}
       </div>
 
@@ -165,44 +174,35 @@ export default async function Home({ locale = "it" }: { locale?: Locale }) {
   );
 }
 
-type Collection = Awaited<ReturnType<typeof getHomepageCollections>>[number];
+type Collection = Awaited<ReturnType<typeof getHomepageCollections>>["collections"][number];
 
-function ProductCollection({ collection, locale = "it" }: { collection: Collection } & { locale?: Locale }) {
+function ProductCollection({ collection, locale, first = false, besidePoster = false }: {
+  collection: Collection;
+  locale: Locale;
+  first?: boolean;
+  besidePoster?: boolean;
+}) {
   const copy = messages[locale];
-  const title = locale === "en" ? englishTitle(collection.title) : collection.title;
+  const title = copy.homeCollections[collection.slug];
+  const more = collection.slug === SEASON_COLLECTION ? copy.seasonCollection : copy.viewAll;
+  const href = collection.slug === "popular" ? "/shop" : `/categories/${collection.slug}`;
   return (
-    <section
-      className="border-b border-[#e5e7eb] py-8 font-product last:border-b-0"
-      aria-labelledby={`collection-${collection.slug}`}
-    >
-      {/* Section header with lines */}
-      <div className="mb-6 flex items-center gap-4">
-        <div className="h-px flex-1 bg-[#e5e7eb]" />
-        <h2
-          id={`collection-${collection.slug}`}
-          className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#000]"
-        >
-          {title}
-        </h2>
-        <div className="h-px flex-1 bg-[#e5e7eb]" />
+    <section className={besidePoster ? "min-w-0 pt-4 sm:pt-8 md:pt-0" : "pt-4 sm:pt-8"} aria-labelledby={`collection-${collection.slug}`}>
+      <div className="mb-2 flex items-center justify-between gap-2 sm:mb-4">
+        <h2 id={`collection-${collection.slug}`} className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+        <Link href={href} aria-label={`${title} · ${more}`} className="py-2 text-xs font-semibold hover:underline sm:text-sm">
+          {more} <span aria-hidden="true">→</span>
+        </Link>
       </div>
       <div
-        className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
+        className={`-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 ${besidePoster ? "" : "lg:grid-cols-6"}`}
         aria-label={`${title} ${copy.productsAlt}`}
       >
-        {collection.products.map((product) => (
-          <div key={product.id} className="w-[44%] shrink-0 snap-start sm:w-auto">
-            <HomeProductCard product={product} />
+        {collection.products.map((product, index) => (
+          <div key={product.id} className="w-[45%] shrink-0 snap-start sm:w-auto">
+            <HomeProductCard product={product} shelf={collection.slug} index={index} priority={first && index < 2} />
           </div>
         ))}
-      </div>
-      <div className="mt-6 flex justify-center">
-        <Link
-          href={`/categories/${collection.slug}`}
-          className="rounded bg-[#000] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#dc2626]"
-        >
-          {copy.viewAll}
-        </Link>
       </div>
     </section>
   );
@@ -228,7 +228,6 @@ function CampaignBanner({
           width={width}
           height={height}
           // Below the fold: load on scroll, resized and converted by next/image
-          // (the 3x2 banner is an 800 KB PNG otherwise)
           sizes="(max-width: 1536px) 100vw, 1536px"
           className="h-auto w-full"
         />

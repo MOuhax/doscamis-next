@@ -34,6 +34,9 @@ const Breadcrumb = ({
   // Campaign pages and the homepage place their hero directly below the header.
   if (pathname === "/" || pathname === "/europe") return null;
 
+  // Each product page renders a link to its collection in place of the supplier slug.
+  if (!items && /^\/products\/[^/]+\/?$/.test(pathname)) return <div className="pt-[70px]" />;
+
   // If no items are provided, generate them from the current path
   const breadcrumbItems =
     items || generateBreadcrumbsFromPath(pathname, homeLabel, homeHref);

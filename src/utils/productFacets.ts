@@ -1,4 +1,4 @@
-import { getSeason } from "./season";
+import { getShirtSeason } from "./season";
 
 // Shop facets derived from product titles; titles are consistent where tags are not.
 
@@ -19,6 +19,6 @@ export const getKitType = (title: string) => {
 const OLDEST_LISTED_SEASON = 2024;
 
 export const getSeasonBucket = (title: string) => {
-  const season = getSeason(title);
+  const season = getShirtSeason(title);
   return season >= OLDEST_LISTED_SEASON ? String(season) : "older";
 };
