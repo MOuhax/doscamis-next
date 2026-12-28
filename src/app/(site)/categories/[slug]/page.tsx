@@ -12,7 +12,6 @@ import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
 import { SITE_URL } from "@/lib/constants";
 import { rankCollection } from "@/lib/merchandising";
-import { sortNewestFirst } from "@/lib/shopOrder";
 import { getDemand } from "@/get-api-data/sales";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
 import { getTeams } from "@/lib/teams";
@@ -212,10 +211,8 @@ export default async function CategoryPage({ params }: Props) {
   // Hidden products drop out of the grid and schema but keep their plain link below
   const listedProducts = rankCollection(products.filter(isListed), await getDemand());
 
-  // The grid keeps a popularity order available for explicit shopper choices.
-  // Its initial order, structured data and complete product list must agree.
-  const defaultProducts = slug === SEASON_COLLECTION ? sortNewestFirst(listedProducts) : listedProducts;
-  const schemaProducts = defaultProducts.map((p) => ({
+  // Structured data follows the grid's initial popularity order.
+  const schemaProducts = listedProducts.map((p) => ({
     id: p.id,
     title: p.title,
     slug: p.slug,
@@ -244,7 +241,7 @@ export default async function CategoryPage({ params }: Props) {
 
           {seo.intro && <p className="mt-6 max-w-3xl text-sm leading-6 text-slate sm:text-base">{seo.intro}</p>}
 
-          <ProductLinks locale={locale} products={slug === SEASON_COLLECTION ? defaultProducts : products} />
+          <ProductLinks locale={locale} products={slug === SEASON_COLLECTION ? listedProducts : products} />
 
           {teams.length > 1 && <TeamLinks locale={locale} title={copy.shirtsByTeam} teams={teams} />}
         </div>

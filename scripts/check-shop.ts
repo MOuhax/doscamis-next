@@ -8,7 +8,7 @@ import { sortNewestFirst } from "../src/lib/shopOrder";
 import { getFilterTeam, getTeamIcon } from "../src/utils/filterTeams";
 import { getSeasonBucket } from "../src/utils/productFacets";
 import { getCurrentSeason } from "../src/utils/season";
-import { defaultCollectionSort, isSeasonShirt, SEASON_COLLECTION } from "../src/utils/seasonCollection";
+import { isSeasonShirt, SEASON_COLLECTION } from "../src/utils/seasonCollection";
 import { shopCollections } from "../src/utils/shopCollections";
 import { getMenuData, getHelpMenu } from "../src/components/Header/menuData";
 import { clientMessages } from "../src/i18n/messages";
@@ -40,8 +40,6 @@ for (const copy of Object.values(clientMessages)) {
 }
 assert.deepEqual(getHelpMenu(clientMessages.it, "it").submenu.map(item => item.path), ["/faq", "/contact", "/blog"]);
 assert.deepEqual(getHelpMenu(clientMessages.en, "en").submenu.map(item => item.path), ["/faq", "/contact"]);
-assert.equal(defaultCollectionSort(SEASON_COLLECTION), "newest");
-assert.equal(defaultCollectionSort("serie-a"), "popular");
 assert.deepEqual(shopCollections("Italia Home 1994", "italia-retro", "retro"), ["retro", "nazionali", "italia"]);
 assert.deepEqual(shopCollections("Brasile Home 2026", "brasile", "world-cup-2026"), ["world-cup-2026", "nazionali"]);
 assert.deepEqual(shopCollections("Italia Bambino", "italia-kids", "completini-bambino"), ["completini-bambino"]);
@@ -107,6 +105,16 @@ const unavailable = shirt("Milan Home 26/27", "milan-home", 0, 0);
 const youth = shirt("Roma Youth Home 26/27", "roma-youth");
 const goalkeeper = shirt("Napoli Maglia Portiere 26/27", "napoli-gk");
 const historyOnly = buildDemand([]);
+const romaTraining = shirt("AS Roma Maglia Allenamento 2026/27", "roma-training", 0);
+const romaHome = shirt("AS Roma Home 26/27", "roma-home", 60);
+assert.deepEqual(byDemand([romaTraining, romaHome], historyOnly, 2026), [romaHome, romaTraining]);
+assert.deepEqual(newReleases([romaTraining], historyOnly, now), []);
+const vicenza = ["Home", "Away", "Third", "Fourth", "Christmas"]
+  .map((kit, i) => shirt(`L.R. Vicenza Maglia ${kit} 2026/27`, "vicenza-" + kit, 5 - i));
+assert.deepEqual(rankCollection([...vicenza].reverse(), historyOnly, now), vicenza);
+const [vicenzaHome, , vicenzaThird] = vicenza;
+assert.equal(byDemand(vicenza, buildDemand([{ ...vicenzaThird, units: 1, recent: 0 }]), 2026)[0], vicenzaThird);
+assert.equal(byDemand(vicenza, historyOnly, 2026)[0], vicenzaHome);
 const orders = buildDemand([
   { ...inter, units: 5, recent: 4 },
   { ...juve, units: 3, recent: 0 },

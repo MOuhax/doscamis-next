@@ -3,7 +3,6 @@ import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { getDemand } from "./sales";
 import { bundlePicks, byDemand, designKey, menuClubs } from "@/lib/merchandising";
-import { sortNewestFirst } from "@/lib/shopOrder";
 import { productCard, shopCards } from "@/lib/productCard";
 import { getClub, getClubSlug, getClubLogo } from "@/utils/clubs";
 import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
@@ -508,7 +507,9 @@ export const getHomepageCollections = unstable_cache(async () => {
   }
   const sections = [
     row("popular", byDemand(adults, demand)),
-    row(SEASON_COLLECTION, sortNewestFirst(adults.filter(item => isSeasonShirt(item.title, item.category?.slug)))),
+    // Drop the shirts shown above before ranking, so this row still opens with one per club.
+    row(SEASON_COLLECTION, byDemand(adults.filter(item =>
+      isSeasonShirt(item.title, item.category?.slug) && !seen.has(designKey(item))), demand)),
     ...homeCategories.map(slug => {
       const items = slug === KIDS_CATEGORY_SLUG
         ? candidates.filter(isKidsProduct)
@@ -537,4 +538,4 @@ export const getHomepageCollections = unstable_cache(async () => {
     slug, products: ids.flatMap(id => cards.get(id) ?? []),
   })).filter(section => section.products.length);
   return { clubs, collections };
-}, ["homepage-sales-v2"], { tags: ["products", "categories"], revalidate: 300 });
+}, ["homepage-sales-v3"], { tags: ["products", "categories"], revalidate: 300 });

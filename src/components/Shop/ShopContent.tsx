@@ -15,7 +15,7 @@ import { getFilterTeam } from "@/utils/filterTeams";
 import { KIT_TYPES, getKitType, getSeasonBucket } from "@/utils/productFacets";
 import { formatSeason } from "@/utils/season";
 import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
-import { defaultCollectionSort, SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { SEASON_COLLECTION } from "@/utils/seasonCollection";
 import { shopCollections } from "@/utils/shopCollections";
 
 type Category = { title: string; slug: string };
@@ -76,9 +76,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     kitTypes: [],
     sizes: [],
   });
-  const defaultSort = defaultCollectionSort(fixedCollection ? path.split("/").pop() ?? "" : filters.category);
-  const [sortOverride, setSortBy] = useState<string | null>(null);
-  const sortBy = sortOverride ?? defaultSort;
+  const [sortBy, setSortBy] = useState("popular");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
 
@@ -296,7 +294,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
       setVisibleCount(PRODUCTS_PER_LOAD);
       const validSort = sort === "popular" || sort === "newest" ||
         (hasPriceRange && (sort === "price-low" || sort === "price-high"));
-      setSortBy(validSort ? sort : null);
+      setSortBy(validSort ? sort : "popular");
     }
     setReady(true);
   }, [facetsById, categories, fixedCollection, hasPriceRange]);
@@ -330,9 +328,9 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
       value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
     if (!fixedCollection) set("category", filters.category || null);
     set("squadra", filters.club?.toLowerCase() ?? null);
-    set("sort", sortBy === defaultSort ? null : sortBy);
+    set("sort", sortBy === "popular" ? null : sortBy);
     if (url.href !== location.href) window.history.replaceState(null, "", url);
-  }, [ready, fixedCollection, filters.category, filters.club, sortBy, defaultSort]);
+  }, [ready, fixedCollection, filters.category, filters.club, sortBy]);
 
   // Bottom sheet: lock page scroll and close on Escape
   useEffect(() => {
@@ -356,9 +354,6 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     setVisibleCount((prev) => Math.min(prev + PRODUCTS_PER_LOAD, filteredProducts.length));
 
   const update = (next: Partial<Filters>) => {
-    if (next.category !== undefined && defaultCollectionSort(next.category) !== defaultSort && !fixedCollection) {
-      setSortBy(null);
-    }
     setFilters((current) => ({ ...current, ...next }));
     setVisibleCount(PRODUCTS_PER_LOAD);
   };

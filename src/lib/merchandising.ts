@@ -61,7 +61,14 @@ export function designKey(item: Pick<Candidate, "title" | "slug" | "category">) 
   return (isKidsProduct(item) ? "kids:" : "adult:") + (getPairKey(item.title) ?? item.slug);
 }
 
-const alternate = /\b(crop|long sleeves?|manic(?:a|he) lung(?:a|he)|portiere|goalkeeper|gk|training|pre.match)\b/i;
+const alternate = /\b(crop|long sleeves?|manic(?:a|he) lung(?:a|he)|portiere|goalkeeper|gk|training|allenamento|pre.match)\b/i;
+
+// Home, Away, Third, Fourth, then special editions and everything else.
+function kitOrder(title: string) {
+  if (/\b(fourth|quarta)\b/i.test(title)) return 3;
+  const index = ["home", "away", "third"].indexOf(getKitType(title) ?? "");
+  return index < 0 ? 4 : index;
+}
 
 export function byDemand<T extends Candidate>(items: T[], demand: Demand, season = getCurrentSeason()) {
   const retroOnly = items.every(item => item.category?.slug === "retro");
@@ -79,10 +86,12 @@ export function byDemand<T extends Candidate>(items: T[], demand: Demand, season
       + (team ? teamScore(team, demand, isKidsProduct(item)) : 0)
       + (current ? 4 + 0.3 * Math.log1p(history.kits[team + "/" + kit] ?? 0) : 0)
       - (alternate.test(item.title) ? 4 : 0);
-    return { item, score, team, sold: recent > 0 || historical > 0 };
+    return { item, score, team, kitOrder: current ? kitOrder(item.title) : 0, sold: recent > 0 || historical > 0 };
   }).sort((a, b) =>
     Number(b.item.quantity > 0) - Number(a.item.quantity > 0) ||
-    b.score - a.score || b.item.createdAt.getTime() - a.item.createdAt.getTime()
+    // Without sales to separate them, a club's current kits read Home to Third
+    // instead of following the importer's insertion order.
+    b.score - a.score || a.kitOrder - b.kitOrder || b.item.createdAt.getTime() - a.item.createdAt.getTime()
   );
 
   // Give shoppers a choice of clubs in the first six slots. Never promote
