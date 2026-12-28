@@ -193,19 +193,14 @@ export async function removeProductFromAlgolia(productId: string) {
   return { configured: true } as const;
 }
 
-/** Replaces the index with the current public catalog and applies search settings. */
-export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
+/** Applies the search settings and synonyms below, leaving the product records alone. */
+export async function applyAlgoliaSettings(locale: Locale = "it") {
   const index = getAlgoliaIndex(locale);
   if (!index) {
     throw new Error(
       "Algolia is not configured. Set NEXT_PUBLIC_ALGOLIA_PROJECT_ID, ALGOLIA_WRITE_API_KEY, and NEXT_PUBLIC_ALGOLIA_INDEX.",
     );
   }
-
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    select: searchProductSelect,
-  });
 
   await index.setSettings({
     searchableAttributes: [
@@ -233,13 +228,35 @@ export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
     minWordSizefor1Typo: 5,
     // "2014" is not a misspelt "2024"
     allowTyposOnNumericTokens: false,
-    // "maglia juve 2015'" shows the closest shirts instead of an empty page
-    removeWordsIfNoResults: "allOptional",
-  });
+    // "acr mssaina" drops its last word instead of showing an empty page. Not "allOptional":
+    // that matches any single word, so "xyzabc maglia" returned the whole catalogue
+    removeWordsIfNoResults: "lastWords",
+    // "maglia del milan" means "maglia milan"; the store is searched in both languages
+    queryLanguages: ["it", "en"],
+    ignorePlurals: true,
+    removeStopWords: true,
+  }).wait();
 
   await index.saveSynonyms(productSearchSynonyms, {
     replaceExistingSynonyms: true,
+  }).wait();
+}
+
+/** Replaces the index with the current public catalog and applies search settings. */
+export async function rebuildAlgoliaProductIndex(locale: Locale = "it") {
+  const index = getAlgoliaIndex(locale);
+  if (!index) {
+    throw new Error(
+      "Algolia is not configured. Set NEXT_PUBLIC_ALGOLIA_PROJECT_ID, ALGOLIA_WRITE_API_KEY, and NEXT_PUBLIC_ALGOLIA_INDEX.",
+    );
+  }
+
+  const products = await prisma.product.findMany({
+    where: { isActive: true },
+    select: searchProductSelect,
   });
+
+  await applyAlgoliaSettings(locale);
 
   // Built in a temporary index and swapped in, so shoppers never search an empty catalogue
   await index.replaceAllObjects(products.map(product => localisedRecord(product, locale)), { safe: true });
