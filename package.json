@@ -1,5 +1,5 @@
 {
-  "name": "2tskitsfootball",
+  "name": "doscamis",
   "version": "1.4.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,6 @@
     "start": "next start",
     "lint": "next lint",
     "import-demo-data": "node scripts/import-demo-data.js",
-    "db:push": "prisma db push --config prisma/prisma.config.ts",
     "db:studio": "prisma studio --config prisma/prisma.config.ts",
     "import:woo": "npx ts-node --transpile-only scripts/import-woocommerce.ts",
     "seed:serie-a": "npx ts-node --transpile-only scripts/seed-serie-a-2026-27.ts",
