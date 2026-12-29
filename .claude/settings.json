@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(//Users/mooumha/Desktop/Vs code/2tskits-next/2tskits-cozy/**)",
+      "Write(//Users/mooumha/Desktop/Vs code/2tskits-next/2tskits-cozy/**)",
+      "Edit(prisma/schema.prisma)",
+      "Write(prisma/schema.prisma)",
+      "Bash(npx prisma db push:*)",
+      "Bash(prisma db push:*)",
+      "Bash(npx prisma migrate:*)",
+      "Bash(prisma migrate:*)",
+      "Bash(npx prisma db execute:*)",
+      "Bash(prisma db execute:*)",
+      "Bash(npx prisma studio:*)",
+      "Bash(npm run db:studio:*)",
+      "Bash(git push upstream:*)",
+      "Bash(vercel:*)",
+      "Bash(npx vercel:*)"
+    ]
+  }
+}
