@@ -6,8 +6,8 @@ import AccountPage from "@/components/Account/AccountPage";
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL + "/my-account", languages: languages(SITE_URL + "/my-account") },
-  title: "Il Mio Account",
-  description: "Accedi o crea il tuo account 2TSKits.",
+  title: "Mi cuenta",
+  description: "Inicia sesión o crea tu cuenta de DosCamis.",
 };
 
 export default function Page() {

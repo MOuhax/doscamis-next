@@ -1,9 +1,12 @@
 "use client";
+import { useLocale } from "use-intl";
+import { navigationLabels } from "@/i18n/navigation";
 import { Link, useCopy } from "@/i18n/client";
 
 import { useEffect, useState } from "react";
 import {
   CONSENT_EVENT,
+  OPEN_CONSENT_EVENT,
   getConsentStatus,
   setConsentStatus,
   type ConsentStatus,
@@ -11,6 +14,7 @@ import {
 
 export default function CookieConsent() {
   const copy = useCopy();
+  const labels = navigationLabels(useLocale());
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -25,8 +29,13 @@ export default function CookieConsent() {
       const detail = (e as CustomEvent<ConsentStatus>).detail;
       if (detail === "accepted" || detail === "rejected") setVisible(false);
     };
+    const open = () => setVisible(true);
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
     window.addEventListener(CONSENT_EVENT, onChange);
-    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+    return () => {
+      window.removeEventListener(OPEN_CONSENT_EVENT, open);
+      window.removeEventListener(CONSENT_EVENT, onChange);
+    };
   }, []);
 
   if (!visible) return null;
@@ -50,7 +59,7 @@ export default function CookieConsent() {
             href="/privacy-policy"
             className="font-semibold text-charcoal underline underline-offset-2 hover:text-coral-dark"
           >
-            Privacy Policy
+            {labels["privacy-policy"]}
           </Link>
         </p>
         <div className="flex shrink-0 items-center gap-2">
@@ -64,7 +73,7 @@ export default function CookieConsent() {
           <button
             type="button"
             onClick={() => choose("accepted")}
-            className="inline-flex flex-1 items-center justify-center bg-coral px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-coral-dark sm:flex-none"
+            className="inline-flex flex-1 items-center justify-center border border-charcoal px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:flex-none"
           >
             {copy.accept}
           </button>

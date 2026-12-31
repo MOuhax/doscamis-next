@@ -1,3 +1,5 @@
+import { hasMarketingConsent } from "./consent";
+
 /**
  * Sale-origin attribution (first-touch, 30-day persistence).
  * Captures utm_* / click IDs / referrer once, stores in localStorage + cookie,
@@ -103,7 +105,7 @@ function persist(data: Attribution) {
 }
 
 export function captureAttribution(): Attribution {
-  if (typeof window === "undefined") return { source: "direct" };
+  if (typeof window === "undefined" || !hasMarketingConsent()) return { source: "direct" };
   const params = new URLSearchParams(window.location.search);
   const utmSource = params.get("utm_source");
   const utmMedium = params.get("utm_medium");
@@ -140,6 +142,6 @@ export function captureAttribution(): Attribution {
 }
 
 export function getAttribution(): Attribution {
-  if (typeof window === "undefined") return { source: "direct" };
+  if (typeof window === "undefined" || !hasMarketingConsent()) return { source: "direct" };
   return readStored() ?? captureAttribution();
 }

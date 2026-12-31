@@ -2,32 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllBlogPosts, type BlogPost } from "@/lib/blog";
-import { SITE_URL } from "@/lib/constants";
+import { SITE_LOGO_URL, SITE_URL } from "@/lib/constants";
+
+const title = "Blog de camisetas de fútbol | DosCamis";
+const description =
+  "Guías de tallas, novedades de la Serie A y del Mundial 2026, comparativas y consejos para elegir tu camiseta de fútbol.";
 
 export const metadata: Metadata = {
-  title: "Blog | Guide e News Maglie Calcio | 2TSKits",
-  description:
-    "Guide complete, news e consigli sulle maglie da calcio. Scopri le ultime novità Serie A, Mondiali 2026, confronti e guide all'acquisto.",
+  title,
+  description,
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: "Blog | Guide e News Maglie Calcio | 2TSKits",
-    description:
-      "Tutto quello che devi sapere sulle maglie da calcio: guide, news, confronti e consigli.",
+    title,
+    description,
     url: `${SITE_URL}/blog`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 
 const categoryLabels: Record<BlogPost["category"], string> = {
-  guide: "Guide",
-  news: "News",
-  team: "Squadre",
-  comparison: "Confronti",
-  seasonal: "Stagione",
+  guide: "Guías",
+  news: "Novedades",
+  team: "Equipos",
+  comparison: "Comparativas",
+  seasonal: "Temporada",
 };
 
 const categoryColors: Record<BlogPost["category"], string> = {
@@ -39,7 +41,7 @@ const categoryColors: Record<BlogPost["category"], string> = {
 };
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("it-IT", {
+  return new Date(dateString).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -54,19 +56,21 @@ export default function BlogPage() {
   const blogListSchema = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: "2TSKits Blog",
-    description: "Guide, news e consigli sulle maglie da calcio",
+    inLanguage: "es-ES",
+    name: "Blog de DosCamis",
+    description: "Guías, novedades y consejos sobre camisetas de fútbol",
     url: `${SITE_URL}/blog`,
     publisher: {
       "@type": "Organization",
-      name: "2TSKits",
+      name: "DosCamis",
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/2tskits-logo.avif`,
+        url: SITE_LOGO_URL,
       },
     },
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",
+      inLanguage: "es-ES",
       headline: post.title,
       description: post.description,
       url: `${SITE_URL}/blog/${post.slug}`,
@@ -90,11 +94,10 @@ export default function BlogPage() {
               Blog
             </p>
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Guide e News Maglie Calcio
+              Guías y novedades sobre camisetas de fútbol
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-slate">
-              Tutto quello che devi sapere sulle maglie da calcio: guide alle taglie,
-              novità Serie A, confronti e consigli per l'acquisto.
+              Consulta las guías de tallas, descubre las novedades de la Serie A y compara modelos para elegir tu próxima camiseta.
             </p>
           </header>
 
@@ -133,7 +136,7 @@ export default function BlogPage() {
                     </h2>
                     <p className="mb-4 text-slate">{featuredPost.description}</p>
                     <div className="flex items-center gap-4 text-sm text-gray-500">
-                      <span>{featuredPost.readingTime} min di lettura</span>
+                      <span>{featuredPost.readingTime} min de lectura</span>
                     </div>
                   </div>
                 </div>
@@ -144,7 +147,7 @@ export default function BlogPage() {
           {/* Other Posts Grid */}
           <section>
             <h2 className="mb-8 font-display text-2xl font-bold text-ink">
-              Altri Articoli
+              Más artículos
             </h2>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {otherPosts.map((post) => (
@@ -182,7 +185,7 @@ export default function BlogPage() {
                         {post.description}
                       </p>
                       <span className="text-xs text-gray-500">
-                        {post.readingTime} min di lettura
+                        {post.readingTime} min de lectura
                       </span>
                     </div>
                   </Link>
@@ -194,17 +197,16 @@ export default function BlogPage() {
           {/* CTA Section */}
           <section className="mt-16 rounded-lg bg-gradient-to-r from-charcoal to-ink p-8 text-center text-white sm:p-12">
             <h2 className="mb-4 font-display text-2xl font-bold sm:text-3xl">
-              Pronto a Trovare la Tua Maglia?
+              ¿Ya sabes qué camiseta quieres?
             </h2>
             <p className="mx-auto mb-6 max-w-xl text-gray-300">
-              Sfoglia la nostra collezione di oltre 1000 maglie da calcio.
-              Spedizione gratuita in Italia.
+              Explora nuestra colección de más de 1000 camisetas de fútbol.
             </p>
             <Link
               href="/shop"
               className="inline-flex items-center justify-center bg-coral px-8 py-4 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-coral-dark"
             >
-              Vai allo Shop
+              Ir a la tienda
             </Link>
           </section>
         </div>

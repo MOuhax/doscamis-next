@@ -10,7 +10,7 @@ type Props = {
 // Plain links to every product in the collection. The grid above renders 12 products and
 // loads the rest on scroll, which search engines never trigger, so without this list most
 // product pages would only be reachable through the sitemap.
-export default function ProductLinks({ products, locale = "it" }: Props & { locale?: Locale }) {
+export default function ProductLinks({ products, locale = "es" }: Props & { locale?: Locale }) {
   const copy = messages[locale];
   if (products.length <= 12) return null;
 

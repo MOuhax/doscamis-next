@@ -3,11 +3,11 @@ import { getShirtSeason } from "./season";
 // Shop facets derived from product titles; titles are consistent where tags are not.
 
 export const KIT_TYPES = [
-  { value: "home", label: "Home", pattern: /\bhome\b|\bcasa\b/ },
-  { value: "away", label: "Away", pattern: /\baway\b|\btrasferta\b/ },
-  { value: "third", label: "Third", pattern: /\bthird\b|\bterza\b|\bfourth\b|\bquarta\b/ },
-  { value: "goalkeeper", label: "Portiere", pattern: /\bgoalkeeper\b|\bportiere\b|\bgk\b/ },
-  { value: "training", label: "Allenamento", pattern: /\btraining\b|\ballenamento\b|\bpre[- ]?match\b|\btracksuit\b|\btuta\b/ },
+  { value: "home", label: "Home", pattern: /\bprimera equipación|\bhome\b|\bcasa\b/ },
+  { value: "away", label: "Away", pattern: /\bsegunda equipación|\baway\b|\btrasferta\b/ },
+  { value: "third", label: "Third", pattern: /\b(?:tercera|cuarta) equipación|\bthird\b|\bterza\b|\bfourth\b|\bquarta\b/ },
+  { value: "goalkeeper", label: "Portiere", pattern: /\bportero\b|\bgoalkeeper\b|\bportiere\b|\bgk\b/ },
+  { value: "training", label: "Allenamento", pattern: /\b(?:chándal|entrenamiento|calentamiento)\b|\btraining\b|\ballenamento\b|\bpre[- ]?match\b|\btracksuit\b|\btuta\b/ },
 ] as const;
 
 export const getKitType = (title: string) => {

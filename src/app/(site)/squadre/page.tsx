@@ -9,25 +9,25 @@ import { getTeams } from "@/lib/teams";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Maglie da Calcio per Squadra | 2TSKits",
+  title: "Camisetas de fútbol por equipo | DosCamis",
   description:
-    "Maglie da calcio per squadra: Inter, Juventus, Milan, Napoli, Roma, Barcellona, Real Madrid e molte altre. Spedizione gratuita in Italia.",
+    "Busca camisetas de fútbol por equipo. Encuentra las del Real Madrid, el Barcelona, el Atlético de Madrid y muchos más. Envío y personalización gratis.",
   alternates: {
     canonical: `${SITE_URL}/squadre`,
     languages: languages(`${SITE_URL}/squadre`),
   },
   openGraph: {
-    title: "Maglie da Calcio per Squadra | 2TSKits",
-    description: "Trova la maglia della tua squadra del cuore su 2TSKits.",
+    title: "Camisetas de fútbol por equipo | DosCamis",
+    description: "Encuentra la camiseta de tu equipo favorito en DosCamis. Envío y personalización gratis.",
     url: `${SITE_URL}/squadre`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 
 export default async function TeamsPage({ params }: { params: Promise<{ locale?: string }> }) {
-  const locale = (await params).locale === "en" ? "en" : "it";
+  const locale = (await params).locale === "en" ? "en" : "es";
   const copy = messages[locale];
   const teams = (await getTeams()).map((team) => ({ ...team, count: team.productIds.length }));
 

@@ -3,14 +3,15 @@
  * Production-ready implementation with client + server-side tracking
  */
 
+import { hasMarketingConsent } from "@/lib/consent";
 import { captureEvent } from "@/lib/posthog";
 import { trackTikTokEvent } from "@/lib/tiktok-pixel";
 
-// Pixel ID is public (it ships in page source), so fall back to the real ID
-// if the env var is missing at build time — otherwise tracking silently dies.
-export const META_PIXEL_ID =
-  process.env.NEXT_PUBLIC_META_PIXEL_ID || "1592344279336019";
-const PIXEL_ID = META_PIXEL_ID;
+const PIXEL_ID = process.env.NEXT_PUBLIC_DOSCAMIS_META_PIXEL_ID;
+
+export function canTrackMeta() {
+  return Boolean(PIXEL_ID && hasMarketingConsent());
+}
 
 // TypeScript declarations for fbq
 declare global {
@@ -76,7 +77,7 @@ const EXTERNAL_ID_COOKIE = "_2ts_eid";
  * end up with the same values — which is what Meta matches on.
  */
 export function ensureMetaCookies(): void {
-  if (typeof window === "undefined") return;
+  if (!canTrackMeta()) return;
   const now = Date.now();
 
   if (!readCookie("_fbp")) {
@@ -107,6 +108,7 @@ export function getMetaCookies(): {
   fbp?: string;
   external_id?: string;
 } {
+  if (!canTrackMeta()) return {};
   return {
     fbc: readCookie("_fbc"),
     fbp: readCookie("_fbp"),
@@ -116,7 +118,7 @@ export function getMetaCookies(): {
 
 // Check if pixel is loaded
 function isPixelReady(): boolean {
-  return typeof window !== "undefined" && typeof window.fbq === "function";
+  return canTrackMeta() && typeof window !== "undefined" && typeof window.fbq === "function";
 }
 
 /**
@@ -125,7 +127,7 @@ function isPixelReady(): boolean {
  * instead of being dropped while the script loads. Idempotent.
  */
 export function loadPixel(): void {
-  if (typeof window === "undefined" || !PIXEL_ID) return;
+  if (!PIXEL_ID || !canTrackMeta()) return;
   if (typeof window.fbq === "function") return;
 
   ensureMetaCookies();
@@ -198,6 +200,7 @@ export async function sendServerEvent(
   eventId: string,
   customData?: Record<string, unknown>
 ): Promise<void> {
+  if (!canTrackMeta()) return;
   try {
     ensureMetaCookies();
     const { fbc, fbp, external_id } = getMetaCookies();
@@ -230,6 +233,7 @@ export function trackEvent(
   eventName: "ViewContent" | "AddToCart",
   params: ViewContentParams | AddToCartParams
 ): void {
+  if (!hasMarketingConsent()) return;
   const eventId = generateEventId();
 
   sendEvent(eventName, params, eventId);

@@ -1,3 +1,4 @@
+import { catalogueSource } from "../i18n/catalogueSource";
 import { getPatchBySlug, type ProductPatch } from "@/lib/patches";
 
 type SuggestionRule = {
@@ -44,7 +45,7 @@ const SUGGESTION_RULES: SuggestionRule[] = [
     slugs: ["bundesliga-23-24", "champions-league-foundation", "respect", "uefa-supercup"],
   },
   {
-    keywords: ["mondiali", "world cup", "nazionale", "italia", "argentina", "brasile", "francia", "germania", "spagna", "portogallo", "inghilterra"],
+    keywords: ["mundial", "portugal", "mondiali", "world cup", "nazionale", "italia", "argentina", "brasile", "francia", "germania", "spagna", "portogallo", "inghilterra"],
     slugs: ["patch-world-cup-2026", "fifa", "mexico-vs-canada"],
   },
 ];
@@ -56,7 +57,7 @@ function matches(haystack: string, keyword: string) {
 }
 
 export function getSuggestedPatches(productTitle: string, categoryTitle?: string | null): ProductPatch[] {
-  const haystack = `${productTitle} ${categoryTitle ?? ""}`.toLowerCase();
+  const haystack = `${productTitle} ${catalogueSource(productTitle)} ${catalogueSource(categoryTitle ?? "")}`.toLowerCase();
   const rule = SUGGESTION_RULES.find(({ keywords }) => keywords.some((keyword) => matches(haystack, keyword)));
   const slugs = rule?.slugs ?? DEFAULT_SLUGS;
   return slugs.map(getPatchBySlug).filter((patch): patch is ProductPatch => Boolean(patch));

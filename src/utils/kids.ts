@@ -1,3 +1,4 @@
+import { catalogueSource } from "../i18n/catalogueSource";
 import { getShirtSeason } from "./season";
 
 // Adult and kids versions of a shirt are separate products (different price, photos and sizes).
@@ -8,7 +9,7 @@ export const KIDS_CATEGORY_SLUG = "completini-bambino";
 
 type Titled = { title: string; category?: { slug: string } | null };
 
-const KIDS_TITLE = /\b(bambin[oi]|kid['’]?s|youth)\b/i;
+const KIDS_TITLE = /\b(infantil|bambin[oi]|kid['’]?s|youth)\b/i;
 
 export const isKidsProduct = ({ title, category }: Titled) =>
   category?.slug === KIDS_CATEGORY_SLUG || category?.slug === "kids" || KIDS_TITLE.test(title);
@@ -39,13 +40,14 @@ const ALIASES: [RegExp, string][] = [
   [/\bquarta\b/g, "fourth"],
   [/\b(goalkeeper|gk)\b/g, "portiere"],
   // Descriptive words that don't change which shirt it is
-  [/\b(maglia|kit|calcio|completin[oi]|bambin[oi]|kids?|youth|jersey|shirt|uomo|mens?|mondiali|coppa del mondo|by (joma|macron|mizuno|new balance|adidas|puma|nike))\b/g, " "],
+  [/\b(maglia|kit|calcio|completin[oi]|infantil|bambin[oi]|kids?|youth|jersey|shirt|uomo|mens?|mondiali|coppa del mondo|by (joma|macron|mizuno|new balance|adidas|puma|nike))\b/g, " "],
 ];
 
 const KITS = ["home", "away", "third", "fourth", "portiere"];
 
 /** Identifies one shirt across its adult and kids versions; null when the title is too vague to pair. */
 export function getPairKey(title: string): string | null {
+  title = catalogueSource(title);
   let text = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]s\b/g, "s");
 
   const season = getShirtSeason(title);

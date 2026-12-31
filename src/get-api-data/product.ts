@@ -2,11 +2,13 @@ import { prisma } from "@/lib/prismaDB";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { getDemand } from "./sales";
-import { bundlePicks, byDemand, designKey, menuClubs } from "@/lib/merchandising";
+import { bundlePicks, byDemand, designKey, menuClubs, rankCollection } from "@/lib/merchandising";
 import { productCard, shopCards } from "@/lib/productCard";
-import { getClub, getClubSlug, getClubLogo } from "@/utils/clubs";
+import { getClub, getClubSlug } from "@/utils/clubs";
 import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
-import { isSeasonShirt, SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { SEASON_COLLECTION } from "@/utils/seasonCollection";
+import { shopCollections, SPANISH_COLLECTION_ORDER, SPAIN_COLLECTION, SPAIN_TEAM, spainPriority } from "@/utils/shopCollections";
+import { getFilterTeam, getTeamIcon } from "@/utils/filterTeams";
 import { CATEGORY_PRIORITY_SLUGS, pinPriority } from "@/lib/categoryPriority";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 
@@ -474,7 +476,7 @@ const homeCategories = [
 
 // Rank lightweight candidates first, then fetch images and prices only for
 // the cards we actually display. Never serialize order data to the browser.
-export const getHomepageCollections = unstable_cache(async () => {
+export const getHomepageCollections = unstable_cache(async (spanish = true) => {
   const [demand, candidates] = await Promise.all([
     getDemand(),
     prisma.product.findMany({
@@ -488,35 +490,49 @@ export const getHomepageCollections = unstable_cache(async () => {
   ]);
 
   const adults = candidates.filter(item => !isKidsProduct(item));
-  const clubs = menuClubs(adults.flatMap(item => getClub(item.title) ?? []), demand)
-    .slice(0, 10)
-    .map(name => ({ name, slug: getClubSlug(name)!, logo: getClubLogo(name)! }));
+  const names = menuClubs(adults.flatMap(item => getClub(item.title) ?? []), demand);
+  if (spanish) {
+    if (candidates.some(p => getFilterTeam(p.title, p.slug) === SPAIN_TEAM)) names.push(SPAIN_TEAM);
+    names.sort((a, b) => spainPriority(a) - spainPriority(b));
+  }
+  const clubs = names.slice(0, spanish ? 8 : 10).map(name => ({
+    name,
+    href: name === SPAIN_TEAM ? `/categories/${SPAIN_COLLECTION}` : `/squadre/${getClubSlug(name)}`,
+    logo: getTeamIcon(name)!,
+  }));
 
-  // Don't repeat a design in the first two rows or in its league below.
+  const groups = new Map<string, typeof candidates>();
+  for (const item of candidates) {
+    for (const slug of shopCollections(item.title, item.slug, item.category?.slug)) {
+      if (!groups.has(slug)) groups.set(slug, []);
+      groups.get(slug)!.push(item);
+    }
+  }
+  // Reserve each design only once across the visible shelves.
   const seen = new Set<string>();
-  function row(slug: typeof homeCategories[number] | typeof SEASON_COLLECTION | "popular", items: typeof candidates) {
+  const now = Date.now();
+  const order = spanish ? SPANISH_COLLECTION_ORDER : homeCategories;
+  const sections = (["popular", SEASON_COLLECTION, ...order] as const).map(slug => {
+    const group = slug === "popular" ? adults : groups.get(slug) ?? [];
+    const available = group.filter(p => !seen.has(designKey(p)));
+    const ranked = spanish ? rankCollection(available, demand, now, true)
+      : byDemand(pinPriority(available, CATEGORY_PRIORITY_SLUGS[slug]), demand);
     const ids: string[] = [];
-    for (const item of items) {
+    const featuredTeams = new Set<string>();
+    for (const item of ranked) {
       const key = designKey(item);
       if (seen.has(key)) continue;
+      if (spanish && (slug === SEASON_COLLECTION || slug === "nazionali")) {
+        const team = getFilterTeam(item.title, item.slug);
+        if (team && featuredTeams.has(team)) continue;
+        if (team) featuredTeams.add(team);
+      }
       seen.add(key);
       ids.push(item.id);
       if (ids.length === 6) break;
     }
     return { slug, ids };
-  }
-  const sections = [
-    row("popular", byDemand(adults, demand)),
-    // Drop the shirts shown above before ranking, so this row still opens with one per club.
-    row(SEASON_COLLECTION, byDemand(adults.filter(item =>
-      isSeasonShirt(item.title, item.category?.slug) && !seen.has(designKey(item))), demand)),
-    ...homeCategories.map(slug => {
-      const items = slug === KIDS_CATEGORY_SLUG
-        ? candidates.filter(isKidsProduct)
-        : adults.filter(item => item.category?.slug === slug);
-      return row(slug, byDemand(pinPriority(items, CATEGORY_PRIORITY_SLUGS[slug]), demand));
-    }),
-  ].filter(section => section.ids.length);
+  }).filter(section => section.ids.length);
 
   const products = await prisma.product.findMany({
     where: { id: { in: sections.flatMap(section => section.ids) }, isActive: true, quantity: { gt: 0 },
@@ -538,4 +554,4 @@ export const getHomepageCollections = unstable_cache(async () => {
     slug, products: ids.flatMap(id => cards.get(id) ?? []),
   })).filter(section => section.products.length);
   return { clubs, collections };
-}, ["homepage-sales-v3"], { tags: ["products", "categories"], revalidate: 300 });
+}, ["homepage-doscamis-v4"], { tags: ["products", "categories"], revalidate: 300 });

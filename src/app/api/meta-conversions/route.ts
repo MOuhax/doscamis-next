@@ -1,10 +1,10 @@
+import { CONSENT_KEY } from "@/lib/consent";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { PIXEL_ID } from "@/lib/meta-pixel";
 
-const PIXEL_ID = META_PIXEL_ID;
-const ACCESS_TOKEN = process.env.META_CONVERSIONS_API_TOKEN;
-const API_VERSION = "v21.0"; // Latest stable version
+const ACCESS_TOKEN = process.env.DOSCAMIS_META_CONVERSIONS_API_TOKEN;
+const API_VERSION = "v25.0";
 
 type ConversionEvent = {
   event_name: string;
@@ -23,12 +23,13 @@ type ConversionEvent = {
 };
 
 export async function POST(request: NextRequest) {
+  if (request.cookies.get(CONSENT_KEY)?.value !== "accepted" ||
+      request.headers.get("origin") !== request.nextUrl.origin) {
+    return new NextResponse(null, { status: 403 });
+  }
   // Validate configuration
   if (!PIXEL_ID || !ACCESS_TOKEN) {
-    return NextResponse.json(
-      { error: "Meta Pixel not configured" },
-      { status: 500 }
-    );
+    return new NextResponse(null, { status: 204 });
   }
 
   try {
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
     let { fbc } = body;
 
     // Validate required fields
-    if (!event_name || !event_id) {
+    if (!["PageView", "ViewContent", "AddToCart", "Lead"].includes(event_name) || !event_id) {
       return NextResponse.json(
         { error: "Missing required fields: event_name, event_id" },
         { status: 400 }
@@ -97,6 +98,7 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           data: [eventData],
           access_token: ACCESS_TOKEN,
+          ...(process.env.DOSCAMIS_META_TEST_EVENT_CODE && { test_event_code: process.env.DOSCAMIS_META_TEST_EVENT_CODE }),
         }),
       }
     );
@@ -106,7 +108,7 @@ export async function POST(request: NextRequest) {
     if (!response.ok) {
       console.error("[Meta CAPI] Error:", result);
       return NextResponse.json(
-        { error: "Failed to send event", details: result },
+        { error: "Failed to send event" },
         { status: response.status }
       );
     }

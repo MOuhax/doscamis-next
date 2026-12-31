@@ -1,6 +1,13 @@
 import Storefront from "../Storefront";
-export { generateMetadata } from "../Document";
+import type { Metadata } from "next";
+import { icons } from "../Document";
 
-export default function ItalianLayout({ children }: { children: React.ReactNode }) {
-  return <Storefront locale="it">{children}</Storefront>;
+export const metadata: Metadata = {
+  title: "DosCamis | Camisetas de fútbol",
+  description: "Descubre camisetas de fútbol de clubes y selecciones, equipaciones infantiles y modelos retro en DosCamis.",
+  icons,
+};
+
+export default function SpanishLayout({ children }: { children: React.ReactNode }) {
+  return <Storefront locale="es">{children}</Storefront>;
 }

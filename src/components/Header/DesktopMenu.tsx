@@ -48,7 +48,7 @@ export default function DesktopMenu({ menuData, teams, help }: Props) {
       }}
       onPointerLeave={() => { if (!pinned.current) close(); }}
     >
-      <ul className="flex items-center justify-center gap-x-4 whitespace-nowrap text-[13px] font-semibold">
+      <ul className="flex items-center justify-center gap-x-2 whitespace-nowrap text-xs min-[1440px]:gap-x-4 min-[1440px]:text-[13px] font-semibold">
         {[...menuData, help].map(item => {
           if ("path" in item) return (
             <li key={item.path} onPointerEnter={close} onFocus={close}>

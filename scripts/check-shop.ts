@@ -6,13 +6,44 @@ import { buildDemand, byDemand, menuClubs, newReleases, rankCollection, shopColl
 import { shopCards } from "../src/lib/productCard";
 import { sortNewestFirst } from "../src/lib/shopOrder";
 import { getFilterTeam, getTeamIcon } from "../src/utils/filterTeams";
-import { getSeasonBucket } from "../src/utils/productFacets";
+import { getKitType, getSeasonBucket } from "../src/utils/productFacets";
+import { isKidsProduct } from "../src/utils/kids";
 import { getCurrentSeason } from "../src/utils/season";
 import { isSeasonShirt, SEASON_COLLECTION } from "../src/utils/seasonCollection";
 import { shopCollections } from "../src/utils/shopCollections";
 import { getMenuData, getHelpMenu } from "../src/components/Header/menuData";
 import { clientMessages } from "../src/i18n/messages";
+import { languages, localPath, localeCodes, unprefixedPath } from "../src/i18n/routes";
+import { englishTitle, spanishTitle } from "../src/i18n/catalogue";
 import release from "./catalogue/2026-12.json";
+
+assert.deepEqual(localeCodes, ["es", "en"]);
+for (const path of ["/", "/shop", "/faq#pagamenti", "/categories/nazionali?squadra=spagna", "/products/example", "/europe", "/order-received", "/checkout"]) {
+  const english = path === "/" ? "/en" : "/en" + path;
+  assert.equal(localPath(path, "es"), path);
+  assert.equal(localPath(path, "en"), english);
+  assert.equal(unprefixedPath(english), path);
+}
+const base = "https://example.org";
+assert.deepEqual(languages(base + "/shop"), {
+  es: base + "/shop", en: base + "/en/shop", "x-default": base + "/shop",
+});
+assert.equal(localPath("/api/example", "en"), "/api/example");
+assert.equal(spanishTitle("Barcellona"), "Barcelona");
+assert.equal(spanishTitle("MAGLIA SEVILLA FC TERZA 2025/26"), "Camiseta del Sevilla FC 2025/26 · Tercera equipación");
+assert.equal(spanishTitle("Home"), "Primera equipación");
+assert.equal(spanishTitle("ROSSO"), "Rojo");
+
+const spanishShirt = "Camiseta del Nápoles 2026/27 · Primera equipación";
+const spanishKids = "Primera equipación infantil de España 2026/27";
+assert.equal(spanishTitle(spanishShirt), spanishShirt);
+assert.equal(englishTitle(spanishShirt), englishTitle("Napoli Home 26/27"));
+assert.equal(getFilterTeam(spanishShirt), "Napoli");
+assert.equal(getFilterTeam(spanishKids), "Spagna");
+assert(isKidsProduct({ title: spanishKids }));
+assert.equal(getKitType(spanishKids), "home");
+assert.equal(getKitType("Camiseta del Barcelona · Segunda equipación"), "away");
+assert.equal(getKitType("Camiseta de portero del Barcelona"), "goalkeeper");
 
 const products = [
   { title: "Old season added today 2025/26", createdAt: new Date(4) },
@@ -29,21 +60,32 @@ assert.equal(getCurrentSeason(new Date(2027, 6, 1)), 2027);
 assert.equal(getSeasonBucket("Italia Home 2026"), "2026");
 assert.equal(getSeasonBucket("Palermo 125° Anniversario 2025/26"), "2025");
 
-for (const copy of Object.values(clientMessages)) {
-  const menu = getMenuData(copy);
+for (const locale of ["es", "en"] as const) {
+  const menu = getMenuData(clientMessages[locale], locale);
+  assert.equal(menu[0].title, locale === "es" ? "Tienda" : "Shop");
   assert.deepEqual(menu.flatMap(item => "path" in item ? [item.path] : []),
-    ["/shop", `/categories/${SEASON_COLLECTION}`, "/categories/serie-a", "/categories/retro", "/categories/completini-bambino"]);
-  assert.match(menu[1].title, /2027/);
+    ["/shop", `/categories/${SEASON_COLLECTION}`, ...(locale === "es"
+      ? ["/categories/la-liga", "/categories/espana", "/categories/completini-bambino", "/categories/retro"]
+      : ["/categories/serie-a", "/categories/retro", "/categories/completini-bambino"])]);
+  assert.match(menu[1].title, locale === "es" ? /2026\/27/ : /2027/);
   const sublinks = menu.flatMap(item => "submenu" in item ? item.submenu.map(link => link.path) : []);
+  assert(sublinks.includes(locale === "es" ? "/categories/serie-a" : "/categories/la-liga"));
+  const national = menu.find(item => "group" in item && item.group === "national");
+  assert(national && "submenu" in national);
+  assert.equal(national.submenu[0].path, locale === "es" ? "/categories/espana" : "/categories/italia");
   assert(sublinks.includes("/categories/world-cup-2026"));
   assert(sublinks.includes("/categories/2tskits-x-corteiz"));
 }
-assert.deepEqual(getHelpMenu(clientMessages.it, "it").submenu.map(item => item.path), ["/faq", "/contact", "/blog"]);
+assert.deepEqual(getHelpMenu(clientMessages.es, "es").submenu.map(item => item.path), ["/faq", "/contact", "/blog"]);
 assert.deepEqual(getHelpMenu(clientMessages.en, "en").submenu.map(item => item.path), ["/faq", "/contact"]);
 assert.deepEqual(shopCollections("Italia Home 1994", "italia-retro", "retro"), ["retro", "nazionali", "italia"]);
 assert.deepEqual(shopCollections("Brasile Home 2026", "brasile", "world-cup-2026"), ["world-cup-2026", "nazionali"]);
 assert.deepEqual(shopCollections("Italia Bambino", "italia-kids", "completini-bambino"), ["completini-bambino"]);
 assert(!shopCollections("Palestino", "palestino", "nazionali").includes("nazionali"));
+assert.deepEqual(shopCollections(spanishKids, "kids-spain", "completini-bambino"), ["completini-bambino", "espana"]);
+assert.deepEqual(shopCollections("Camiseta de España 1988", "es88", "retro"), ["retro", "nazionali", "espana"]);
+assert.deepEqual(shopCollections("Spain Home 2026", "es26", "world-cup-2026"), ["world-cup-2026", "nazionali", "espana"]);
+assert(!shopCollections("Real Madrid", "rm", "la-liga").includes("espana"));
 const clubSales = buildDemand(["Juventus", "Roma", "Milan", "Inter", "Napoli", "Como", "Fiorentina"]
   .map((title, i) => ({ title, slug: null, units: [20, 20, 13, 11, 5, 5, 5][i], recent: 0 })));
 assert.deepEqual(menuClubs([...clubSales.teams.keys(), "Bayern"].reverse(), clubSales).slice(0, 6),
@@ -66,6 +108,10 @@ for (const name of clubNames) {
 
 for (const [title, team] of [
   ["Inter Miami Home", "Inter Miami"],
+  ["La Roja", "Spagna"],
+  ["Selección española", "Spagna"],
+  ["Atleti", "Atlético"],
+  ["Athletic Club", "Athletic Bilbao"],
   ["Inter Milan 26/27", "Inter"],
   ["Bayern Monaco", "Bayern"],
   ["Boca Juniors", "Boca Juniors"],
@@ -163,3 +209,23 @@ assert.deepEqual(offsets["serie-a"].map(i => grid[i]), rankCollection(
 ));
 assert(!offsets[SEASON_COLLECTION].includes(grid.indexOf(youth)));
 console.log("Shop collection shortcuts match their dedicated pages.");
+
+const madrid = shirt("Real Madrid Home 26/27", "rm", 40, 1, "la-liga");
+const barca = shirt("Barcelona Home 26/27", "barca", 40, 1, "la-liga");
+const spain = shirt("España Home 2026", "spain", 40, 1, "world-cup-2026");
+const spainKids = shirt(spanishKids, "spain-kids", 40, 1, "completini-bambino");
+const spainAway = shirt("España Away 2026", "spain-away", 40, 1, "world-cup-2026");
+const atletico = shirt("Atlético de Madrid Home 26/27", "atleti", 40, 1, "la-liga");
+const older = shirt("Real Betis Home 25/26", "betis", 40, 1, "la-liga");
+const sold = shirt("Real Betis Home 26/27", "betis-sold", 40, 0, "la-liga");
+const spanishGrid = rankCollection([inter, older, sold, atletico, juve, spainAway, spain, barca, madrid], orders, now, true);
+assert.deepEqual(spanishGrid.slice(0, 6), [madrid, barca, spain, atletico, older, spainAway]);
+assert.equal(spanishGrid.at(-1), sold);
+assert.equal(new Set(spanishGrid).size, 9);
+const all = [...spanishGrid, spainKids];
+const sections = shopCollectionOrder(all, orders, now, true);
+assert.deepEqual(sections.espana.map(i => all[i]), [spain, spainKids, spainAway]);
+assert.deepEqual(sections["completini-bambino"].map(i => all[i]), [spainKids]);
+assert.deepEqual(sections["la-liga"].map(i => all[i]), [madrid, barca, atletico, older, sold]);
+assert(!sections.nazionali.includes(all.indexOf(spainKids)));
+console.log("Spanish team priorities, mixed Spain collection and sold-out fallback passed.");

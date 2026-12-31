@@ -1,6 +1,6 @@
 "use client";
 
-import { useCopy } from "@/i18n/client";
+import { useCatalogue, useCopy } from "@/i18n/client";
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 function position(size: string) {
@@ -14,6 +14,7 @@ export function SizeOptions({ sizes, selected, onSelect }: {
   onSelect: (size: string) => void;
 }) {
   const copy = useCopy();
+  const catalogue = useCatalogue();
   const age: Record<string, string> = {
     "16": copy.label1634YEARS, "18": copy.label1845YEARS, "20": copy.label2056YEARS,
     "22": copy.label2267YEARS, "24": copy.label2478YEARS, "26": copy.label2689YEARS,
@@ -31,14 +32,15 @@ export function SizeOptions({ sizes, selected, onSelect }: {
             ${age[size] ? "basis-[30%] text-[11px]" : "text-sm"}
             ${selected === size ? "border-ink bg-ink text-white" : "border-[#d0d5dd] bg-white text-ink hover:border-ink"}`}
         >
-          {age[size] ?? size}
+          {age[size] ?? catalogue(size)}
         </button>
       ))}
     </div>
   );
 }
 
-export function Printing({ name, number, onName, onNumber }: {
+export function Printing({ label, name, number, onName, onNumber }: {
+  label?: string;
   name: string;
   number: string;
   onName: (name: string) => void;
@@ -49,12 +51,15 @@ export function Printing({ name, number, onName, onNumber }: {
   return (
     <div className="mt-3">
       <p className="mb-1.5 text-[13px] font-semibold text-ink">
-        {copy.freeShirtPrinting} <span className="ml-1 font-normal text-slate">{copy.optional}</span>
+        {label ?? copy.freeShirtPrinting} <span className="ml-1 font-normal text-slate">{copy.optional}</span>
       </p>
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
+        {/* iOS Chrome autofill can add __gcruniqueid before hydration. */}
         <input type="text" value={name} aria-label={copy.name} onChange={event => onName(event.target.value)}
+          suppressHydrationWarning={process.env.NODE_ENV === "development"}
           placeholder={copy.name} className={field} />
         <input type="text" inputMode="numeric" value={number} aria-label={copy.number}
+          suppressHydrationWarning={process.env.NODE_ENV === "development"}
           onChange={event => onNumber(event.target.value.replace(/\D/g, "").slice(0, 2))}
           placeholder={copy.number} className={field} />
       </div>

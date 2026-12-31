@@ -1,3 +1,6 @@
+import CookieSettings from "@/components/Common/CookieSettings";
+import { INSTAGRAM_URL, TIKTOK_URL, SOCIAL_HANDLE, WHATSAPP_URL } from "@/lib/constants";
+import { navigationLabels } from "@/i18n/navigation";
 import { messages, type Locale } from "@/i18n/messages";
 import Image from "next/image";
 import LanguageSwitch from "@/i18n/LanguageSwitch";
@@ -30,13 +33,13 @@ function InstagramIcon() {
   );
 }
 
-const Footer = ({ locale = "it" }: { locale?: Locale }) => {
+const Footer = ({ locale = "es" }: { locale?: Locale }) => {
   const copy = messages[locale];
   const footerGroups = [
     {
-      title: "INFO",
+      title: locale === "es" ? "INFORMACIÓN" : "INFO",
       links: [
-        { label: "FAQ", href: "/faq" },
+        { label: navigationLabels(locale).faq, href: "/faq" },
         { label: copy.contact, href: "/contact" },
         { label: copy.aboutUs, href: "/chi-siamo" },
         { label: copy.payments, href: "/faq#pagamenti" },
@@ -47,7 +50,7 @@ const Footer = ({ locale = "it" }: { locale?: Locale }) => {
       links: [
         { label: copy.shippingPolicy, href: "/politica-di-spedizione" },
         { label: copy.returnsAndRefunds, href: "/resi-e-rimborsi" },
-        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: navigationLabels(locale)["privacy-policy"], href: "/privacy-policy" },
         { label: copy.gdprCompliance, href: "/conformita-gdpr" },
       ],
     },
@@ -64,7 +67,7 @@ const Footer = ({ locale = "it" }: { locale?: Locale }) => {
               id="customer-gallery-title"
               className="mb-7 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
             >
-              {copy.over5000HappyCustomers}
+              {locale === "es" ? "Camisetas en detalle" : "Shirts up close"}
             </h2>
 
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
@@ -90,34 +93,30 @@ const Footer = ({ locale = "it" }: { locale?: Locale }) => {
             </div>
           </section>
 
-          <section aria-labelledby="newsletter-title" className="lg:pt-8">
+          <section aria-labelledby="footer-help-title" className="lg:pt-8">
             <h2
-              id="newsletter-title"
+              id="footer-help-title"
               className="mb-6 text-xl font-extrabold uppercase tracking-[-0.02em] sm:text-2xl"
             >
-              {copy.stayInTheLoop}
+              {copy.needHelp}
             </h2>
-
-            <form className="space-y-3" action="#">
-              <label htmlFor="footer-email" className="sr-only">
-                Email
-              </label>
-              <input
-                id="footer-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="Email"
-                className="h-13 w-full rounded-[10px] border border-[#737373] bg-[#000000] px-4 text-sm text-white outline-none placeholder:text-[#737373] focus:border-white focus:ring-1 focus:ring-white"
-              />
-              <button
-                type="submit"
-                className="h-13 w-full rounded-[8px] bg-white text-sm font-medium uppercase tracking-[0.18em] text-[#000000] transition-colors hover:bg-[#e5e5e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            <div className="grid gap-3">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-13 items-center justify-center gap-3 rounded-lg bg-white px-3 py-2 text-center text-sm font-bold text-black transition-colors hover:bg-[#e5e5e5]"
               >
-                {copy.subscribe}
-              </button>
-            </form>
+                <Image src="/WhatsApp.svg.webp" width={24} height={24} alt="" unoptimized />
+                {copy.messageUsOnWhatsApp}
+              </a>
+              <Link
+                href="/contact"
+                className="flex min-h-13 items-center justify-center rounded-lg border border-[#737373] px-3 py-2 text-center text-sm font-bold transition-colors hover:border-white"
+              >
+                {copy.contactFormAlt}
+              </Link>
+            </div>
           </section>
         </div>
 
@@ -150,24 +149,26 @@ const Footer = ({ locale = "it" }: { locale?: Locale }) => {
               <ul className="flex flex-col gap-4">
                 <li>
                   <Link
-                    href="https://www.tiktok.com/@2tskits_official"
+                    href={TIKTOK_URL}
+                    aria-label={`TikTok ${SOCIAL_HANDLE}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-4 text-base text-[#f5f5f5] transition-colors hover:text-[#a3a3a3]"
                   >
                     <TikTokIcon />
-                    <span>@2tskits_official</span>
+                    <span>{SOCIAL_HANDLE}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="https://www.instagram.com/2tskits.official"
+                    href={INSTAGRAM_URL}
+                    aria-label={`Instagram ${SOCIAL_HANDLE}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-4 text-base text-[#f5f5f5] transition-colors hover:text-[#a3a3a3]"
                   >
                     <InstagramIcon />
-                    <span>@2tskits.official</span>
+                    <span>{SOCIAL_HANDLE}</span>
                   </Link>
                 </li>
               </ul>
@@ -178,6 +179,7 @@ const Footer = ({ locale = "it" }: { locale?: Locale }) => {
         <div className="border-t border-[#525252] py-5 text-center sm:text-right">
           <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#d4d4d4] sm:justify-end sm:text-sm">
             <LanguageSwitch footer />
+            <CookieSettings label={locale === "es" ? "Configurar cookies" : "Cookie settings"} />
             <span>© {year} {copy.copyright}</span>
           </div>
         </div>

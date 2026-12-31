@@ -1,8 +1,9 @@
+import { CONSENT_KEY } from "@/lib/consent";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { TIKTOK_PIXEL_ID } from "@/lib/tiktok-pixel";
 
-const ACCESS_TOKEN = process.env.TIKTOK_EVENTS_API_TOKEN;
+const ACCESS_TOKEN = process.env.DOSCAMIS_TIKTOK_EVENTS_API_TOKEN;
 const ENDPOINT = "https://business-api.tiktok.com/open_api/v1.3/event/track/";
 const ALLOWED_EVENTS = new Set(["ViewContent", "AddToCart", "Lead"]);
 
@@ -14,8 +15,12 @@ const sha256 = (value: string) =>
  * same event_id, so TikTok deduplicates the pair.
  */
 export async function POST(request: NextRequest) {
+  if (request.cookies.get(CONSENT_KEY)?.value !== "accepted" ||
+      request.headers.get("origin") !== request.nextUrl.origin) {
+    return new NextResponse(null, { status: 403 });
+  }
   if (!TIKTOK_PIXEL_ID || !ACCESS_TOKEN) {
-    return NextResponse.json({ error: "TikTok Events API not configured" }, { status: 500 });
+    return new NextResponse(null, { status: 204 });
   }
 
   try {
@@ -46,8 +51,8 @@ export async function POST(request: NextRequest) {
     const payload = {
       event_source: "web",
       event_source_id: TIKTOK_PIXEL_ID,
-      ...(process.env.TIKTOK_TEST_EVENT_CODE && {
-        test_event_code: process.env.TIKTOK_TEST_EVENT_CODE,
+      ...(process.env.DOSCAMIS_TIKTOK_TEST_EVENT_CODE && {
+        test_event_code: process.env.DOSCAMIS_TIKTOK_TEST_EVENT_CODE,
       }),
       data: [
         {
@@ -81,7 +86,7 @@ export async function POST(request: NextRequest) {
     // TikTok returns HTTP 200 with a non-zero `code` on errors
     if (!response.ok || result.code !== 0) {
       console.error("[TikTok Events API] Error:", result);
-      return NextResponse.json({ error: "Failed to send event", details: result }, { status: 502 });
+      return NextResponse.json({ error: "Failed to send event" }, { status: 502 });
     }
 
     return NextResponse.json({ success: true, request_id: result.request_id });

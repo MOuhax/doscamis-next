@@ -1,8 +1,10 @@
 "use client";
+import { INSTAGRAM_URL, SOCIAL_HANDLE } from "@/lib/constants";
 import type { FaqCopy } from "@/i18n/messages";
 import { Link, useCopy } from "@/i18n/client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "use-intl";
 
 type FaqItem = {
   question: string;
@@ -63,6 +65,7 @@ function FaqItemRow({
 
 export default function FaqPage({ messages }: { messages: FaqCopy }) {
   const copy = { ...useCopy(), ...messages };
+  const locale = useLocale();
   const categories: FaqCategory[] = [
     {
       id: "spedizione",
@@ -141,12 +144,12 @@ export default function FaqPage({ messages }: { messages: FaqCopy }) {
             <p>
               {copy.weWantYouToBeHappyWithYourPurchaseIfYouNAlt}{" "}
               <Link
-                href="https://www.instagram.com/2tskits.official"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                @2tskits.official
+                {SOCIAL_HANDLE}
               </Link>{" "}
               {copy.orUseOur}{" "}
               <Link
@@ -164,6 +167,7 @@ export default function FaqPage({ messages }: { messages: FaqCopy }) {
           answer: (
             <>
               <p>{copy.youCanReturnYourOrderWithin14DaysOfRecei}</p>
+              <p className="mt-3">{copy.personalisedReturns}</p>
               <p className="mt-3">{copy.weReserveTheRightToSendTheOrderBackToYou}</p>
             </>
           ),
@@ -294,7 +298,7 @@ export default function FaqPage({ messages }: { messages: FaqCopy }) {
         <header className="max-w-2xl border-b border-black pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">{copy.help}</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
-            FAQ
+            {locale === "es" ? "Preguntas frecuentes" : "FAQ"}
           </h1>
           <p className="mt-4 text-base leading-7 text-[#555]">
             {copy.commonQuestionsAboutShippingReturnsPayme}{" "}

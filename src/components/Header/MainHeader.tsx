@@ -7,6 +7,7 @@ import { Link, useCopy } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { getHelpMenu, getMenuData } from "./menuData";
+import { spainPriority } from "@/utils/shopCollections";
 import { trackMenuOpen } from "./menuAnalytics";
 import type { MenuTeams } from "./types";
 import MobileMenu from "./MobileMenu";
@@ -18,11 +19,15 @@ import AnnouncementBar from "./AnnouncementBar";
 
 const SearchModal = dynamic(() => import("./SearchModal"));
 
-const MainHeader = ({ teams }: { teams: MenuTeams }) => {
+const MainHeader = ({ teams: originalTeams }: { teams: MenuTeams }) => {
   const copy = useCopy();
   const locale = useLocale();
-  const menuData = getMenuData(copy);
-  const help = getHelpMenu(copy, locale === "en" ? "en" : "it");
+  const teams = locale === "es" ? {
+    ...originalTeams,
+    clubs: [...originalTeams.clubs].sort((a, b) => spainPriority(a) - spainPriority(b)),
+  } : originalTeams;
+  const menuData = getMenuData(copy, locale);
+  const help = getHelpMenu(copy, locale);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -73,29 +78,22 @@ const MainHeader = ({ teams }: { teams: MenuTeams }) => {
         <AnnouncementBar />
 
         {/* Main Header */}
-        <div className="px-4 mx-auto max-w-7xl sm:px-4 lg:px-4">
+        <div className="mx-auto max-w-7xl px-2 min-[380px]:px-4">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Logo */}
             <div className="shrink-0">
-              <Link className="relative block py-2" href="/">
+              <Link className="flex items-center gap-1.5 py-2" href="/" aria-label="DosCamis">
                 <Image
-                  src="/LOGO2TSKITS.webp"
-                  alt="2TSKits"
-                  width={56}
-                  height={56}
-                  className="h-12 w-12 object-contain"
-                  priority
-                />
-                {/* Christmas hat — remove after the holidays */}
-                <Image
-                  src="/santa-hat.webp"
+                  src="/images/doscamis/logo.svg"
                   alt=""
-                  aria-hidden
-                  width={200}
-                  height={152}
-                  className="pointer-events-none absolute -left-2.5 top-0 z-10 w-9 -rotate-[20deg]"
+                  width={48}
+                  height={48}
+                  className="h-10 w-10 min-[380px]:h-12 min-[380px]:w-12 object-contain"
                   priority
                 />
+                <span className="font-display text-lg min-[380px]:text-2xl font-black uppercase leading-none tracking-tight text-black">
+                  Camis
+                </span>
               </Link>
             </div>
 
@@ -105,7 +103,7 @@ const MainHeader = ({ teams }: { teams: MenuTeams }) => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-2 min-[360px]:gap-3 shrink-0">
+            <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-2 min-[390px]:gap-3">
               <LanguageSwitch />
               <button
                 className="transition hover:text-[#dc2626] focus:outline-none"
@@ -139,7 +137,7 @@ const MainHeader = ({ teams }: { teams: MenuTeams }) => {
 
               {/* Mobile Menu Toggle */}
               <button
-                className="ml-2 -mr-2 flex items-center justify-center p-2 border-l border-gray-3 transition xl:hidden focus:outline-none"
+                className="min-[360px]:ml-2 -mr-1 flex items-center justify-center p-2 border-l border-gray-3 transition xl:hidden focus:outline-none"
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={navigationOpen}

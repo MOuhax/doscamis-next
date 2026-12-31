@@ -195,7 +195,7 @@ const QuickViewModal = () => {
                         >
                           <Image
                             src={imageUrl}
-                            alt="thumbnail"
+                            alt={catalogue(product.title)}
                             width={61}
                             height={61}
                             className="aspect-square"
@@ -210,13 +210,13 @@ const QuickViewModal = () => {
                           onClick={handlePreviewSlider}
                           className="absolute z-50 flex items-center justify-center w-10 h-10 duration-200 ease-out bg-white rounded-lg gallery__Image shadow-1 text-dark hover:text-blue top-4 lg:top-8 right-4 lg:right-8"
                         >
-                          <span className="sr-only">Fullscreen</span>
+                          <span className="sr-only">{copy.bundleZoom}</span>
                           <FullScreenIcon />
                         </button>
 
                         <Image
                           src={galleryImages[activePreview] || "/images/no-image.svg"}
-                          alt="products-details"
+                          alt={catalogue(product.title)}
                           width={400}
                           height={400}
                         />

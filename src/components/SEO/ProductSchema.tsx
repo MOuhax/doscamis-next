@@ -1,6 +1,6 @@
-import { englishTitle, productDescription } from "@/i18n/catalogue";
+import { englishTitle, productDescription, spanishTitle } from "@/i18n/catalogue";
 import type { Locale } from "@/i18n/routes";
-import { getProductSeoDescription } from "@/lib/productSeo";
+import { getProductSeoDescription, getProductSeoTitle } from "@/lib/productSeo";
 
 type Review = {
   id: string;
@@ -30,47 +30,13 @@ type ProductSchemaProps = {
   locale?: Locale;
 };
 
-// Mirrors /politica-di-spedizione: free standard shipping, 6–10 business days
-const shippingDetails = {
-  "@type": "OfferShippingDetails",
-  shippingRate: {
-    "@type": "MonetaryAmount",
-    value: "0",
-    currency: "EUR",
-  },
-  shippingDestination: {
-    "@type": "DefinedRegion",
-    addressCountry: "IT",
-  },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-    transitTime: { "@type": "QuantitativeValue", minValue: 6, maxValue: 9, unitCode: "DAY" },
-  },
-};
-
-// Mirrors /resi-e-rimborsi: 14 days, return shipping paid by the customer
-const returnPolicy = {
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: "IT",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 14,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
-};
-
-function plainText(html: string | null) {
-  return html?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || "";
-}
-
 export default function ProductSchema({ product, siteUrl, locale }: ProductSchemaProps) {
   const currentPrice = product.discountedPrice ?? product.price;
-  const images = product.productImages.map((img) => img.url);
-  // Many imported products only have their title as description; treat short text as missing
-  const description = locale === "en" ? productDescription(product.title) :
-    [plainText(product.shortDescription), plainText(product.description)].find(
-      (text) => text.length >= 80
-    ) || getProductSeoDescription(product.title, currentPrice, product.category?.slug);
+  const name = locale === "en" ? englishTitle(product.title) : getProductSeoTitle(product.title, product.category?.slug);
+  const images = product.productImages.map((img) => img.url.startsWith("/") ? new URL(img.url, siteUrl).href : img.url);
+  const description = locale === "en"
+    ? productDescription(product.title)
+    : getProductSeoDescription(product.title, currentPrice, product.category?.slug, product.description);
 
   // Calculate average rating
   const avgRating = product.reviews.length > 0
@@ -81,29 +47,32 @@ export default function ProductSchema({ product, siteUrl, locale }: ProductSchem
   const productSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: locale === "en" ? englishTitle(product.title) : product.title,
+    name,
     description,
     image: images.length > 0 ? images : undefined,
     sku: product.sku || product.id,
-    brand: {
-      "@type": "Brand",
-      name: "2TSKits",
-    },
     offers: {
       "@type": "Offer",
       url: `${siteUrl}/products/${product.slug}`,
       priceCurrency: "EUR",
       price: currentPrice.toFixed(2),
-      priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
       availability: product.quantity > 0
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        name: locale === "en" ? "Returns for non-personalised items" : "Devolución de artículos sin personalizar",
+        applicableCountry: "ES",
+        merchantReturnLink: `${siteUrl}/resi-e-rimborsi`,
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      },
       seller: {
         "@type": "Organization",
-        name: "2TSKits",
+        name: "DosCamis",
       },
-      shippingDetails,
-      hasMerchantReturnPolicy: returnPolicy,
     },
   };
 
@@ -155,13 +124,13 @@ export default function ProductSchema({ product, siteUrl, locale }: ProductSchem
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: locale === "en" ? "Home" : "Inicio",
         item: siteUrl,
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: locale === "en" ? "Products" : "Prodotti",
+        name: locale === "en" ? "Products" : "Productos",
         item: `${siteUrl}/products`,
       },
       ...(product.category
@@ -169,13 +138,13 @@ export default function ProductSchema({ product, siteUrl, locale }: ProductSchem
             {
               "@type": "ListItem",
               position: 3,
-              name: locale === "en" ? englishTitle(product.category.title) : product.category.title,
+              name: locale === "en" ? englishTitle(product.category.title) : spanishTitle(product.category.title),
               item: `${siteUrl}/categories/${product.category.slug}`,
             },
             {
               "@type": "ListItem",
               position: 4,
-              name: locale === "en" ? englishTitle(product.title) : product.title,
+              name,
               item: `${siteUrl}/products/${product.slug}`,
             },
           ]
@@ -183,7 +152,7 @@ export default function ProductSchema({ product, siteUrl, locale }: ProductSchem
             {
               "@type": "ListItem",
               position: 3,
-              name: locale === "en" ? englishTitle(product.title) : product.title,
+              name,
               item: `${siteUrl}/products/${product.slug}`,
             },
           ]),
@@ -196,12 +165,12 @@ export default function ProductSchema({ product, siteUrl, locale }: ProductSchem
       <script
         id="product-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, "\\u003c") }}
       />
       <script
         id="breadcrumb-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }}
       />
     </>
   );

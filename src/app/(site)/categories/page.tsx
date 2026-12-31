@@ -10,26 +10,26 @@ import { SITE_URL } from "@/lib/constants";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Categorie | Collezioni più amate | 2TSKits",
+  title: "Categorías | Colecciones favoritas | DosCamis",
   description:
-    "Scopri le collezioni più amate di 2TSKits, dalle maglie di Serie A ai completi bambino e alle maglie retro.",
+    "Explora las colecciones favoritas de DosCamis, desde camisetas de LaLiga hasta equipaciones infantiles y camisetas retro.",
   alternates: {
     canonical: `${SITE_URL}/categories`,
     languages: languages(`${SITE_URL}/categories`),
   },
   openGraph: {
-    title: "Categorie | Collezioni più amate | 2TSKits",
+    title: "Categorías | Colecciones favoritas | DosCamis",
     description:
-      "Scopri le maglie di Serie A, i completi bambino e le maglie retro più amate su 2TSKits.",
+      "Descubre las camisetas de LaLiga, las equipaciones infantiles y las camisetas retro más populares de DosCamis.",
     url: `${SITE_URL}/categories`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 
 export default async function CategoriesPage({ params }: { params: Promise<{ locale?: string }> }) {
-  const locale = (await params).locale === "en" ? "en" : "it";
+  const locale = (await params).locale === "en" ? "en" : "es";
   const copy = messages[locale];
   const categories = await getFeaturedCategories();
 

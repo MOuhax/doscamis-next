@@ -1,3 +1,4 @@
+import { catalogueSource } from "../i18n/catalogueSource";
 import { getClub, getClubLogo } from "./clubs";
 
 // National sides share the shop filter with clubs, but don't create club pages.
@@ -48,7 +49,7 @@ const NATIONAL_TEAMS: [string, string, ...string[]][] = [
   ["cd", "Rep. Dem. Congo", "DR Congo", "Congo"],
   ["gb-sct", "Scozia", "Scotland"],
   ["sn", "Senegal"],
-  ["es", "Spagna", "Spain", "Espagne"],
+  ["es", "Spagna", "Spain", "Espagne", "España", "Selección española", "La Roja"],
   ["us", "Stati Uniti", "USA", "United States"],
   ["za", "Sud Africa", "South Africa", "Sudafrica"],
   ["se", "Svezia", "Sweden"],
@@ -71,6 +72,7 @@ const names = new Map(NATIONAL_TEAMS.flatMap(([, name, ...aliases]) =>
 const countries = new RegExp("\\b(" + [...names.keys()].sort((a, b) => b.length - a.length).join("|") + ")\\b");
 
 export function getFilterTeam(title: string, slug?: string) {
+  title = catalogueSource(title);
   const club = getClub(title);
   if (club) return club;
   // Confirmed from these listings' photos. Don't assign all "Training" shirts to Arsenal.

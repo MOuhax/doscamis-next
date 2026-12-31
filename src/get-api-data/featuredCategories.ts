@@ -3,20 +3,17 @@ import { pinPriority } from "@/lib/categoryPriority";
 import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 import { prisma } from "@/lib/prismaDB";
 import { readCatalogue } from "@/lib/readCatalogue";
-import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { shopCollections } from "@/utils/shopCollections";
 
-// WooCommerce, Mar 2025 – Sep 2026. These collections each accounted for at
-// least 2% of 34,538 units (processing/completed orders over €1, matched by
-// product slug or title, kids grouped separately). Kids moved up from sixth
-// after placing second in the Dec 2026 90-day paid sales report.
 const covers = [
-  ["serie-a", "juventus-maglia-home-2026-27"],
-  ["retro", "roma-92-93-home"],
-  [KIDS_CATEGORY_SLUG, "inter-milan-completino-bambino-home-2026-27"],
-  ["la-liga", "barcellona-25-26-home"],
+  ["la-liga", "barcellona-maglia-home-2026-27"],
+  ["espana", "spain-home-2026-2027"],
+  [KIDS_CATEGORY_SLUG, "real-madrid-completino-bambino-home-2026-27"],
+  ["retro", "real-madrid-home-1998-00"],
+  ["nazionali", "2026-brasile-home"],
   ["premier-league", "manchester-united-maglia-home-2026-27"],
-  ["nazionali", "italia-figc-maglia-home-2025-27"],
+  ["serie-a", "juventus-maglia-home-2026-27"],
   ["special-edition", "inter-special-edition"],
   ["2tskits-x-stussy", "brasil-1998-x-stussy"],
 ] as const;
@@ -36,9 +33,7 @@ async function loadFeaturedCategories() {
   const listings = products.map(product => ({
     slug: product.slug,
     quantity: product.quantity,
-    collections: isKidsProduct(product)
-      ? [KIDS_CATEGORY_SLUG]
-      : shopCollections(product.title, product.slug, product.category?.slug),
+    collections: shopCollections(product.title, product.slug, product.category?.slug),
   }));
 
   // Fetch only the chosen covers and a recent alternative in case a

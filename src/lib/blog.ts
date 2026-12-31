@@ -1,4 +1,4 @@
-import { SITE_URL } from "./constants";
+import { SITE_LOGO_URL, SITE_URL } from "./constants";
 
 export type BlogPost = {
   slug: string;
@@ -19,880 +19,803 @@ export type BlogPost = {
 export const blogPosts: BlogPost[] = [
   {
     slug: "guida-taglie-maglie-calcio",
-    title: "Guida alle Taglie Maglie Calcio: Come Scegliere la Taglia Perfetta",
+    title: "Cómo elegir la talla de tu camiseta de fútbol",
     description:
-      "Scopri come scegliere la taglia giusta per la tua maglia da calcio. Tabelle taglie, consigli per la vestibilità e differenze tra player version e fan version.",
+      "Consulta la tabla de tallas, aprende a tomarte las medidas y compara el ajuste de la versión jugador y la versión aficionado.",
     content: `
-## Come Scegliere la Taglia Giusta per la Tua Maglia da Calcio
+## ¿Qué talla de camiseta de fútbol necesitas?
 
-Scegliere la taglia corretta per una maglia da calcio può sembrare complicato, ma con questa guida completa sarai in grado di trovare la vestibilità perfetta.
+La talla que te va bien depende de tus medidas y del corte de la camiseta. Coge una cinta métrica y compara tus medidas con la tabla. Después, piensa en cómo la vas a llevar.
 
-### Tabella Taglie Standard
+### Tabla de tallas orientativa
 
-| Taglia | Petto (cm) | Lunghezza (cm) | Consigliato per |
+| Talla | Contorno de pecho (cm) | Largo (cm) | Complexión |
 |--------|------------|----------------|-----------------|
-| S | 96-104 | 71 | Corporatura snella |
-| M | 104-112 | 74 | Corporatura media |
-| L | 112-120 | 77 | Corporatura robusta |
-| XL | 120-128 | 80 | Corporatura grande |
-| XXL | 128-136 | 83 | Taglie forti |
+| S | 96-104 | 71 | Delgada |
+| M | 104-112 | 74 | Media |
+| L | 112-120 | 77 | Robusta |
+| XL | 120-128 | 80 | Grande |
+| XXL | 128-136 | 83 | Muy grande |
 
-### Player Version vs Fan Version: Le Differenze
+### Diferencias entre la versión jugador y la versión aficionado
 
-**Player Version (Authentic)**
-- Vestibilità aderente e atletica
-- Tessuto tecnico più leggero
-- Cuciture termosaldate
-- Consiglio: prendi una taglia in più
+**Versión jugador (Player Version)**
 
-**Fan Version**
-- Vestibilità comoda e rilassata
-- Tessuto più robusto per uso quotidiano
-- Cuciture tradizionali
-- Consiglio: prendi la tua taglia normale
+- Corte deportivo y ceñido.
+- Tejido técnico más ligero.
+- Costuras termoselladas.
+- Te recomendamos una talla más de la habitual.
 
-### Come Misurarti Correttamente
+**Versión aficionado (Fan Version)**
 
-1. **Petto**: Misura la circonferenza nel punto più ampio del torace
-2. **Lunghezza**: Dalla spalla all'orlo inferiore
-3. **Spalle**: Da una cucitura della spalla all'altra
+- Corte cómodo y holgado.
+- Tejido más resistente para el día a día.
+- Costuras tradicionales.
+- Te recomendamos tu talla habitual.
 
-### Consigli per l'Acquisto
+### Cómo tomarte las medidas
 
-- **Per indossare sopra una maglia**: prendi una taglia in più
-- **Per uso sportivo**: prendi la tua taglia esatta
-- **Se sei tra due taglie**: scegli quella più grande
-- **Per bambini**: considera la crescita, prendi una taglia in più
+- **Pecho.** Pasa la cinta alrededor de la parte más ancha del pecho.
+- **Largo.** Mide desde el hombro hasta el bajo de la camiseta.
+- **Hombros.** Mide de una costura del hombro a la otra.
 
-### FAQ Taglie
+### Consejos para elegir bien
 
-**Posso cambiare taglia dopo l'acquisto?**
-Sì, offriamo cambi gratuiti entro 14 giorni dalla ricezione.
+- Si vas a llevar otra camiseta debajo, elige una talla más.
+- Para hacer deporte, elige la que mejor se ajuste a tus medidas.
+- Si dudas entre dos tallas, quédate con la más grande.
+- Si compras para un niño, considera una talla más para que tenga margen al crecer.
 
-**Le taglie sono uguali per tutte le squadre?**
-Le nostre maglie seguono una tabella taglie standard, ma consigliamo sempre di consultare la guida specifica del prodotto.
+### Preguntas frecuentes sobre las tallas
 
-**Come vestono le maglie retro?**
-Le [maglie retro](/categories/retro) tendono ad avere una vestibilità leggermente più ampia rispetto alle moderne.
+**¿Puedo cambiar de talla después de comprar?**
+Dispones de 14 días desde que recibes tu pedido. Consulta las condiciones de devolución, sobre todo si has personalizado la camiseta.
 
-### Pronto ad Acquistare?
+**¿Todos los equipos utilizan las mismas tallas?**
+Nuestras camisetas siguen una tabla estándar, pero te recomendamos consultar la guía de cada producto.
 
-Sfoglia la nostra [collezione completa di maglie da calcio](/shop) o esplora per categoria:
-- [Maglie Serie A](/categories/serie-a)
-- [Maglie Premier League](/categories/premier-league)
-- [Nazionali](/categories/nazionali)
-- [Completini Bambino](/categories/completini-bambino)
+**¿Cómo tallan las camisetas retro?**
+Las [camisetas retro](/categories/retro) suelen quedar algo más holgadas que las actuales.
+
+### Elige tu camiseta
+
+Explora la [colección completa de camisetas de fútbol](/shop) o elige una categoría.
+
+- [Camisetas de la Serie A](/categories/serie-a)
+- [Camisetas de la Premier League](/categories/premier-league)
+- [Selecciones](/categories/nazionali)
+- [Equipaciones infantiles](/categories/completini-bambino)
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295978/2tskits/blog/guida-taglie.jpg",
-    imageAlt: "Guida alle taglie maglie calcio",
-    author: "2TSKits",
+    imageAlt: "Guía de tallas de camisetas de fútbol",
+    author: "DosCamis",
     publishedAt: "2026-09-20",
     updatedAt: "2026-09-24",
     category: "guide",
-    tags: ["taglie", "guida", "vestibilità", "player version", "fan version"],
+    tags: ["tallas", "guía", "ajuste", "versión jugador", "versión aficionado"],
     readingTime: 5,
   },
   {
     slug: "migliori-maglie-serie-a-2026-27",
-    title: "Le 10 Migliori Maglie Serie A 2026-27: Classifica Completa",
+    title: "Las 10 mejores camisetas de la Serie A 2026/27",
     description:
-      "Scopri le maglie più belle della Serie A 2026-27. Da Napoli a Juventus, classifica delle divise più iconiche della stagione con analisi design e dove comprarle.",
+      "Del Nápoles a la Juventus, repasamos los diseños que más nos gustan de la Serie A 2026/27 y te contamos dónde encontrar cada camiseta.",
     content: `
-## Le Maglie Più Belle della Serie A 2026-27
+## Nuestras camisetas favoritas de la Serie A 2026/27
 
-La stagione 2026-27 porta con sé alcune delle maglie più belle mai viste in Serie A. Ecco la nostra classifica definitiva.
+La temporada 2026/27 trae algunas de las camisetas más bonitas que hemos visto en la Serie A. Estas son las diez que más nos gustan.
 
-### 1. Napoli Home - Il Kit del Centenario
+### 1. Nápoles, la camiseta del centenario
 
-Il Napoli celebra i 100 anni con una maglia che omaggia la storica divisa del 1987, anno del primo Scudetto con Maradona. L'azzurro intenso è impreziosito da dettagli dorati che celebrano la storia del club.
+El Nápoles celebra sus cien años con una primera equipación que recuerda a la de 1987, cuando ganó su primer Scudetto con Maradona. Los detalles dorados destacan sobre el azul intenso y rinden homenaje a la historia del club.
 
-**Perché ci piace:**
-- Design celebrativo elegante
-- Richiamo al primo Scudetto
-- Qualità dei materiali eccezionale
+**Lo que más nos gusta**
 
-### 2. AC Milan Home - Ritorno alle Origini
+- La elegancia del diseño conmemorativo.
+- El guiño al primer Scudetto.
+- La calidad de los materiales.
 
-Puma riporta il Milan alle strisce classiche, larghe e definite. Un ritorno al passato che guarda al futuro, con tessuto tecnologico di ultima generazione.
+### 2. El Milan vuelve a sus orígenes
 
-**Perché ci piace:**
-- Strisce rossonere classiche
-- Design pulito ed elegante
-- Stemma ricamato
+Puma recupera las clásicas franjas anchas y bien definidas del Milan y las combina con un tejido técnico de última generación.
 
-### 3. Atalanta Home - Architettura del Calcio
+**Lo que más nos gusta**
 
-New Balance si ispira al New Balance Arena per creare una maglia unica. Le strisce nerazzurre sono arricchite da dettagli metallici che riflettono l'architettura dello stadio.
+- Las franjas rojas y negras de siempre.
+- La sencillez del diseño.
+- El escudo bordado.
 
-**Perché ci piace:**
-- Design innovativo
-- Connessione con lo stadio
-- Scritta "La Maglia Sudata Sempre"
+### 3. El estadio del Atalanta, fuente de inspiración
 
-### 4. Lazio Home - Eleganza Mizuno
+New Balance se ha inspirado en el New Balance Arena. Los detalles metálicos que acompañan a las franjas negras y azules evocan la arquitectura del estadio.
 
-Mizuno porta la sua eleganza giapponese nella capitale. Il colletto polo a due bottoni e la texture SSL900 rendono questa maglia un capolavoro di stile.
+**Lo que más nos gusta**
 
-**Perché ci piace:**
-- Colletto polo elegante
-- Texture premium
-- Azzurro cielo perfetto
+- La originalidad del diseño.
+- El vínculo con el estadio.
+- El lema «La Maglia Sudata Sempre».
 
-### 5. Inter Home - Tradizione Nerazzurra
+### 4. La Lazio y la elegancia de Mizuno
 
-Nike mantiene le strisce verticali classiche ma aggiunge dettagli sottili che celebrano la storia del club. Il serpente stilizzato sul retro è un tocco di classe.
+Mizuno lleva el estilo japonés a la capital italiana. El cuello de polo con dos botones y la textura SSL900 dan personalidad a esta camiseta.
 
-**Perché ci piace:**
-- Rispetto della tradizione
-- Dettagli raffinati
-- Qualità Nike impeccabile
+**Lo que más nos gusta**
 
-### 6. Juventus Home - Bianco e Nero Senza Tempo
+- El cuello de polo.
+- La textura del tejido.
+- El tono azul celeste.
 
-Adidas torna alle basi con strisce verticali classiche. Dopo anni di esperimenti, la Juventus ritrova la sua identità visiva storica.
+### 5. El Inter sigue fiel a su tradición
 
-### 7. Roma Home - Giallorosso Vibrante
+Nike mantiene las franjas verticales de siempre y añade pequeños detalles que recuerdan la historia del club. Destaca la silueta de la serpiente en la espalda.
 
-Il giallorosso torna protagonista con una maglia che celebra i colori della capitale. Il lupo capitolino in rilievo sul tessuto è un dettaglio unico.
+**Lo que más nos gusta**
 
-### 8. Fiorentina Home - 100 Anni di Viola
+- El respeto por los colores del Inter.
+- Los acabados cuidados.
+- La calidad de Nike.
 
-Joma celebra il centenario con una maglia viola intensa e dettagli oro. Il giglio fiorentino in versione speciale commemora la storia del club.
+### 6. El blanco y negro de la Juventus
 
-### 9. Genoa Home - Anfield 35 Anni Dopo
+Después de varios años de experimentos, Adidas recupera las clásicas franjas verticales que han marcado la identidad de la Juventus.
 
-Kappa celebra i 35 anni dalla storica vittoria contro il Liverpool. Il colletto jacquard e lo stemma completo rendono omaggio a quella notte magica.
+### 7. Los colores de la Roma
 
-### 10. Como Home - Sorpresa della Stagione
+El rojo y el amarillo vuelven a protagonizar una camiseta que celebra los colores de la capital. Fíjate en el relieve de la loba capitolina sobre el tejido.
 
-La neopromossa conquista i tifosi con un design pulito e moderno che rispetta i colori tradizionali. Valutazione fan: 4.39/5, la più alta della Serie A.
+### 8. Cien años de violeta para la Fiorentina
 
-### Dove Acquistare
+Joma celebra el centenario con un violeta intenso y detalles dorados. Una versión especial de la flor de lis de Florencia conmemora la historia del club.
 
-Tutte queste maglie sono disponibili nel nostro [shop Serie A](/categories/serie-a) a prezzi accessibili:
+### 9. El Genoa recuerda Anfield 35 años después
 
-- [Maglia Napoli 2026-27](/categories/napoli)
-- [Maglia Milan 2026-27](/categories/milan)
-- [Maglia Inter 2026-27](/categories/inter)
-- [Maglia Juventus 2026-27](/categories/juventus)
-- [Maglia Roma 2026-27](/categories/roma)
+Kappa celebra los 35 años de la histórica victoria ante el Liverpool. El cuello de jacquard y el escudo completo rinden homenaje a aquella noche.
 
-Spedizione gratuita in Italia e qualità garantita. [Scopri tutte le maglie Serie A →](/categories/serie-a)
+### 10. El Como, la sorpresa de la temporada
+
+El diseño sencillo y moderno respeta los colores tradicionales del club y ha conquistado a los aficionados. Su valoración de 4,39 sobre 5 es la más alta de la Serie A.
+
+### Dónde comprar las camisetas
+
+Encontrarás estos modelos a precios asequibles en nuestra [colección de la Serie A](/categories/serie-a).
+
+- [Camiseta del Nápoles 2026/27](/categories/napoli)
+- [Camiseta del Milan 2026/27](/categories/milan)
+- [Camiseta del Inter 2026/27](/categories/inter)
+- [Camiseta de la Juventus 2026/27](/categories/juventus)
+- [Camiseta de la Roma 2026/27](/categories/roma)
+
+[Ver todas las camisetas de la Serie A →](/categories/serie-a)
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295981/2tskits/blog/serie-a-2026-27.jpg",
-    imageAlt: "Maglie Serie A 2026-27 classifica",
-    author: "2TSKits",
+    imageAlt: "Clasificación de las camisetas de la Serie A 2026/27",
+    author: "DosCamis",
     publishedAt: "2026-09-18",
     updatedAt: "2026-09-24",
     category: "seasonal",
-    tags: [
-      "serie a",
-      "2026-27",
-      "maglie",
-      "napoli",
-      "milan",
-      "inter",
-      "juventus",
-      "classifica",
-    ],
+    tags: ["serie a", "2026/27", "camisetas", "nápoles", "milan", "inter", "juventus", "clasificación"],
     readingTime: 8,
   },
   {
     slug: "maglia-italia-2026-mondiali",
-    title: "Maglia Italia 2026: Tutto sul Kit Azzurro per i Mondiali",
+    title: "Camiseta de Italia 2026 para el Mundial",
     description:
-      "Analisi completa della nuova maglia Italia 2026 per i Mondiali. Design ispirato al 2006, dettagli dorati e tecnologia Adidas Climacool+. Scopri dove acquistarla.",
+      "Descubre los detalles dorados de la camiseta de Italia para 2026, su inspiración en el Mundial de 2006 y el tejido Adidas Climacool+.",
     content: `
-## La Maglia dell'Italia per i Mondiali 2026
+## La camiseta de Italia para el Mundial 2026
 
-La nuova maglia della Nazionale Italiana per i Mondiali 2026 è un omaggio ai 20 anni dalla vittoria del 2006. Adidas ha creato un kit che unisce nostalgia e innovazione.
+La camiseta de la selección italiana conmemora los veinte años de su victoria en 2006. Adidas combina detalles de aquella época con los últimos avances en tejidos.
 
-### Il Design: Omaggio al 2006
+### Un homenaje a 2006
 
-La maglia home trae ispirazione diretta dalla divisa che Cannavaro e compagni indossarono durante la trionfale campagna in Germania. Per la prima volta dal 2006, tornano i loghi dorati.
+La primera camiseta se inspira directamente en la que llevaron Cannavaro y sus compañeros durante el Mundial de Alemania. Por primera vez desde 2006, vuelven los logotipos dorados.
 
-**Elementi distintivi:**
-- Azzurro classico Italia
-- Logo Adidas dorato metallizzato
-- Stemma FIGC in oro
-- Colletto a V elegante
+**Detalles del diseño**
 
-### Tecnologia Adidas Climacool+ 2026
+- El clásico azul de Italia.
+- Logotipo de Adidas en dorado metalizado.
+- Escudo de la FIGC en dorado.
+- Cuello de pico.
 
-Questa maglia introduce la nuovissima tecnologia Climacool+ 2026:
+### Tecnología Adidas Climacool+ 2026
 
-- **Traspirabilità avanzata**: Tessuto mesh nelle zone ad alta sudorazione
-- **Termoregolazione**: Mantiene la temperatura corporea ottimale
-- **Leggerezza**: 15% più leggera della versione precedente
-- **Sostenibilità**: Realizzata con materiali riciclati
+La camiseta incorpora el tejido Climacool+ 2026.
 
-### Le Tre Versioni Disponibili
+- **Transpirabilidad.** La malla facilita la ventilación en las zonas donde más sudas.
+- **Regulación térmica.** El tejido ayuda a mantener una temperatura corporal adecuada.
+- **Ligereza.** Pesa un 15 % menos que la versión anterior.
+- **Materiales.** Está confeccionada con materiales reciclados.
 
-**Authentic (Player Version)**
-- Identica a quella dei giocatori
-- Vestibilità aderente
-- Tecnologia completa
-- Prezzo: Premium
+### Tres versiones disponibles
 
-**Fan Version**
-- Per l'uso quotidiano
-- Vestibilità comoda
-- Stesse grafiche dell'Authentic
-- Prezzo: Accessibile
+**Versión jugador (Authentic)**
 
-**Kids**
-- Per i piccoli tifosi
-- Taglie da 4 a 14 anni
-- Design identico all'adulto
+- El modelo que llevan los jugadores.
+- Corte ceñido.
+- Todas las prestaciones técnicas.
+- Precio más alto.
 
-### Storia delle Maglie Italia ai Mondiali
+**Versión aficionado (Fan Version)**
 
-| Anno | Risultato | Maglia Iconica |
+- Pensada para el día a día.
+- Corte cómodo.
+- Los mismos gráficos que la versión jugador.
+- Precio más asequible.
+
+**Versión infantil**
+
+- Para los aficionados más pequeños.
+- Tallas de 4 a 14 años.
+- El mismo diseño que la de adulto.
+
+### Las camisetas de Italia en los Mundiales
+
+| Año | Resultado | Camiseta |
 |------|-----------|----------------|
-| 2006 | CAMPIONI | Azzurro + oro |
-| 2010 | Gironi | Azzurro scuro |
-| 2014 | Gironi | Azzurro + bianco |
-| 2018 | Non qualificati | - |
-| 2022 | Non qualificati | - |
-| 2026 | ? | Azzurro + oro (omaggio 2006) |
+| 2006 | Campeona | Azul y dorado |
+| 2010 | Fase de grupos | Azul oscuro |
+| 2014 | Fase de grupos | Azul y blanco |
+| 2018 | No se clasificó | — |
+| 2022 | No se clasificó | — |
+| 2026 | — | Azul y dorado en homenaje a 2006 |
 
-### Perché Questa Maglia È Speciale
+### Qué hace especial a esta camiseta
 
-1. **Anniversario storico**: 20 anni dal trionfo di Berlino
-2. **Ritorno ai Mondiali**: L'Italia torna dopo 8 anni di assenza
-3. **Design celebrativo**: Omaggio agli eroi del 2006
-4. **Qualità Adidas**: Tecnologia all'avanguardia
+- Conmemora los veinte años de la victoria en Berlín.
+- Recuerda la ilusión por volver al Mundial después de dos ediciones de ausencia.
+- Rinde homenaje a los campeones de 2006.
+- Incorpora los últimos avances de Adidas.
 
-### Dove Acquistare la Maglia Italia 2026
+### Dónde comprar la camiseta de Italia 2026
 
-Su 2TSKits trovi la [maglia Italia 2026](/categories/italia) in tutte le versioni:
-- Spedizione gratuita in Italia
-- Qualità garantita
-- Reso facile entro 14 giorni
-- Possibilità di personalizzazione
+En DosCamis encontrarás las distintas versiones de la [camiseta de Italia 2026](/categories/italia). Puedes personalizarla con el nombre y el dorsal que elijas. Revisa las condiciones de envío y devolución antes de encargar una camiseta personalizada.
 
-Scopri anche le altre [maglie nazionali per i Mondiali 2026](/categories/world-cup-2026).
+También puedes explorar las [camisetas de otras selecciones para el Mundial 2026](/categories/world-cup-2026).
 
-### FAQ Maglia Italia 2026
+### Preguntas frecuentes sobre la camiseta de Italia 2026
 
-**Quando è stata presentata?**
-Settembre 2025, in vista delle qualificazioni ai Mondiali.
+**¿Cuándo se presentó?**
+En septiembre de 2025, de cara a la fase de clasificación para el Mundial.
 
-**Chi è lo sponsor tecnico?**
-Adidas, che ha sostituito Puma dal 2023.
+**¿Qué marca viste a Italia?**
+Adidas, que sustituyó a Puma en 2023.
 
-**La maglia away com'è?**
-Bianca con dettagli azzurri e oro, in stile anni '90.
+**¿Cómo es la segunda camiseta?**
+Blanca con detalles azules y dorados, al estilo de los años noventa.
 
-**Posso personalizzarla?**
-Sì, con nome e numero del tuo giocatore preferito.
+**¿Puedo personalizarla?**
+Sí, con el nombre y el dorsal de tu jugador favorito.
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790296003/2tskits/blog/maglia-italia-2026.jpg",
-    imageAlt: "Maglia Italia Mondiali 2026",
-    author: "2TSKits",
+    imageAlt: "Camiseta de Italia para el Mundial 2026",
+    author: "DosCamis",
     publishedAt: "2026-09-15",
     updatedAt: "2026-09-24",
     category: "team",
-    tags: [
-      "italia",
-      "mondiali 2026",
-      "nazionale",
-      "adidas",
-      "azzurri",
-      "maglia",
-    ],
+    tags: ["italia", "mundial 2026", "selección", "adidas", "azzurri", "camiseta"],
     readingTime: 7,
   },
   {
     slug: "player-version-vs-fan-version-differenze",
-    title: "Player Version vs Fan Version: Guida Completa alle Differenze",
+    title: "Versión jugador o aficionado, ¿qué camiseta te conviene?",
     description:
-      "Scopri le differenze tra maglie Player Version e Fan Version. Confronto materiali, vestibilità, prezzo e quale scegliere per le tue esigenze.",
+      "Comparamos los materiales, el corte y el precio de las camisetas Player Version y Fan Version para ayudarte a elegir.",
     content: `
-## Player Version vs Fan Version: Quale Scegliere?
+## ¿Qué diferencia hay entre la versión jugador y la versión aficionado?
 
-Una delle domande più frequenti quando si acquista una maglia da calcio è: "Qual è la differenza tra Player Version e Fan Version?". In questa guida analizziamo ogni aspetto per aiutarti a scegliere.
+Al comprar una camiseta de fútbol, es habitual encontrarse con dos versiones que parecen iguales a primera vista. El tejido y el corte cambian bastante la sensación al llevarlas. Aquí te contamos cómo distinguirlas.
 
-### Cos'è la Player Version (Authentic)
+### Qué es la versión jugador (Player Version)
 
-La Player Version, chiamata anche Authentic, è la maglia identica a quella indossata dai giocatori professionisti in campo.
+También conocida como Authentic, la versión jugador corresponde al modelo que llevan los futbolistas profesionales en el campo.
 
-**Caratteristiche:**
-- Tessuto tecnico ultraleggero
-- Vestibilità aderente e atletica
-- Cuciture termosaldate (no cuciture tradizionali)
-- Tecnologia di ventilazione avanzata
-- Badge speciali (es. patch Champions League autentiche)
+- Tejido técnico ultraligero.
+- Corte deportivo y ceñido.
+- Costuras termoselladas.
+- Ventilación avanzada.
+- Distintivos especiales, como los parches de la Champions League.
 
-### Cos'è la Fan Version
+### Qué es la versión aficionado (Fan Version)
 
-La Fan Version è progettata per l'uso quotidiano dei tifosi.
+La versión aficionado está pensada para llevarla a diario.
 
-**Caratteristiche:**
-- Tessuto più robusto e durevole
-- Vestibilità comoda e rilassata
-- Cuciture tradizionali
-- Stesse grafiche della Player Version
-- Badge stampati
+- Tejido más resistente y duradero.
+- Corte cómodo y holgado.
+- Costuras tradicionales.
+- Los mismos gráficos que la versión jugador.
+- Distintivos estampados.
 
-### Confronto Diretto
+### Comparativa de las dos versiones
 
-| Aspetto | Player Version | Fan Version |
+| Característica | Versión jugador | Versión aficionado |
 |---------|---------------|---------|
-| Tessuto | Ultraleggero | Robusto |
-| Vestibilità | Aderente | Comoda |
-| Cuciture | Termosaldate | Tradizionali |
-| Peso | ~130g | ~180g |
-| Traspirabilità | Massima | Buona |
-| Durabilità | Media | Alta |
-| Prezzo | Alto | Accessibile |
-| Uso ideale | Sport | Quotidiano |
+| Tejido | Ultraligero | Resistente |
+| Corte | Ceñido | Holgado |
+| Costuras | Termoselladas | Tradicionales |
+| Peso aproximado | 130 g | 180 g |
+| Transpirabilidad | Máxima | Buena |
+| Durabilidad | Media | Alta |
+| Precio | Alto | Asequible |
+| Uso ideal | Deportivo | Diario |
 
-### Quando Scegliere la Player Version
+### Cuándo elegir la versión jugador
 
-✅ Sei un atleta e la usi per giocare
-✅ Vuoi la massima autenticità
-✅ Preferisci vestibilità aderente
-✅ Non ti preoccupa il prezzo premium
-✅ La userai principalmente per lo sport
+- La quieres para jugar al fútbol.
+- Te interesa llevar el modelo que usan los jugadores.
+- Prefieres que te quede ceñida.
+- Te compensa pagar algo más por las prestaciones técnicas.
+- Vas a utilizarla sobre todo para hacer deporte.
 
-### Quando Scegliere la Fan Version
+### Cuándo elegir la versión aficionado
 
-✅ La indossi principalmente allo stadio
-✅ Vuoi una vestibilità comoda
-✅ Cerchi un buon rapporto qualità/prezzo
-✅ La laverai frequentemente
-✅ La usi nella vita quotidiana
+- Te la pones sobre todo para ir al estadio.
+- Te gusta llevar la ropa holgada.
+- Buscas una buena relación calidad-precio.
+- Vas a lavarla con frecuencia.
+- La quieres para el día a día.
 
-### Consigli per la Taglia
+### Consejos para elegir talla
 
-**Player Version:**
-- Prendi una taglia in più rispetto al solito
-- Se sei M, prendi L
-- La vestibilità è molto aderente
+**Versión jugador**
 
-**Fan Version:**
-- Prendi la tua taglia normale
-- Se sei M, prendi M
-- La vestibilità è già comoda
+El corte es muy ceñido. Te recomendamos una talla más de la habitual. Si sueles usar una M, prueba con la L.
 
-### Le Differenze Visive
+**Versión aficionado**
 
-A prima vista, Player Version e Fan Version sono quasi identiche. Le differenze principali sono:
+El corte ya es holgado. Si sueles usar una M, elige esa misma talla.
 
-1. **Etichetta interna**: "Authentic" vs "Fan"
-2. **Badge**: Ricamati vs stampati
-3. **Finitura tessuto**: Più lucido vs più opaco
-4. **Colletto**: Spesso diverso nel dettaglio
+### Cómo distinguirlas a simple vista
 
-### Il Nostro Consiglio
+Las dos versiones se parecen mucho. Fíjate en estos cuatro detalles.
 
-Per la maggior parte dei tifosi, **la Fan Version è la scelta migliore**:
+- **Etiqueta interior.** Suele indicar «Authentic» o «Fan».
+- **Distintivos.** Pueden ir bordados en la versión jugador y estampados en la de aficionado.
+- **Acabado del tejido.** La versión jugador suele tener más brillo y la de aficionado es más mate.
+- **Cuello.** A menudo cambia algún detalle del acabado.
 
-- Stesso design della Player Version
-- Più comoda per l'uso quotidiano
-- Più resistente ai lavaggi
-- Prezzo più accessibile
+### Nuestra recomendación
 
-Scegli la Player Version solo se:
-- Vuoi il massimo dell'autenticità
-- La usi per giocare a calcio
-- Non ti preoccupa spendere di più
+Para la mayoría de los aficionados, **la versión aficionado es la más práctica**. Conserva el diseño de la versión jugador, resulta cómoda para el día a día, resiste mejor los lavados y cuesta menos.
 
-### FAQ
+Si te interesa llevar el modelo de los futbolistas, vas a usarlo para jugar y estás dispuesto a pagar algo más, elige la versión jugador.
 
-**La qualità della Fan Version è inferiore?**
-No, è semplicemente diversa. La Fan Version è progettata per durare di più nell'uso quotidiano.
+### Preguntas frecuentes
 
-**I colori sono uguali?**
-Sì, i colori e le grafiche sono identici.
+**¿La versión aficionado es de menor calidad?**
+Cada una tiene su función. La versión aficionado está pensada para resistir el uso diario.
 
-**Quale comprare per regalo?**
-Consigliamo la Fan Version per la maggior parte delle persone.
+**¿Los colores son iguales?**
+Sí, coinciden tanto los colores como los gráficos.
 
-### Esplora la Nostra Collezione
+**¿Qué versión compro para regalar?**
+Para la mayoría de las personas recomendamos la versión aficionado.
 
-Sfoglia le nostre maglie:
-- [Maglie Serie A](/categories/serie-a) - Juventus, Inter, Milan, Napoli e tutte le squadre italiane
-- [Premier League](/categories/premier-league) - Liverpool, Manchester City, Chelsea e più
-- [Maglie Nazionali](/categories/nazionali) - Italia, Argentina, Brasile e tutte le nazionali
+### Explora nuestra colección
 
-[Vai allo Shop →](/shop)
+- [Camisetas de la Serie A](/categories/serie-a) del Milan, el Inter, la Juventus, el Nápoles y otros equipos italianos.
+- [Premier League](/categories/premier-league) con el Liverpool, el Manchester City, el Chelsea y muchos más.
+- [Camisetas de selecciones](/categories/nazionali) como Italia, Argentina y Brasil.
+
+[Ir a la tienda →](/shop)
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295986/2tskits/blog/player-vs-replica.jpg",
-    imageAlt: "Confronto Player Version vs Fan Version",
-    author: "2TSKits",
+    imageAlt: "Comparativa de la versión jugador y la versión aficionado",
+    author: "DosCamis",
     publishedAt: "2026-09-10",
     updatedAt: "2026-09-24",
     category: "comparison",
-    tags: [
-      "player version",
-      "fan version",
-      "authentic",
-      "confronto",
-      "guida",
-      "differenze",
-    ],
+    tags: ["versión jugador", "versión aficionado", "authentic", "comparativa", "guía", "diferencias"],
     readingTime: 6,
   },
   {
     slug: "maglia-juventus-2026-27-collezione",
-    title: "Maglia Juventus 2026-27: Home, Away e Third Kit Completo",
+    title: "Las tres equipaciones de la Juventus 2026/27",
     description:
-      "Scopri la collezione completa Juventus 2026-27. Analisi design home, away e third kit Adidas. Dove comprare le maglie Juve a prezzi accessibili.",
+      "Descubre los diseños de Adidas para la primera, segunda y tercera camiseta de la Juventus 2026/27 y dónde comprarlas a buen precio.",
     content: `
-## Juventus 2026-27: La Collezione Completa
+## La colección completa de la Juventus 2026/27
 
-Adidas presenta la nuova collezione Juventus 2026-27, un ritorno alle origini con strisce bianconere classiche e dettagli moderni.
+Adidas recupera las clásicas franjas blancas y negras de la Juventus y las combina con detalles modernos en la colección 2026/27.
 
-### Home Kit: Il Ritorno delle Strisce
+### Primera equipación, el regreso de las franjas
 
-Dopo anni di esperimenti, la Juventus torna alle iconiche strisce verticali bianconere. Un design che celebra la tradizione del club.
+Tras varios años de experimentos, la Juventus vuelve a las franjas verticales blancas y negras que forman parte de la historia del club.
 
-**Caratteristiche:**
-- Strisce verticali classiche bianche e nere
-- Colletto a V con bordo dorato
-- Stemma ricamato con corona
-- Sponsor Jeep in posizione centrale
-- Tessuto Adidas AEROREADY
+- Franjas verticales en blanco y negro.
+- Cuello de pico con ribete dorado.
+- Escudo bordado con corona.
+- Logotipo de Jeep en el centro.
+- Tejido Adidas AEROREADY.
 
-**I dettagli che fanno la differenza:**
-- Interno collo con scritta "Fino Alla Fine"
-- Tre strisce Adidas nere sulle spalle
-- Finitura premium sul logo
+**Detalles que marcan la diferencia**
 
-### Away Kit: Eleganza in Trasferta
+- El lema «Fino Alla Fine» en el interior del cuello.
+- Las tres franjas negras de Adidas en los hombros.
+- El acabado del logotipo.
 
-Il kit da trasferta opta per un elegante blu navy con dettagli bianchi, un omaggio agli anni '90.
+### Segunda equipación en azul marino
 
-**Caratteristiche:**
-- Base blu navy profondo
-- Dettagli bianchi e oro
-- Pattern geometrico sottile
-- Colletto moderno
+El azul marino con detalles blancos de la segunda equipación es un guiño a los años noventa.
 
-### Third Kit: Audacia e Innovazione
+- Fondo azul marino intenso.
+- Detalles blancos y dorados.
+- Estampado geométrico discreto.
+- Cuello de corte moderno.
 
-Il terzo kit osa con un design contemporaneo che guarda al futuro mantenendo l'identità bianconera.
+### Tercera equipación inspirada en Turín
 
-**Caratteristiche:**
-- Base grigia con texture
-- Accenti nero e oro
-- Design ispirato all'architettura torinese
-- Limited edition feeling
+La tercera camiseta conserva la identidad de la Juventus con un diseño más atrevido.
 
-### La Storia delle Maglie Juventus
+- Fondo gris con textura.
+- Toques negros y dorados.
+- Motivos inspirados en la arquitectura de Turín.
+- Acabados que recuerdan a una edición limitada.
 
-| Decennio | Stile Dominante |
+### Historia de las camisetas de la Juventus
+
+| Década | Estilo predominante |
 |----------|-----------------|
-| 1980s | Strisce larghe, sponsor Ariston |
-| 1990s | Strisce sottili, sponsor Sony |
-| 2000s | Strisce moderne, sponsor Tamoil |
-| 2010s | Esperimenti (mezza maglia 2019) |
-| 2020s | Ritorno classico |
+| Años 80 | Franjas anchas y patrocinio de Ariston |
+| Años 90 | Franjas finas y patrocinio de Sony |
+| Años 2000 | Franjas modernas y patrocinio de Tamoil |
+| Años 2010 | Diseños experimentales como la camiseta dividida en dos de 2019 |
+| Años 2020 | Regreso al estilo clásico |
 
-### Taglie e Vestibilità
+### Tallas y ajuste
 
-La collezione Juventus 2026-27 è disponibile in:
-- **Uomo**: S, M, L, XL, XXL
-- **Donna**: XS, S, M, L, XL
-- **Bambino**: 4-6, 6-8, 8-10, 10-12, 12-14
+La colección de la Juventus 2026/27 está disponible en las siguientes tallas.
 
-**Consiglio vestibilità**: Le maglie Adidas vestono regolari. Prendi la tua taglia normale.
+- **Hombre.** S, M, L, XL y XXL.
+- **Mujer.** XS, S, M, L y XL.
+- **Infantil.** 4-6, 6-8, 8-10, 10-12 y 12-14 años.
 
-### I Giocatori più Richiesti
+Las camisetas de Adidas suelen tallar de forma estándar. Te recomendamos tu talla habitual.
 
-Per la personalizzazione, i nomi più richiesti sono:
-1. Vlahović #9
-2. Chiesa #7
-3. Yildiz #10
-4. Locatelli #5
-5. Bremer #3
+### Los nombres más pedidos
 
-### Dove Acquistare
+Estos son los nombres y dorsales que más eligen los aficionados para personalizar sus camisetas.
 
-Su 2TSKits trovi l'intera [collezione Juventus 2026-27](/categories/juventus):
+- Vlahović, 9
+- Chiesa, 7
+- Yildiz, 10
+- Locatelli, 5
+- Bremer, 3
 
-✅ Home Kit da €34.99
-✅ Away Kit da €34.99
-✅ Third Kit da €34.99
-✅ [Kids Kit](/categories/completini-bambino) da €29.99
-✅ Personalizzazione disponibile
-✅ Spedizione gratuita in Italia
+### Dónde comprar las camisetas
 
-[Scopri tutte le maglie Juventus →](/categories/juventus)
+En DosCamis encontrarás la [colección de la Juventus 2026/27](/categories/juventus).
 
-### FAQ Juventus 2026-27
+- Primera equipación desde 34,99 €.
+- Segunda equipación desde 34,99 €.
+- Tercera equipación desde 34,99 €.
+- [Equipación infantil](/categories/completini-bambino) desde 29,99 €.
+- Personalización disponible.
 
-**Quando sono uscite le nuove maglie?**
-Luglio 2026, prima dell'inizio della stagione.
+[Ver todas las camisetas de la Juventus →](/categories/juventus)
 
-**Posso aggiungere patch Champions League?**
-Sì, puoi aggiungere le patch che preferisci.
+### Preguntas frecuentes sobre la Juventus 2026/27
+
+**¿Cuándo salieron las nuevas camisetas?**
+En julio de 2026, antes de que empezara la temporada.
+
+**¿Puedo añadir parches de la Champions League?**
+Sí, puedes añadir los parches que prefieras.
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295988/2tskits/blog/maglia-juventus-2026.jpg",
-    imageAlt: "Collezione Juventus 2026-27",
-    author: "2TSKits",
+    imageAlt: "Colección de la Juventus 2026/27",
+    author: "DosCamis",
     publishedAt: "2026-09-05",
     updatedAt: "2026-09-24",
     category: "team",
-    tags: [
-      "juventus",
-      "juve",
-      "2026-27",
-      "adidas",
-      "serie a",
-      "bianconeri",
-      "home",
-      "away",
-    ],
+    tags: ["juventus", "juve", "2026/27", "adidas", "serie a", "bianconeri", "primera equipación", "segunda equipación"],
     readingTime: 6,
   },
   {
     slug: "maglia-croazia-2026-mondiali-adidas",
-    title: "Maglia Croazia 2026: I Nuovi Kit Adidas per i Mondiali",
+    title: "Las nuevas camisetas de Croacia para el Mundial 2026",
     description:
-      "Adidas svela le nuove maglie della Croazia per i Mondiali 2026. Design iconico a scacchi, tecnologia avanzata e omaggio alla tradizione. Scopri tutti i dettagli.",
+      "Descubre las camisetas de Adidas para Croacia, con su característico estampado de cuadros, tejidos técnicos y detalles que recuerdan la historia de la selección.",
     content: `
-## Croazia 2026: Le Nuove Maglie Adidas per i Mondiali
+## Las camisetas de Adidas para Croacia en el Mundial 2026
 
-La Croazia si presenta ai Mondiali 2026 con una collezione spettacolare firmata Adidas. È la prima collaborazione tra il brand tedesco e la Federazione Croata, e il risultato è all'altezza delle aspettative.
+Croacia presenta una nueva colección de Adidas para el Mundial 2026. La primera colaboración entre la marca alemana y la federación croata ha estado a la altura de las expectativas.
 
-### Home Kit: Il Classico a Scacchi Reinventato
+### Una nueva versión del clásico de cuadros
 
-La maglia home mantiene l'iconico pattern a scacchi rossi e bianchi che ha reso la Croazia riconoscibile in tutto il mondo. Ma Adidas ha aggiunto tocchi moderni che elevano il design.
+La primera camiseta conserva los cuadros rojos y blancos que hacen reconocible a Croacia en todo el mundo. Adidas introduce varios cambios en el diseño.
 
-**Caratteristiche principali:**
-- Pattern a scacchi asimmetrico con sfumature
-- Colletto a V elegante con bordo rosso
-- Logo Adidas e stemma HNS in posizione centrale
-- Tecnologia HEAT.RDY per massima traspirabilità
-- Dettagli dorati che celebrano i successi della nazionale
+- Cuadros asimétricos con degradados.
+- Cuello de pico con ribete rojo.
+- Logotipo de Adidas y escudo de la HNS en el centro.
+- Tecnología HEAT.RDY para facilitar la transpiración.
+- Detalles dorados que celebran los éxitos de la selección.
 
-### Away Kit: Eleganza in Blu Scuro
+### Segunda equipación en azul oscuro
 
-Il kit da trasferta opta per un sofisticato blu navy con pattern a scacchi tono su tono, visibile solo in determinate condizioni di luce.
+La segunda camiseta combina varios tonos de azul marino. Los cuadros del tejido solo se aprecian cuando la luz incide desde ciertos ángulos.
 
-**Dettagli del design:**
-- Base blu scuro profondo
-- Scacchi "shadow" in rilievo
-- Accenti rossi sul colletto e sui polsini
-- Stemma ricamato con filo dorato
+- Fondo azul oscuro intenso.
+- Cuadros en relieve con efecto de sombra.
+- Toques rojos en el cuello y en los puños.
+- Escudo bordado con hilo dorado.
 
-### La Storia delle Maglie Croazia ai Mondiali
+### Las camisetas de Croacia en los Mundiales
 
-| Anno | Risultato | Kit Memorabile |
+| Año | Resultado | Equipación |
 |------|-----------|----------------|
-| 1998 | Terzo posto | Lotto - debutto iconico |
-| 2002 | Gironi | Nike - design innovativo |
-| 2018 | Finale | Nike - scacchi classici |
-| 2022 | Terzo posto | Nike - bronze medal run |
-| 2026 | ? | Adidas - nuovo capitolo |
+| 1998 | Tercer puesto | El inolvidable debut con Lotto |
+| 2002 | Fase de grupos | El diseño innovador de Nike |
+| 2018 | Finalista | Los cuadros clásicos de Nike |
+| 2022 | Tercer puesto | La camiseta de Nike con la que ganó el bronce |
+| 2026 | — | Una nueva etapa con Adidas |
 
-### Perché la Croazia È Sempre Protagonista
+### Por qué Croacia siempre destaca
 
-Nonostante una popolazione di soli 4 milioni, la Croazia produce talenti straordinari:
+Con apenas cuatro millones de habitantes, Croacia ha dado al fútbol jugadores de primer nivel.
 
-- **Luka Modrić** - Pallone d'Oro 2018
-- **Ivan Rakitić** - Campione d'Europa con il Barcellona
-- **Mateo Kovačić** - Vincitore Champions League
-- **Joško Gvardiol** - Miglior difensore giovane del mondo
+- **Luka Modrić**, Balón de Oro en 2018.
+- **Ivan Rakitić**, campeón de Europa con el Barcelona.
+- **Mateo Kovačić**, ganador de la Champions League.
+- **Joško Gvardiol**, uno de los defensas jóvenes más destacados del mundo.
 
-### Le Taglie Disponibili
+### Tallas disponibles
 
-La collezione Croazia 2026 è disponibile in:
-- **Uomo**: S, M, L, XL, XXL
-- **Donna**: XS, S, M, L, XL
-- **Bambino**: Taglie 4-14 anni
+La colección de Croacia 2026 está disponible en las siguientes tallas.
 
-### Dove Acquistare
+- **Hombre.** S, M, L, XL y XXL.
+- **Mujer.** XS, S, M, L y XL.
+- **Infantil.** De 4 a 14 años.
 
-Trova la [maglia Croazia 2026](/categories/nazionali) su 2TSKits:
-- Maglie di alta qualità
-- Spedizione gratuita in Italia
-- Reso facile entro 14 giorni
+### Dónde comprar la camiseta
 
-Scopri anche le altre [maglie nazionali per i Mondiali 2026](/categories/world-cup-2026).
+Encuentra la [camiseta de Croacia 2026](/categories/nazionali) en DosCamis. Consulta las opciones de envío y las condiciones de devolución en un plazo de 14 días.
+
+Descubre también las [camisetas de otras selecciones para el Mundial 2026](/categories/world-cup-2026).
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295963/2tskits/blog/maglia-croazia-2026.jpg",
-    imageAlt: "Maglia Croazia Mondiali 2026 Adidas",
-    author: "2TSKits",
+    imageAlt: "Camiseta de Adidas para Croacia en el Mundial 2026",
+    author: "DosCamis",
     publishedAt: "2026-09-24",
     updatedAt: "2026-09-24",
     category: "news",
-    tags: [
-      "croazia",
-      "mondiali 2026",
-      "adidas",
-      "nazionali",
-      "world cup",
-      "scacchi",
-    ],
+    tags: ["croacia", "mundial 2026", "adidas", "selecciones", "copa del mundo", "cuadros"],
     readingTime: 5,
   },
   {
     slug: "maglia-inter-third-kit-2026-27",
-    title: "Inter Milan Third Kit 2026-27: Omaggio agli Anni '90",
+    title: "La tercera camiseta del Inter de Milán 2026/27 rinde homenaje a los años 90",
     description:
-      "Nike presenta la terza maglia dell'Inter 2026-27 ispirata agli anni '90. Design retro, colori audaci e dettagli vintage. Analisi completa del nuovo kit nerazzurro.",
+      "Nike recupera el estilo de los noventa en la tercera equipación del Inter 2026/27. Repasamos sus colores, motivos geométricos y detalles retro.",
     content: `
-## Inter Milan Third Kit 2026-27: Un Tuffo negli Anni '90
+## La tercera equipación del Inter de Milán 2026/27 nos lleva a los noventa
 
-Nike sorprende tutti con la terza maglia dell'Inter per la stagione 2026-27. Un design che guarda al passato glorioso del club, reinterpretando l'estetica degli anni '90.
+Nike ha sorprendido con la tercera camiseta del Inter para la temporada 2026/27. El diseño recupera la estética de una de las épocas más recordadas del club.
 
-### Il Design: Nostalgia Moderna
+### Un diseño que despierta recuerdos
 
-La maglia third trae ispirazione diretta dalle divise che l'Inter indossava durante l'era Ronaldo, Baggio e Zanetti. Un omaggio ai tifosi che hanno vissuto quegli anni magici.
+La tercera camiseta se inspira en las equipaciones que lucía el Inter en la época de Ronaldo, Baggio y Zanetti. Es un homenaje a los aficionados que vivieron aquellos años.
 
-**Elementi distintivi:**
-- Base gialla con grafiche geometriche nere
-- Pattern ispirato al kit 1996-97
-- Colletto polo con bottoni
-- Logo Nike vintage "Futura"
-- Stemma Inter ricamato con bordo dorato
+- Fondo amarillo con motivos geométricos negros.
+- Estampado inspirado en la camiseta de 1996/97.
+- Cuello de polo con botones.
+- Logotipo clásico «Futura» de Nike.
+- Escudo del Inter bordado con ribete dorado.
 
-### Tecnologia Nike Dri-FIT ADV
+### Tecnología Nike Dri-FIT ADV
 
-Nonostante il look retrò, la tecnologia è all'avanguardia:
-- Tessuto Dri-FIT ADV di ultima generazione
-- Zone di ventilazione strategiche
-- Cuciture piatte anti-sfregamento
-- Materiali riciclati al 100%
+Bajo su aspecto retro, la camiseta incorpora varias mejoras técnicas.
 
-### Perché Gli Anni '90 Sono Tornati
+- Tejido Dri-FIT ADV de última generación.
+- Zonas de ventilación en puntos clave.
+- Costuras planas para evitar rozaduras.
+- Materiales 100 % reciclados.
 
-Il calcio degli anni '90 rappresenta un'epoca d'oro:
+### ¿Por qué vuelven los años 90?
 
-1. **Stelle mondiali in Serie A** - Ronaldo, Zidane, Batistuta
-2. **Design audaci** - Colori vivaci, pattern geometrici
-3. **Rivalità epiche** - Derby infuocati, campionati combattuti
-4. **Nostalgia millennial** - Una generazione che rivive i ricordi
+Muchos aficionados recuerdan los noventa como una época dorada del fútbol.
 
-### I Giocatori più Richiesti per la Personalizzazione
+- **Estrellas mundiales en la Serie A.** Ronaldo, Zidane y Batistuta compartían campeonato.
+- **Diseños atrevidos.** Triunfaban los colores vivos y los estampados geométricos.
+- **Grandes rivalidades.** Los derbis se vivían con pasión y las ligas se disputaban hasta el final.
+- **Nostalgia.** Toda una generación revive sus primeros recuerdos del fútbol.
 
-1. Lautaro Martínez #10
-2. Nicolò Barella #23
-3. Marcus Thuram #9
-4. Alessandro Bastoni #95
-5. Hakan Çalhanoğlu #20
+### Los nombres y dorsales más pedidos
 
-### La Collezione Inter 2026-27 Completa
+- Lautaro Martínez, 10
+- Nicolò Barella, 23
+- Marcus Thuram, 9
+- Alessandro Bastoni, 95
+- Hakan Çalhanoğlu, 20
 
-| Kit | Design | Ispirazione |
+### La colección completa del Inter 2026/27
+
+| Equipación | Diseño | Inspiración |
 |-----|--------|-------------|
-| Home | Strisce nerazzurre | Tradizione |
-| Away | Bianco con dettagli | Eleganza |
-| Third | Giallo anni '90 | Nostalgia |
+| Primera | Franjas negras y azules | Tradición |
+| Segunda | Fondo blanco con detalles | Elegancia |
+| Tercera | Amarillo al estilo de los años 90 | Nostalgia |
 
-### Dove Acquistare
+### Dónde comprar las camisetas
 
-Trova la [collezione Inter 2026-27](/categories/inter) su 2TSKits:
+En DosCamis encontrarás la [colección del Inter 2026/27](/categories/inter).
 
-✅ Home Kit da €34.99
-✅ Away Kit da €34.99
-✅ Third Kit da €34.99
-✅ Personalizzazione disponibile
-✅ Spedizione gratuita in Italia
+- Primera equipación desde 34,99 €.
+- Segunda equipación desde 34,99 €.
+- Tercera equipación desde 34,99 €.
+- Personalización disponible.
 
-[Scopri tutte le maglie Inter →](/categories/inter)
+[Ver todas las camisetas del Inter →](/categories/inter)
 
-Esplora anche le altre [maglie Serie A](/categories/serie-a).
+También puedes explorar las demás [camisetas de la Serie A](/categories/serie-a).
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295968/2tskits/blog/inter-third-kit-2026.jpg",
-    imageAlt: "Inter Milan Third Kit 2026-27 Nike",
-    author: "2TSKits",
+    imageAlt: "Tercera camiseta del Inter de Milán 2026/27 de Nike",
+    author: "DosCamis",
     publishedAt: "2026-09-23",
     updatedAt: "2026-09-24",
     category: "news",
-    tags: [
-      "inter",
-      "inter milan",
-      "nike",
-      "third kit",
-      "serie a",
-      "anni 90",
-      "retro",
-    ],
+    tags: ["inter", "inter de milán", "nike", "tercera equipación", "serie a", "años 90", "retro"],
     readingTime: 5,
   },
   {
     slug: "maglie-calcio-retro-reissue-2026",
-    title: "Maglie Retro 2026: Le Migliori Riedizioni da Collezione",
+    title: "Camisetas retro de 2026 que merece la pena coleccionar",
     description:
-      "Guida alle migliori maglie retro rieditate nel 2026. Da Svezia 1994 a Germania 2014, scopri i kit vintage più iconici tornati sul mercato.",
+      "Desde la Suecia de 1994 hasta la Alemania de 2014, repasamos las camisetas clásicas que han vuelto a las tiendas en 2026.",
     content: `
-## Le Migliori Maglie Retro Rieditate nel 2026
+## Las mejores reediciones de camisetas retro de 2026
 
-Il 2026 è l'anno del grande ritorno delle maglie vintage. Adidas, Nike e Puma stanno rieditando alcuni dei kit più iconici della storia del calcio. Ecco le migliori.
+Las camisetas retro vuelven con fuerza en 2026. Adidas, Nike y Puma recuperan algunas de las equipaciones más recordadas de la historia del fútbol. Estas son nuestras favoritas.
 
-### Adidas Reissue Collection 2026
+### La colección de reediciones de Adidas de 2026
 
-Adidas ha lanciato una collezione speciale che celebra i Mondiali degli anni '90 e 2000.
+Adidas ha lanzado una colección especial que recuerda los Mundiales de los noventa y los primeros años del siglo XXI.
 
-#### 1. Svezia 1994 Home
+### 1. Primera camiseta de Suecia de 1994
 
-La maglia gialla che accompagnò la Svezia al terzo posto nel Mondiale USA '94. Un design pulito ed elegante che non passa mai di moda.
+La camiseta amarilla acompañó a Suecia hasta el tercer puesto del Mundial de Estados Unidos de 1994. Su diseño sencillo y elegante sigue vigente.
 
-**Caratteristiche:**
-- Giallo brillante classico
-- Tre strisce blu sulle spalle
-- Stemma ricamato
-- Colletto a V vintage
+- El clásico amarillo intenso.
+- Tres franjas azules en los hombros.
+- Escudo bordado.
+- Cuello de pico de estilo retro.
 
-#### 2. Germania 2014 Away
+### 2. Segunda camiseta de Alemania de 2014
 
-La maglia rossa che la Germania indossò durante la trionfale campagna in Brasile. Iconico il gol di Götze in finale.
+La camiseta roja que Alemania llevó en su camino al título en Brasil recuerda aquel Mundial y el inolvidable gol de Götze en la final.
 
-**Caratteristiche:**
-- Rosso intenso con dettagli neri
-- Design minimalista
-- Tecnologia moderna su taglio vintage
+- Rojo intenso con detalles negros.
+- Diseño minimalista.
+- Tejido moderno con corte clásico.
 
-#### 3. Belgio 1986 Home
+### 3. Primera camiseta de Bélgica de 1986
 
-Il kit dei Diavoli Rossi ai Mondiali del Messico. Un pezzo di storia del calcio belga.
+La equipación de los Diablos Rojos en el Mundial de México es una pieza de la historia del fútbol belga.
 
-#### 4. Spagna 1994 Home
+### 4. Primera camiseta de España de 1994
 
-La maglia della Furia Roja con il design geometrico che definì un'epoca.
+La camiseta de la selección española destaca por un diseño geométrico que marcó una época.
 
-### Perché Collezionare Maglie Retro
+### Por qué coleccionar camisetas retro
 
-Le maglie vintage sono più di semplici capi d'abbigliamento:
+- **Recuerdos.** Cada camiseta puede transportarte a un partido histórico.
+- **Diseño.** La estética de los noventa resulta inconfundible.
+- **Calidad.** Las reediciones incorporan materiales actuales.
+- **Coleccionismo.** Algunos modelos acaban siendo piezas muy buscadas.
 
-1. **Valore emotivo** - Ricordi di momenti storici
-2. **Design unico** - Estetica irripetibile degli anni '90
-3. **Qualità premium** - Riedizioni con materiali moderni
-4. **Investimento** - Alcune diventano pezzi da collezione
+### Cómo reconocer una buena reedición
 
-### Come Riconoscere una Buona Riedizione
-
-| Aspetto | Originale | Riedizione Qualità | Fake |
+| Característica | Original | Reedición de calidad | Falsificación |
 |---------|-----------|-------------------|------|
-| Tessuto | Vintage | Moderno premium | Economico |
-| Stemmi | Originali | Ricamati | Stampati male |
-| Etichette | D'epoca | "Reissue" | Generiche |
-| Cuciture | D'epoca | Precise | Irregolari |
+| Tejido | De la época | Moderno y de calidad | Económico |
+| Escudos | Originales | Bordados | Mal estampados |
+| Etiquetas | De la época | «Reissue» | Genéricas |
+| Costuras | De la época | Precisas | Irregulares |
 
-### Le Maglie Retro Più Cercate in Italia
+### Las camisetas retro más buscadas en Italia
 
-1. **Italia 1994** - La maglia di Baggio a USA '94
-2. **Milan 1988-90** - L'era Gullit-Van Basten
-3. **Napoli 1987-88** - Il primo Scudetto di Maradona
-4. **Juventus 1996** - La Champions di Lippi
-5. **Inter 1997-98** - Il Ronaldo nerazzurro
+- **Italia 1994.** La camiseta de Baggio en el Mundial de Estados Unidos.
+- **Milan 1988-90.** La época de Gullit y Van Basten.
+- **Nápoles 1987/88.** La camiseta que recuerda el primer Scudetto de Maradona.
+- **Juventus 1996.** La Champions de Lippi.
+- **Inter 1997/98.** El Ronaldo del Inter.
 
-### Dove Trovare Maglie Retro di Qualità
+### Dónde encontrar camisetas retro de calidad
 
-Su 2TSKits abbiamo una [collezione retro](/categories/retro) curata:
+En DosCamis seleccionamos cada modelo de nuestra [colección retro](/categories/retro).
 
-- Riedizioni fedeli agli originali
-- Materiali di alta qualità
-- Prezzi accessibili
-- Taglie dalla S alla XXL
+- Reediciones fieles a los diseños originales.
+- Materiales de calidad.
+- Precios asequibles.
+- Tallas de la S a la XXL.
 
-[Esplora la collezione Retro →](/categories/retro)
+[Explora la colección retro →](/categories/retro)
 
-### Consigli per la Cura delle Maglie Vintage
+### Cómo cuidar tus camisetas retro
 
-- Lavare a 30° massimo
-- Non usare l'asciugatrice
-- Stirare a bassa temperatura al rovescio
-- Conservare appese, non piegate
+- Lávalas a 30 °C como máximo.
+- Evita la secadora.
+- Plánchalas del revés a baja temperatura.
+- Guárdalas en perchas para evitar que se formen pliegues.
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295972/2tskits/blog/maglie-retro-2026.jpg",
-    imageAlt: "Collezione maglie retro calcio 2026",
-    author: "2TSKits",
+    imageAlt: "Colección de camisetas de fútbol retro de 2026",
+    author: "DosCamis",
     publishedAt: "2026-09-22",
     updatedAt: "2026-09-24",
     category: "guide",
-    tags: [
-      "retro",
-      "vintage",
-      "reissue",
-      "collezione",
-      "adidas",
-      "anni 90",
-      "mondiali",
-    ],
+    tags: ["retro", "vintage", "reedición", "colección", "adidas", "años 90", "mundiales"],
     readingTime: 6,
   },
   {
     slug: "auxerre-terza-maglia-2026-27-macron",
-    title: "Auxerre Third Kit 2026-27: Il Ritorno in Ligue 1 con Stile",
+    title: "La tercera camiseta del Auxerre 2026/27 celebra su vuelta a la Ligue 1",
     description:
-      "Macron presenta la terza maglia dell'Auxerre 2026-27. Design innovativo per il club borgognone tornato nell'élite del calcio francese.",
+      "Macron presenta la tercera camiseta del Auxerre 2026/27, un diseño inspirado en Borgoña para el regreso del club a la élite del fútbol francés.",
     content: `
-## Auxerre 2026-27: La Terza Maglia Macron
+## La tercera camiseta de Macron para el Auxerre 2026/27
 
-L'AJ Auxerre completa la sua collezione 2026-27 con una terza maglia che celebra la storia del club e guarda al futuro. Macron conferma il suo impegno nel creare design unici per ogni squadra.
+El AJ Auxerre completa su colección 2026/27 con una tercera camiseta que celebra la historia del club. Macron vuelve a diseñar una equipación inspirada en el entorno del equipo.
 
-### Il Design: Tradizione e Innovazione
+### La arquitectura de Borgoña en la camiseta
 
-La maglia third si distingue per un design audace che mescola elementi storici con un'estetica contemporanea.
+La tercera equipación combina elementos de la historia de la región con un corte actual.
 
-**Caratteristiche principali:**
-- Base nera con inserti blu royal
-- Pattern geometrico ispirato all'architettura borgognona
-- Colletto moderno con dettagli bianchi
-- Stemma AJA in posizione centrale
-- Tessuto Macron ECO-Fabric sostenibile
+- Fondo negro con paneles en azul rey.
+- Estampado geométrico inspirado en la arquitectura de Borgoña.
+- Cuello moderno con detalles blancos.
+- Escudo del AJA en el centro.
+- Tejido sostenible ECO-Fabric de Macron.
 
-### La Storia dell'Auxerre
+### Historia del Auxerre
 
-L'AJ Auxerre rappresenta una delle storie più belle del calcio francese:
+La trayectoria del AJ Auxerre es una de las más entrañables del fútbol francés.
 
-| Decennio | Momento Storico |
+| Época | Hito |
 |----------|-----------------|
-| 1980s | Promozione in Ligue 1 |
-| 1990s | Era Guy Roux - Coppe nazionali |
-| 1996 | Campioni di Francia |
-| 2000s | Semifinale Champions League |
-| 2020s | Rinascita e ritorno in Ligue 1 |
+| Años 80 | Ascenso a la Ligue 1 |
+| Años 90 | Copas nacionales con Guy Roux |
+| 1996 | Campeón de Francia |
+| Años 2000 | Participación en la Champions League |
+| Años 2020 | Recuperación y vuelta a la Ligue 1 |
 
-### Guy Roux: La Leggenda
+### Guy Roux, una leyenda del club
 
-Guy Roux ha allenato l'Auxerre per 44 anni, costruendo un modello di club basato sulla formazione dei giovani. Tra i suoi "figli calcistici":
+Guy Roux entrenó al Auxerre durante 44 años y construyó un proyecto basado en la formación de jóvenes. Estos son algunos de los futbolistas que pasaron por sus manos.
 
-- **Eric Cantona** - Leggenda del Manchester United
-- **Laurent Blanc** - Campione del Mondo 1998
-- **Djibril Cissé** - Bomber della Ligue 1
-- **Philippe Mexès** - Difensore di Roma e Milan
+- **Éric Cantona**, leyenda del Manchester United.
+- **Laurent Blanc**, campeón del mundo en 1998.
+- **Djibril Cissé**, goleador de la Ligue 1.
+- **Philippe Mexès**, defensa de la Roma y del Milan.
 
-### La Collezione Completa 2026-27
+### La colección completa de 2026/27
 
-| Kit | Colore | Design |
+| Equipación | Colores | Diseño |
 |-----|--------|--------|
-| Home | Bianco/Blu | Classico AJA |
-| Away | Blu scuro | Elegante |
-| Third | Nero/Blu | Innovativo |
+| Primera | Blanco y azul | El clásico del AJA |
+| Segunda | Azul oscuro | Elegante |
+| Tercera | Negro y azul | Innovador |
 
-### Perché Seguire la Ligue 1
+### Por qué seguir la Ligue 1
 
-La Ligue 1 offre calcio spettacolare:
+- **Jóvenes talentos.** Es una liga que da oportunidades a las futuras estrellas.
+- **Estadios modernos.** Cada campo tiene un ambiente propio.
+- **Táctica.** Los entrenadores se atreven con planteamientos nuevos.
+- **Competición.** Hay mucho fútbol por descubrir más allá del PSG.
 
-1. **Giovani talenti** - Il campionato che lancia le stelle
-2. **Stadi moderni** - Atmosfere uniche
-3. **Tatticamente avanzato** - Allenatori innovativi
-4. **Competitività** - Non solo PSG
+### Dónde comprar las camisetas
 
-### Dove Acquistare
+En DosCamis encontrarás camisetas de la [Ligue 1](/categories/ligue-1) del Auxerre, el PSG, el Mónaco, el Olympique de Marsella y otros clubes franceses.
 
-Trova le maglie della [Ligue 1](/categories/ligue-1) su 2TSKits:
-
-- Auxerre, PSG, Monaco, Marsiglia e tutti i club
-- Spedizione gratuita in Italia
-- Qualità garantita
-
-[Esplora le maglie Ligue 1 →](/categories/ligue-1)
+[Explora las camisetas de la Ligue 1 →](/categories/ligue-1)
     `.trim(),
     image: "https://res.cloudinary.com/vanqokpl/image/upload/v1790295975/2tskits/blog/auxerre-third-2026.jpg",
-    imageAlt: "Auxerre Third Kit 2026-27 Macron",
-    author: "2TSKits",
+    imageAlt: "Tercera camiseta del Auxerre 2026/27 de Macron",
+    author: "DosCamis",
     publishedAt: "2026-09-21",
     updatedAt: "2026-09-24",
     category: "news",
-    tags: ["auxerre", "ligue 1", "macron", "francia", "third kit", "2026-27"],
+    tags: ["auxerre", "ligue 1", "macron", "francia", "tercera equipación", "2026/27"],
     readingTime: 5,
   },
 ];
@@ -936,9 +859,10 @@ export function generateBlogSchema(post: BlogPost) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
+    inLanguage: "es-ES",
     headline: post.title,
     description: post.description,
-    image: `${SITE_URL}${post.image}`,
+    image: new URL(post.image, SITE_URL).href,
     author: {
       "@type": "Organization",
       name: post.author,
@@ -946,10 +870,10 @@ export function generateBlogSchema(post: BlogPost) {
     },
     publisher: {
       "@type": "Organization",
-      name: "2TSKits",
+      name: "DosCamis",
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/2tskits-logo.avif`,
+        url: SITE_LOGO_URL,
       },
     },
     datePublished: post.publishedAt,

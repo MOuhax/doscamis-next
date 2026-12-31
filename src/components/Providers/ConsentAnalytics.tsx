@@ -1,40 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
-import {
-  CONSENT_EVENT,
-  hasMarketingConsent,
-  type ConsentStatus,
-} from "@/lib/consent";
+import Script from "next/script";
+import { GoogleTagManager } from "@next/third-parties/google";
+import { CONSENT_EVENT, hasMarketingConsent } from "@/lib/consent";
+import { gaId, gtmId, prepareGoogleTracking } from "@/lib/ga";
 
-type Props = {
-  gaId?: string;
-  gtmId?: string;
-};
-
-/**
- * Renders GA/GTM only after the visitor accepts marketing cookies.
- * No tracking fires before consent (ePrivacy/GDPR).
- */
-export default function ConsentAnalytics({ gaId, gtmId }: Props) {
+export default function ConsentAnalytics() {
   const [consented, setConsented] = useState(false);
-
   useEffect(() => {
-    setConsented(hasMarketingConsent());
-    const onChange = (e: Event) => {
-      setConsented((e as CustomEvent<ConsentStatus>).detail === "accepted");
+    const update = () => {
+      prepareGoogleTracking();
+      setConsented(hasMarketingConsent());
     };
-    window.addEventListener(CONSENT_EVENT, onChange);
-    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+    update();
+    window.addEventListener(CONSENT_EVENT, update);
+    return () => window.removeEventListener(CONSENT_EVENT, update);
   }, []);
 
   if (!consented) return null;
-
-  return (
-    <>
-      {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}
-      {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
-    </>
-  );
+  if (gaId) return <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />;
+  return gtmId ? <GoogleTagManager gtmId={gtmId} /> : null;
 }

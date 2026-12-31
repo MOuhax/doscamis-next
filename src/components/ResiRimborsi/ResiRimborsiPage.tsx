@@ -1,13 +1,14 @@
+import { INSTAGRAM_URL, SOCIAL_HANDLE } from "@/lib/constants";
 import { messages, type Locale } from "@/i18n/messages";
 import { Link } from "@/i18n/client";
 
-export default function ResiRimborsiPage({ locale = "it" }: { locale?: Locale }) {
+export default function ResiRimborsiPage({ locale = "es" }: { locale?: Locale }) {
   const copy = messages[locale];
   const steps = [
     {
       n: "01",
       title: copy.requestAReturnAlt,
-      text: copy.message2tskitsOfficialOnInstagramOrUseOu,
+      text: copy.message2tskitsOfficialOnInstagramOrUseOu.replace("{handle}", SOCIAL_HANDLE),
     },
     {
       n: "02",
@@ -26,13 +27,13 @@ export default function ResiRimborsiPage({ locale = "it" }: { locale?: Locale })
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="max-w-2xl border-b border-black pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">
-            {copy.returnsAndRefundsAlt}
+            {copy.label14DayReturns}
           </p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
             {copy.returnsAndRefundsAlt}
           </h1>
           <p className="mt-4 text-base leading-7 text-[#555]">
-            {copy.weWantYouToBeHappyWithYourPurchaseIfYouN}
+            {copy.returnWindow}
           </p>
         </header>
 
@@ -73,12 +74,12 @@ export default function ResiRimborsiPage({ locale = "it" }: { locale?: Locale })
             <p className="mt-4 max-w-3xl text-base leading-7 text-[#333]">
               {copy.toRequestAReturnMessageUsOnInstagram}{" "}
               <Link
-                href="https://www.instagram.com/2tskits.official"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                @2tskits.official
+                {SOCIAL_HANDLE}
               </Link>{" "}
               {copy.orUseOur}{" "}
               <Link

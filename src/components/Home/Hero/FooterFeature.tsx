@@ -10,7 +10,7 @@ const featureData = [
   {
     img: "/images/icons/icon-02.svg",
     title: "Resi e Rimborsi",
-    description: "Rimborso garantito",
+    description: "Reso entro 14 giorni",
   },
   {
     img: "/images/icons/icon-03.svg",

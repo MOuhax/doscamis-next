@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { readCatalogue } from "@/lib/readCatalogue";
 import { languages } from "@/i18n/routes";
-import { collectionSeo } from "@/i18n/catalogue";
+import { collectionSeo, englishOffer } from "@/i18n/catalogue";
 import { messages } from "@/i18n/messages";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,7 +10,7 @@ import TeamLinks from "@/components/Category/TeamLinks";
 import ProductLinks from "@/components/Category/ProductLinks";
 import { prisma } from "@/lib/prismaDB";
 import CategorySchema from "@/components/SEO/CategorySchema";
-import { SITE_URL } from "@/lib/constants";
+import { SITE_LOGO_URL, SITE_URL } from "@/lib/constants";
 import { rankCollection } from "@/lib/merchandising";
 import { getDemand } from "@/get-api-data/sales";
 import { getCategorySeo, MIN_INDEXABLE_PRODUCTS } from "@/lib/categorySeo";
@@ -18,7 +18,7 @@ import { getTeams } from "@/lib/teams";
 import { HIDE_FROM_LISTINGS_TAG, isListed } from "@/lib/listingVisibility";
 import { isKidsProduct, KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { SEASON_COLLECTION } from "@/utils/seasonCollection";
-import { shopCollections } from "@/utils/shopCollections";
+import { shopCollections, SPAIN_COLLECTION } from "@/utils/shopCollections";
 import type { Prisma } from "@prisma/client";
 
 // ISR: Revalidate every 5 minutes - categories change less frequently
@@ -83,7 +83,7 @@ const productSelect = {
 
 async function loadCategory(slug: string) {
   // This collection spans leagues. Keep the original categories on the products.
-  if (slug === SEASON_COLLECTION || slug === "nazionali" || slug === "italia") {
+  if (slug === SEASON_COLLECTION || slug === SPAIN_COLLECTION || slug === "nazionali" || slug === "italia") {
     const candidates = await prisma.product.findMany({
       where: {
         isActive: true, NOT: { tags: { has: HIDE_FROM_LISTINGS_TAG } },
@@ -92,14 +92,15 @@ async function loadCategory(slug: string) {
       select: { id: true, slug: true, title: true, category: { select: { slug: true } } },
     });
     const ids = candidates
-      .filter(p => !isKidsProduct(p) && shopCollections(p.title, p.slug, p.category?.slug).includes(slug))
+      .filter(p => shopCollections(p.title, p.slug, p.category?.slug).includes(slug))
       .map(product => product.id);
     const products = await prisma.product.findMany({
       where: { id: { in: ids }, isActive: true },
       select: productSelect,
       orderBy: { createdAt: "desc" },
     });
-    const title = slug === SEASON_COLLECTION ? messages.it.seasonCollection : slug === "italia" ? "Italia" : "Nazionali";
+    const title = slug === SEASON_COLLECTION ? messages.es.seasonCollection :
+      slug === SPAIN_COLLECTION ? messages.es.navSpain : slug === "italia" ? "Italia" : "Nazionali";
     return { slug, title, description: null, products };
   }
 
@@ -125,7 +126,7 @@ async function loadCategory(slug: string) {
     where: {
       isActive: true,
       NOT: { categoryId: category.id },
-      OR: ["bambin", "kid", "youth"].map((word) => ({ title: { contains: word, mode: "insensitive" as const } })),
+      OR: ["bambin", "kid", "youth", "infantil"].map((word) => ({ title: { contains: word, mode: "insensitive" as const } })),
     },
     orderBy: { createdAt: "desc" },
     select: productSelect,
@@ -133,52 +134,56 @@ async function loadCategory(slug: string) {
   return { ...category, products: [...category.products, ...elsewhere.filter(isKidsProduct)] };
 }
 
-function categoryCopy(category: { slug: string; title: string; description: string | null }, locale: "it" | "en") {
+function categoryCopy(category: { slug: string; title: string; description: string | null }, locale: "es" | "en") {
+  if (category.slug === SPAIN_COLLECTION && locale === "en") {
+    const intro = `Explore Spain home and away kits for adults and kids, goalkeeper shirts, retro designs and training gear. ${englishOffer}`;
+    return { title: "Spain national team shirts", description: intro, intro };
+  }
   if (category.slug === SEASON_COLLECTION) {
     const { seasonShirts, seasonIntro } = messages[locale];
     return { title: seasonShirts, description: seasonIntro, intro: seasonIntro };
   }
-  return locale === "en" ? collectionSeo(category.title) : getCategorySeo(
-    category.slug,
-    category.title,
-    category.description?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
-  );
+  return locale === "en" ? collectionSeo(category.title) : getCategorySeo(category.slug, category.title);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const category = await getCategory(slug);
 
-  if (!category) return { title: locale === "en" ? "Category not found | 2TSKits" : "Categoria non trovata | 2TSKits" };
+  if (!category) return { title: locale === "en" ? "Category not found | DosCamis" : "Categoría no encontrada | DosCamis" };
 
   const seo = categoryCopy(category, locale);
   const { description } = seo;
-  const italianUrl = `${SITE_URL}/categories/${slug}`;
+  const baseUrl = `${SITE_URL}/categories/${slug}`;
 
-  const canonicalUrl = languages(italianUrl)[locale];
+  const canonicalUrl = languages(baseUrl)[locale];
+  const featured = category.products.find(p => p.quantity > 0 && p.productImages[0]?.url);
+  const image = new URL(featured?.productImages[0].url || SITE_LOGO_URL, SITE_URL).href;
   return {
-    title: `${seo.title} | 2TSKits`,
+    title: `${seo.title} | DosCamis`,
     description,
     alternates: {
       canonical: canonicalUrl,
-      languages: languages(italianUrl),
+      languages: languages(baseUrl),
     },
     // Empty or near-empty collections would be thin pages in the index
     ...(category.products.length < MIN_INDEXABLE_PRODUCTS && {
       robots: { index: false, follow: true },
     }),
     openGraph: {
-      title: `${seo.title} | 2TSKits`,
+      title: `${seo.title} | DosCamis`,
       description,
       url: canonicalUrl,
-      siteName: "2TSKits",
+      images: [image],
+      siteName: "DosCamis",
       type: "website",
-      locale: locale === "en" ? "en_GB" : "it_IT",
+      locale: locale === "en" ? "en_GB" : "es_ES",
     },
     twitter: {
-      card: "summary_large_image",
-      title: `${seo.title} | 2TSKits`,
+      card: "summary",
+      images: [image],
+      title: `${seo.title} | DosCamis`,
       description,
     },
   };
@@ -186,7 +191,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const copy = messages[locale];
   const category = await getCategory(slug);
 
@@ -209,7 +214,7 @@ export default async function CategoryPage({ params }: Props) {
     .filter((team) => team.count > 0);
 
   // Hidden products drop out of the grid and schema but keep their plain link below
-  const listedProducts = rankCollection(products.filter(isListed), await getDemand());
+  const listedProducts = rankCollection(products.filter(isListed), await getDemand(), Date.now(), locale === "es" || slug === SPAIN_COLLECTION);
 
   // Structured data follows the grid's initial popularity order.
   const schemaProducts = listedProducts.map((p) => ({

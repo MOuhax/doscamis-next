@@ -1,5 +1,5 @@
 "use client";
-import { useCopy } from "@/i18n/client";
+import { useCatalogue, useCopy } from "@/i18n/client";
 import Image from 'next/image';
 import { useCallback, useRef } from 'react';
 import 'swiper/css';
@@ -11,6 +11,7 @@ import { useAppSelector } from "@/redux/store";
 
 const PreviewSliderModal = () => {
   const copy = useCopy();
+  const catalogue = useCatalogue();
   const { closePreviewModal, isModalPreviewOpen } = usePreviewSlider();
 
   const data = useAppSelector((state) => state.productDetailsReducer.value);
@@ -107,7 +108,7 @@ const PreviewSliderModal = () => {
             <div className="flex justify-center items-center">
               <Image
                 src={img.image ? img.image : "/"}
-                alt={data.title || ""}
+                alt={catalogue(data.title || "")}
                 width={450}
                 height={450}
               />

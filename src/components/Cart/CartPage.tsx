@@ -1,6 +1,7 @@
 "use client";
 import { Link as StoreLink, usePrice, useCopy, useCatalogue } from "@/i18n/client";
 
+import { useLocale } from "use-intl";
 import Image from "next/image";
 import Link from "next/link";
 import CartOffer from "./CartOffer";
@@ -27,9 +28,11 @@ function RemoveIcon() {
 // Kids sizes mapping for display
 
 function CartRow({ item }: { item: CartItem }) {
+  const spanish = useLocale() === "es";
   const copy = useCopy();
   const formatPrice = usePrice();
   const catalogue = useCatalogue();
+  const itemTitle = catalogue(item.name || item.title || "");
   const KIDS_SIZE_LABELS: Record<string, string> = {
     "16": copy.label1634YEARS,
     "18": copy.label1845YEARS,
@@ -57,7 +60,7 @@ function CartRow({ item }: { item: CartItem }) {
         <button
           type="button"
           onClick={() => removeItem(item.id)}
-          aria-label={`Remove ${item.name} from cart`}
+          aria-label={`${copy.removeItem} · ${itemTitle}`}
           className="shrink-0 text-gray-6 transition-colors hover:text-coral"
         >
           <RemoveIcon />
@@ -67,7 +70,7 @@ function CartRow({ item }: { item: CartItem }) {
           href={item.slug ? `/products/${item.slug}` : "/shop"}
           className="relative h-20 w-[68px] shrink-0 overflow-hidden bg-gray-1 sm:h-[92px] sm:w-20"
         >
-          <Image src={image} alt={catalogue(item.name || "")} fill sizes="96px" className="object-contain p-1.5" />
+          <Image src={image} alt={itemTitle} fill sizes="96px" className="object-contain p-1.5" />
         </StoreLink>
 
         <div className="min-w-0">
@@ -75,7 +78,7 @@ function CartRow({ item }: { item: CartItem }) {
             href={item.slug ? `/products/${item.slug}` : "/shop"}
             className="line-clamp-2 text-[15px] font-medium text-charcoal transition-colors hover:text-coral sm:text-base"
           >
-            {catalogue(item.name || item.title || "")}
+            {itemTitle}
             {formattedSize ? ` - ${catalogue(formattedSize)}` : ""}
           </StoreLink>
           {item.color && (
@@ -101,7 +104,7 @@ function CartRow({ item }: { item: CartItem }) {
           )}
           {item.patches && item.patches.length > 0 && (
             <div className="mt-1.5 rounded border border-coral/20 bg-coral/5 px-2.5 py-2 text-xs leading-5 text-gray-6">
-              <p><span className="font-semibold text-charcoal">Patch Add-on:</span> {item.patches.map((patch) => catalogue(patch.label)).join(", ")}</p>
+              <p><span className="font-semibold text-charcoal">{spanish ? "Parches" : "Patch add-on"}:</span> {item.patches.map((patch) => catalogue(patch.label)).join(", ")}</p>
               <p className="font-medium text-coral">+{formatPrice(patchPrice)} {copy.perShirtAlt}</p>
             </div>
           )}
@@ -110,7 +113,7 @@ function CartRow({ item }: { item: CartItem }) {
 
       <p className="text-right text-[15px] text-charcoal lg:text-left lg:text-base">
         <span className="block">{formatPrice(shirtPrice)}</span>
-        {patchPrice > 0 && <span className="mt-0.5 block text-xs text-gray-5">+ {formatPrice(patchPrice)} patch</span>}
+        {patchPrice > 0 && <span className="mt-0.5 block text-xs text-gray-5">+ {formatPrice(patchPrice)} {spanish ? "en parches" : "patch"}</span>}
       </p>
 
       <div className="col-span-2 flex items-center justify-between pl-10 sm:pl-11 lg:col-span-1 lg:pl-0">
@@ -125,7 +128,7 @@ function CartRow({ item }: { item: CartItem }) {
             type="button"
             onClick={() => incrementItem(item.id)}
             disabled={!canIncrement}
-            aria-label={`Increase ${item.name} quantity`}
+            aria-label={`${copy.increaseQuantity} · ${itemTitle}`}
             className="flex items-center justify-center border-l border-b border-gray-3 text-xl font-light text-charcoal hover:bg-gray-1 disabled:cursor-not-allowed disabled:opacity-35"
           >
             +
@@ -134,7 +137,7 @@ function CartRow({ item }: { item: CartItem }) {
             type="button"
             onClick={() => decrementItem(item.id)}
             disabled={item.quantity <= 1}
-            aria-label={`Decrease ${item.name} quantity`}
+            aria-label={`${copy.decreaseQuantity} · ${itemTitle}`}
             className="flex items-center justify-center border-l border-gray-3 text-xl font-light text-charcoal hover:bg-gray-1 disabled:cursor-not-allowed disabled:opacity-35"
           >
             −
@@ -175,6 +178,7 @@ function EmptyCart() {
 }
 
 export default function CartPage() {
+  const patchLabel = useLocale() === "es" ? "Parches" : "Patch add-on";
   const copy = useCopy();
   const formatPrice = usePrice();
   const { cartDetails, totalPrice, cartCount } = useCart();
@@ -225,7 +229,7 @@ export default function CartPage() {
                   </div>
                   {patchTotal > 0 && (
                     <div className="flex items-start justify-between gap-5 border-b border-gray-3 py-6">
-                      <dt className="text-base font-semibold text-charcoal">Patch Add-on</dt>
+                      <dt className="text-base font-semibold text-charcoal">{patchLabel}</dt>
                       <dd className="text-base font-semibold text-charcoal">{formatPrice(patchTotal)}</dd>
                     </div>
                   )}

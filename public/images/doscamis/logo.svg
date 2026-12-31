@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <title>DosCamis</title>
+  <path fill="#fff" stroke="#000" stroke-width="48" d="M24 24h1206v1206H24z"/>
+  <path fill="none" stroke="#000" stroke-width="49" stroke-linecap="round"
+    d="M29 281Q116 253 202 234C227 229 204 133 233 143Q434 199 631 143C666 133 632 224 665 232Q841 272 1004 349C1156 421 1162 635 1119 835Q1112 867 1090 867H920Q870 867 868 917
+       M906 579Q857 900 861 1222"/>
+  <path d="M248 408l75-75h214l75 75v177L370 765v76h120v-82h122v204H248V708l242-183v-69H370v81H248z"/>
+  <g fill-rule="evenodd" transform="translate(73 1014)">
+    <path d="M0 0h64l17 17v97l-17 17H0zM29 28v75h23V28z"/>
+    <path d="M95 17l17-17h46l17 17v97l-17 17h-46l-17-17zM124 28v75h22V28z"/>
+    <path id="s" d="M189 17l17-17h44l17 17v21h-29V28h-20v23h32l17 16v47l-17 17h-44l-17-17V92h29v11h20V79h-32l-17-16z"/>
+    <path d="M281 17l17-17h46l17 17v27h-29V28h-22v75h22V85h29v29l-17 17h-46l-17-17z"/>
+    <path d="M366 131L399 0h32l33 131h-30l-6-25h-26l-6 25zM407 78h16l-8-34z"/>
+    <path d="M472 131V0h30l23 46 23-46h30v131h-29V62l-19 38h-10l-19-38v69zM592 0h30v131h-30z"/>
+    <use href="#s" x="447"/>
+  </g>
+</svg>

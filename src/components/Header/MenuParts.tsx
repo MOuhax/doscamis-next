@@ -7,10 +7,12 @@ import { getTeamDisplayName } from "@/lib/teamSeo";
 import { getClubSlug } from "@/utils/clubs";
 import { getFilterTeam, getTeamIcon } from "@/utils/filterTeams";
 import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
+import { SPAIN_COLLECTION, SPAIN_TEAM } from "@/utils/shopCollections";
 import { SearchIcon } from "./icons";
 import type { MenuGroup, MenuTeams } from "./types";
 
 function teamPath(name: string, teams: MenuTeams) {
+  if (name === SPAIN_TEAM) return `/categories/${SPAIN_COLLECTION}`;
   const slug = getClubSlug(name);
   if (slug) return `/squadre/${slug}`;
   const category = teams.kidsOnly.includes(name) ? KIDS_CATEGORY_SLUG : "nazionali";

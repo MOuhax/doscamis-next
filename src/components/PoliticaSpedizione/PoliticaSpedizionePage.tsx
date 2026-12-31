@@ -1,7 +1,7 @@
 import { messages, type Locale } from "@/i18n/messages";
 import { Link } from "@/i18n/client";
 
-export default function PoliticaSpedizionePage({ locale = "it" }: { locale?: Locale }) {
+export default function PoliticaSpedizionePage({ locale = "es" }: { locale?: Locale }) {
   const copy = messages[locale];
   const highlights = [
     { value: copy.free, label: copy.standardDeliveryIsAlwaysFree },

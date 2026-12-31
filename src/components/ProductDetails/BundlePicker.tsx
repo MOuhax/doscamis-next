@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import Image from "next/image";
+import { A11y, Navigation } from "swiper/modules";
+import { Swiper, SwiperSlide, type SwiperRef } from "swiper/react";
 import { Link, useCatalogue, useCopy, usePrice } from "@/i18n/client";
 import { useListingAnalytics } from "@/components/Common/useListingAnalytics";
 import type { ShopProduct } from "@/lib/productCard";
@@ -10,6 +12,9 @@ import type { BundlePreview, ShirtChoice } from "@/lib/shirtBundle";
 import { fixCase } from "@/lib/productSeo";
 import { trackGAEvent } from "@/lib/ga";
 import ShirtDialog from "./ShirtDialog";
+
+import "swiper/css";
+import "swiper/css/a11y";
 
 function PickCard({ item, index, onChoose, offer }: {
   offer?: string;
@@ -21,22 +26,24 @@ function PickCard({ item, index, onChoose, offer }: {
   const { ref, onSelect } = useListingAnalytics(item, { id: "product-bundle", index });
   const title = catalogue(fixCase(item.title));
   return (
-    <article ref={ref} className="flex w-[43%] max-w-44 shrink-0 snap-start flex-col sm:w-[30%]">
+    <article ref={ref} className="flex h-full flex-col font-product">
+      <Link href={`/products/${item.slug}`} onClick={onSelect} className="group">
+        <span className="relative block aspect-square overflow-hidden rounded-xl border border-gray-3">
+          <Image src={item.image} fill sizes="(max-width: 639px) 42vw, (max-width: 1023px) 29vw, 246px"
+            alt="" className="object-contain p-2 motion-safe:transition-transform group-hover:scale-[1.03]" />
+        </span>
+        <h3 className="mt-2 line-clamp-2 text-[13px] font-bold leading-snug group-hover:underline sm:text-sm">{title}</h3>
+      </Link>
+      <p className="mt-auto pt-1 text-sm font-semibold text-[#dc2626]">{format(item.discountedPrice ?? item.price)}</p>
+      {offer && <span className="text-xs font-bold text-[#087451]">{offer}</span>}
       <button
         type="button"
         aria-label={`${copy.bundleChooseSize} · ${title}`}
+        aria-haspopup="dialog"
         onClick={() => { onSelect?.(); onChoose(); }}
-        className="flex h-full w-full flex-col text-left"
+        className="mt-2 min-h-11 rounded-lg border border-gray-3 text-xs font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-white sm:text-sm"
       >
-        <span className="relative aspect-square w-full overflow-hidden rounded-xl border border-gray-3">
-          <Image src={item.image} fill sizes="(max-width: 480px) 42vw, 176px" alt="" className="object-contain p-2" />
-        </span>
-        <span className="my-1.5 line-clamp-2 text-xs font-bold leading-4 text-ink">{title}</span>
-        <span className="mt-auto text-sm font-bold text-ink">{format(item.discountedPrice ?? item.price)}</span>
-        {offer && <span className="text-xs font-bold text-[#087451]">{offer}</span>}
-        <span className="mt-1.5 flex min-h-11 w-full items-center justify-center rounded-lg border border-gray-3 bg-gray-1 text-xs font-semibold text-ink">
-          + {copy.bundleChooseSize}
-        </span>
+        + {copy.bundleChooseSize}
       </button>
     </article>
   );
@@ -49,9 +56,9 @@ export default function BundlePicker({ shelf, preview, nextCosts, onAdd, costOf,
   const [editing, setEditing] = useState<ShopProduct | null>(null);
   const copy = useCopy();
   const t = useTranslations();
-  const { target, active, missing } = preview;
+  const { target } = preview;
   const format = usePrice();
-  const row = useRef<HTMLDivElement>(null);
+  const slider = useRef<SwiperRef>(null);
 
   function nextOffer(id: string) {
     const cost = nextCosts.get(id);
@@ -59,42 +66,57 @@ export default function BundlePicker({ shelf, preview, nextCosts, onAdd, costOf,
     return cost === 0 ? t("bundleFreeNext", target) : t("bundlePriceNext", { ...target, amount: format(cost) });
   }
 
-  function scrollByCard(direction: number) {
-    const el = row.current;
-    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
-  }
-
   function add(choice: ShirtChoice) {
     if (!editing) return;
     onAdd(editing, choice);
     setEditing(null);
-    // The added shirt leaves the shelf. Start again from the best next one.
-    row.current?.scrollTo({ left: 0 });
+    slider.current?.swiper.slideTo(0, 0);
   }
 
   return (
-    <section id="pair-shirts" className="mt-5 border-t border-gray-3 pt-4">
-      {active && <p aria-live="polite" className="mb-1 text-xs font-bold text-[#087451]">✓ {t("bundleReached", active)}</p>}
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold leading-tight tracking-tight">{target ? t("bundleTitle", { count: missing }) : copy.bundleOthers}</h2>
-        <div className="hidden gap-1 sm:flex">
-          <button type="button" onClick={() => scrollByCard(-1)} aria-label={copy.bundlePrevious} className="size-11 rounded-full border border-gray-3">←</button>
-          <button type="button" onClick={() => scrollByCard(1)} aria-label={copy.bundleNext} className="size-11 rounded-full border border-gray-3">→</button>
+    <section id="pair-shirts" aria-labelledby="recommendations-title" className="mx-auto max-w-7xl px-4 pb-12 text-ink sm:px-8 lg:pb-16 xl:px-0">
+      <div className="mb-4 flex items-center justify-between gap-2 border-t border-gray-3 pt-6 sm:mb-6">
+        <h2 id="recommendations-title" className="text-xl font-bold leading-tight tracking-tight sm:text-2xl">
+          {copy.youMayAlsoLike}
+        </h2>
+        <div className="flex shrink-0 gap-1.5">
+          {([["prev", copy.bundlePrevious], ["next", copy.bundleNext]] as const).map(([direction, label]) => (
+            <button key={direction} type="button" id={`recommendations-${direction}`} aria-label={label}
+              className="grid size-11 place-items-center rounded-full border border-gray-3 transition-colors enabled:hover:bg-ink enabled:hover:text-white disabled:opacity-30 [&.swiper-button-lock]:hidden">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-5 ${direction === "prev" ? "rotate-180" : ""}`}
+                fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          ))}
         </div>
-        <Link href="/shop" className="shrink-0 py-1 text-xs font-semibold text-slate hover:underline sm:hidden">{copy.bundleMore} →</Link>
       </div>
-      <p className="mb-3 mt-1 text-xs leading-4 text-slate">{copy.bundleHelp}</p>
-      <div ref={row} className="flex snap-x gap-3 overflow-x-auto overscroll-x-contain pb-2">
+      <Swiper
+        ref={slider}
+        modules={[Navigation, A11y]}
+        navigation={{ prevEl: "#recommendations-prev", nextEl: "#recommendations-next" }}
+        a11y={{ prevSlideMessage: copy.bundlePrevious, nextSlideMessage: copy.bundleNext }}
+        slidesPerView={2.2}
+        spaceBetween={12}
+        breakpoints={{
+          640: { slidesPerView: 3.2, spaceBetween: 16 },
+          1024: { slidesPerView: 4, spaceBetween: 20 },
+          1280: { slidesPerView: 5, spaceBetween: 20 },
+        }}
+      >
         {shelf.map((item, index) => (
-          <PickCard key={item.id} item={item} index={index} offer={nextOffer(item.id)} onChoose={() => setEditing(item)} />
+          <SwiperSlide key={item.id} className="h-auto!">
+            <PickCard item={item} index={index} offer={nextOffer(item.id)} onChoose={() => setEditing(item)} />
+          </SwiperSlide>
         ))}
-        {/* A new tab keeps the size and printing already chosen here. */}
-        <Link href="/shop" target="_blank" rel="noopener" onClick={() => trackGAEvent("bundle_shop_open", { shirt_count: preview.shirtCount })}
-          className="flex aspect-square w-[43%] self-start max-w-44 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-gray-3 bg-gray-1 p-3 text-center text-sm text-ink sm:w-[30%]">
-          <span>{copy.bundleNotFound}</span>
-          <strong className="underline underline-offset-4">{copy.bundleShop}</strong>
-        </Link>
-      </div>
+        <SwiperSlide>
+          <Link href="/shop" onClick={() => trackGAEvent("bundle_shop_open", { shirt_count: preview.shirtCount })}
+            className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-gray-3 bg-gray-1 p-3 text-center text-sm">
+            <span>{copy.bundleNotFound}</span>
+            <strong className="underline underline-offset-4">{copy.bundleShop} →</strong>
+          </Link>
+        </SwiperSlide>
+      </Swiper>
       {editing && <ShirtDialog item={editing} offer={nextOffer(editing.id)} costOf={choice => costOf(editing, choice)}
         patchesEnabled={patchesEnabled} onAdd={add} onClose={() => setEditing(null)} />}
     </section>

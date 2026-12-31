@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pagina non trovata | 2TSKits",
+  title: "Página no encontrada | DosCamis",
   description:
-    "La pagina che stavi cercando non esiste o è stata spostata. Torna alla home di 2TSKits o esplora lo shop.",
+    "La página que buscas no existe o ha cambiado de dirección. Vuelve al inicio de DosCamis o visita la tienda.",
   robots: {
     index: false,
     follow: false,
@@ -14,32 +14,35 @@ export const metadata: Metadata = {
 };
 
 const helpfulLinks = [
-  { label: "Shop", href: "/shop" },
-  { label: "Traccia ordine", href: "/order-tracking" },
-  { label: "Contatti", href: "/contact" },
-  { label: "FAQ", href: "/faq" },
+  { label: "Tienda", href: "/shop" },
+  { label: "Seguir mi pedido", href: "/order-tracking" },
+  { label: "Contacto", href: "/contact" },
+  { label: "Preguntas frecuentes", href: "/faq" },
 ];
 
 export default function NotFound() {
   return (
-    <html lang="it">
+    <html lang="es">
       <body>
         <main className="flex min-h-screen flex-col bg-mist font-body">
           <header className="border-b border-gray-3 bg-white">
             <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-5 sm:px-8">
               <Link
                 href="/"
-                aria-label="2TSKits - Torna alla home"
-                className="inline-flex shrink-0 items-center"
+                aria-label="DosCamis - Volver al inicio"
+                className="inline-flex shrink-0 items-center gap-2"
               >
                 <Image
-                  src="/LOGO2TSKITS.webp"
-                  alt="2TSKits"
-                  width={150}
+                  src="/images/doscamis/logo.svg"
+                  alt=""
+                  width={40}
                   height={40}
                   priority
                   className="h-9 w-auto sm:h-10"
                 />
+                <span className="font-display text-2xl font-black uppercase leading-none tracking-tight text-black sm:text-3xl">
+                  Camis
+                </span>
               </Link>
             </div>
           </header>
@@ -53,13 +56,12 @@ export default function NotFound() {
                 4<span className="text-coral">0</span>4
               </p>
 
-              <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-coral">Errore 404</p>
+              <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-coral">Error 404</p>
               <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-[-0.02em] text-charcoal sm:text-4xl">
-                Pagina non trovata
+                Página no encontrada
               </h1>
               <p className="mx-auto mt-4 max-w-md text-base text-slate">
-                La pagina che stavi cercando potrebbe essere stata spostata, eliminata o non esiste. Nessun
-                problema: le migliori maglie ti aspettano.
+                Puede que la página haya cambiado de dirección o ya no esté disponible. Encuentra tu camiseta en la tienda.
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -67,19 +69,19 @@ export default function NotFound() {
                   href="/"
                   className="inline-flex w-full items-center justify-center bg-coral px-9 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-coral-dark sm:w-auto"
                 >
-                  Torna alla home
+                  Volver al inicio
                 </Link>
                 <Link
                   href="/shop"
                   className="inline-flex w-full items-center justify-center border border-charcoal px-9 py-4 text-xs font-bold uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-charcoal hover:text-white sm:w-auto"
                 >
-                  Vai allo shop
+                  Ir a la tienda
                 </Link>
               </div>
 
-              <nav aria-label="Link utili" className="mt-10 border-t border-gray-3 pt-6">
+              <nav aria-label="Enlaces útiles" className="mt-10 border-t border-gray-3 pt-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-6">
-                  Oppure prova una di queste pagine
+                  También puedes visitar estas páginas
                 </p>
                 <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                   {helpfulLinks.map((link) => (
@@ -99,7 +101,7 @@ export default function NotFound() {
 
           <footer className="border-t border-gray-3 bg-white">
             <p className="mx-auto w-full max-w-7xl px-4 py-5 text-center text-xs text-gray-6 sm:px-8">
-              © {new Date().getFullYear()} 2TSKits Official | Tutti i diritti riservati.
+              © {new Date().getFullYear()} DosCamis | Todos los derechos reservados.
             </p>
           </footer>
         </main>

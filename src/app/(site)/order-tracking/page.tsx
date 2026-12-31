@@ -3,21 +3,24 @@ import type { Metadata } from "next";
 import OrderTrackingPage from "@/components/OrderTracking/OrderTrackingPage";
 import { SITE_URL } from "@/lib/constants";
 
+const title = "Seguimiento de pedidos | DosCamis";
+const description =
+  "Consulta el estado de tu pedido de DosCamis. Introduce el número de seguimiento para saber dónde está tu paquete.";
+
 export const metadata: Metadata = {
-  title: "Traccia Ordine | 2TSKits",
-  description:
-    "Controlla lo stato del tuo ordine 2TSKits. Inserisci il numero di tracking per seguire la spedizione in tempo reale.",
+  title,
+  description,
   alternates: {
     canonical: `${SITE_URL}/order-tracking`,
     languages: languages(`${SITE_URL}/order-tracking`),
   },
   openGraph: {
-    title: "Traccia Ordine | 2TSKits",
-    description: "Traccia la spedizione del tuo ordine 2TSKits in tempo reale.",
+    title,
+    description,
     url: `${SITE_URL}/order-tracking`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 

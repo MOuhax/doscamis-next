@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { PaymentMethod, Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { getPromotionDiscount, getShippingTotal } from "@/lib/commerce";
+import { checkoutHasConsent, purchaseReceipt } from "@/lib/checkoutConsent.server";
 import { parseAttribution } from "@/lib/attribution-server";
 import { META_CHECKOUT_ATTRIBUTES } from "@/lib/meta-capi";
 import { prisma } from "@/lib/prismaDB";
@@ -27,16 +28,16 @@ class StockError extends Error {}
 
 // Shown to the shopper, so they follow the language of the checkout page.
 const errors = {
-  it: {
-    session: "Questa sessione di checkout non è valida. Aggiorna la pagina e riprova.",
-    email: "Inserisci un indirizzo email valido.",
-    items: "Il carrello è vuoto o contiene troppi articoli.",
-    used: "Questa sessione di checkout è già stata utilizzata.",
-    invalidItems: "Uno o più articoli nel carrello non sono validi.",
-    invalidPatches: "Una o più patch selezionate non sono valide.",
-    unavailable: "Un prodotto nel carrello non è più disponibile.",
-    stock: (name: string) => `${name} non ha più abbastanza disponibilità per questo ordine.`,
-    failed: "Non siamo riusciti ad avviare il checkout Shopify. Riprova.",
+  es: {
+    session: "La sesión de pago no es válida. Actualiza la página y vuelve a intentarlo.",
+    email: "Introduce un correo electrónico válido.",
+    items: "La cesta está vacía o contiene demasiados artículos.",
+    used: "Esta sesión de pago ya se ha utilizado.",
+    invalidItems: "Hay artículos no válidos en la cesta.",
+    invalidPatches: "Alguno de los parches seleccionados no es válido.",
+    unavailable: "Uno de los productos de tu cesta ya no está disponible.",
+    stock: (name: string) => `No hay suficientes unidades de ${name} para este pedido.`,
+    failed: "No hemos podido iniciar el pago en Shopify. Vuelve a intentarlo.",
   },
   en: {
     session: "This checkout session is invalid. Please refresh and try again.",
@@ -70,7 +71,7 @@ function metaCheckoutAttributes(meta: unknown, request: NextRequest): Record<str
 }
 
 export async function POST(request: NextRequest) {
-  let copy = errors.it;
+  let copy = errors.es;
   let english = false;
   try {
     const body = await request.json();
@@ -193,7 +194,9 @@ export async function POST(request: NextRequest) {
     const total = Math.max(0, subtotal - discount) + shipping;
     const orderId = randomUUID();
     const orderNumber = `2TS-${Date.now().toString(36).toUpperCase()}-${orderId.slice(0, 4).toUpperCase()}`;
-    const attribution = parseAttribution(body);
+    const consented = checkoutHasConsent(request, body);
+    const attribution = consented ? parseAttribution(body) : { source: null };
+    const receipt = consented ? purchaseReceipt() : null;
     const patchQuantity = items.reduce((sum, item) => sum + item.patches.length * item.quantity, 0);
     const checkoutAttributes = {
       ...Object.fromEntries(
@@ -205,7 +208,8 @@ export async function POST(request: NextRequest) {
           ]),
       ),
       ...(patchQuantity > 0 ? { patch_addon_quantity: String(patchQuantity) } : {}),
-      ...metaCheckoutAttributes(body.meta, request),
+      ...(consented && process.env.NEXT_PUBLIC_DOSCAMIS_META_PIXEL_ID
+        ? metaCheckoutAttributes(body.meta, request) : {}),
     };
     const checkoutUrl = buildShopifyCheckoutUrl({
       email,
@@ -227,7 +231,7 @@ export async function POST(request: NextRequest) {
           data: { quantity: { decrement: requestedQuantity } },
         });
         if (updated.count !== 1) {
-          const name = products.find((product) => product.id === productId)?.title ?? "A product";
+          const name = products.find((product) => product.id === productId)?.title ?? (english ? "A product" : "un producto");
           throw new StockError(copy.stock(name));
         }
       }
@@ -243,7 +247,8 @@ export async function POST(request: NextRequest) {
           subtotal: money(subtotal), discount: money(discount), shipping: money(shipping), total: money(total),
           email, firstName: "", lastName: "", phone: "", address: "", city: "", country: "", postcode: "",
           notes: notes || null,
-          recoveryConsent: true,
+          recoveryConsent: false,
+          ...(receipt ? { shopifyPayload: receipt } : {}),
           termsAcceptedAt: new Date(),
           shopifyCheckoutUrl: checkoutUrl,
           customerIp: requestIp(request),
@@ -263,9 +268,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ orderNumber: order.orderNumber, checkoutUrl }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error && (
-      error instanceof StockError || error.message.startsWith("No Shopify variant") || error.message.startsWith("SHOPIFY_")
-    ) ? error.message : copy.failed;
+    const message = error instanceof StockError ? error.message : copy.failed;
     console.error("Shopify checkout creation failed", error);
     return NextResponse.json({ error: message }, { status: error instanceof StockError ? 409 : 500 });
   }

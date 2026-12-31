@@ -8,9 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/hooks/useCart";
 import { getPromotionDiscount } from "@/lib/commerce";
-import { usePromotionCountdown } from "@/hooks/usePromotionCountdown";
 import { BLACK_FRIDAY_TIERS, getBlackFridayTierStatus } from "@/lib/blackFriday";
-import { generateEventId, sendServerEvent } from "@/lib/meta-pixel";
+import { canTrackMeta, generateEventId, sendServerEvent } from "@/lib/meta-pixel";
 import { trackTikTokLead } from "@/lib/tiktok-pixel";
 
 const STORAGE_KEY = "2tskits_exit_popup_shown";
@@ -30,8 +29,6 @@ export default function ExitIntentPopup() {
   const firstItem = items[0];
   const discount = getPromotionDiscount(items);
   const { activeTier, nextTier, missing } = getBlackFridayTierStatus(cartCount);
-  const { days, hours, minutes, seconds } = usePromotionCountdown();
-  const pad = (value: number) => String(value).padStart(2, "0");
 
   const shouldShowPopup = useCallback(() => {
     // Don't show if no items in cart
@@ -69,7 +66,7 @@ export default function ExitIntentPopup() {
       currency: "EUR",
     };
     const leadEventId = generateEventId();
-    if (typeof window !== "undefined" && typeof window.fbq === "function") {
+    if (canTrackMeta() && typeof window.fbq === "function") {
       window.fbq("track", "Lead", leadData, { eventID: leadEventId });
     }
     sendServerEvent("Lead", leadEventId, leadData);
@@ -109,7 +106,7 @@ export default function ExitIntentPopup() {
         setIsVisible(true);
 
         // Track popup view (using direct fbq for custom event)
-        if (typeof window.fbq === "function") {
+        if (canTrackMeta() && typeof window.fbq === "function") {
           window.fbq("trackCustom", "ExitIntentPopupShown", {
             content_name: "Exit Intent Popup",
             value: totalPrice,
@@ -196,7 +193,7 @@ export default function ExitIntentPopup() {
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
                     <Image
                       src={firstItem.image || "/images/no-image.svg"}
-                      alt={firstItem.name || "Product"}
+                      alt={catalogue(firstItem.name || firstItem.title || copy.product)}
                       fill
                       className="object-contain p-1"
                     />
@@ -221,17 +218,9 @@ export default function ExitIntentPopup() {
 
               {/* Saldi invernali offer */}
               <div className="mb-4 rounded-xl border border-[#0f1f39]/25 bg-white p-4 text-[#000]">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
-                    {copy.christmas} <span className="text-[#0f1f39]">{copy.special}</span>
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#000]/60">
-                    {copy.endsIn}{" "}
-                    <span className="tabular-nums text-[#0f1f39]">
-                      {days}{copy.dayAbbreviation} {pad(hours)}:{pad(minutes)}:{pad(seconds)}
-                    </span>
-                  </p>
-                </div>
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.06em]">
+                  {copy.christmas} <span className="text-[#0f1f39]">{copy.special}</span>
+                </p>
                 <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
                   {BLACK_FRIDAY_TIERS.map((tier) => {
                     const isActive = activeTier?.take === tier.take;
@@ -279,7 +268,7 @@ export default function ExitIntentPopup() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tuaemail@esempio.com"
+                    placeholder={copy.exampleEmail}
                     className="h-12 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none transition focus:border-[#dc2626] focus:ring-2 focus:ring-[#dc2626]/20"
                   />
                 </div>

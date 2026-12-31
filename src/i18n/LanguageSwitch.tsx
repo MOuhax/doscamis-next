@@ -11,8 +11,7 @@ export default function LanguageSwitch({ footer = false }: { footer?: boolean })
   const path = usePathname();
   const current = useLocale() as Locale;
   const copy = useCopy();
-  // The English campaign has no Italian equivalent.
-  const base = path === "/en/europe" ? "/" : unprefixedPath(path);
+  const base = unprefixedPath(path);
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {

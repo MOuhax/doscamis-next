@@ -4,6 +4,8 @@ import type React from "react";
 
 import { Link, useCatalogue } from "@/i18n/client";
 
+import { useLocale } from "use-intl";
+import { navigationLabels } from "@/i18n/navigation";
 import { unprefixedPath } from "@/i18n/routes";
 import { usePathname } from "next/navigation";
 
@@ -24,10 +26,12 @@ interface BreadcrumbProps {
 const Breadcrumb = ({
   items,
   title,
-  homeLabel = "Home",
+  homeLabel,
   homeHref = "/",
   separator = ">",
 }: BreadcrumbProps) => {
+  const locale = useLocale();
+  const labels = navigationLabels(locale);
   const catalogue = useCatalogue();
   const pathname = unprefixedPath(usePathname());
 
@@ -39,14 +43,21 @@ const Breadcrumb = ({
 
   // If no items are provided, generate them from the current path
   const breadcrumbItems =
-    items || generateBreadcrumbsFromPath(pathname, homeLabel, homeHref);
+    items || generateBreadcrumbsFromPath(pathname, homeLabel ?? labels["/"], homeHref)
+      .filter(item => !item.href.startsWith("/blog/"))
+      .map((item, index) => {
+        if (index === 0) return item;
+        const segment = item.href.slice(1);
+        const label = Object.hasOwn(labels, segment) ? labels[segment as keyof typeof labels] : catalogue(item.label);
+        return { ...item, label };
+      });
 
   return (
     <div className="overflow-hidden pt-[70px]">
       <div className=" bg-gray-2">
         <div className="w-full px-4 mx-auto max-w-7xl sm:px-8 xl:px-0">
           <div className="flex items-center justify-start gap-3 py-2">
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={locale === "es" ? "Ruta de navegación" : "Breadcrumb"}>
               <ol className="flex flex-wrap items-center gap-1">
                 {breadcrumbItems.map((item, index) => {
                   const isLast = index === breadcrumbItems.length - 1;
@@ -58,7 +69,7 @@ const Breadcrumb = ({
                           className="font-medium text-custom-sm text-[#000]"
                           aria-current="page"
                         >
-                          {catalogue(item.label)}
+                          {item.label}
                         </span>
                       ) : (
                         <>
@@ -66,7 +77,7 @@ const Breadcrumb = ({
                             href={item.href}
                             className="text-gray-600 transition-colors text-custom-sm hover:text-[#000]"
                           >
-                            {catalogue(item.label)}
+                            {item.label}
                           </Link>
                           <span className="flex items-center mx-1">
                             {separator}

@@ -35,6 +35,7 @@ export default function ScrollToTop() {
     <>
       {isVisible && (
         <button
+          data-floating-shortcut
           onClick={scrollToTop}
           aria-label={copy.backToTop}
           className={`items-center justify-center size-12 rounded-full border border-[#e5e5e5] bg-white shadow-lg ease-out duration-200 hover:-translate-y-0.5 hover:bg-[#f5f5f5] fixed bottom-[88px] right-6 sm:bottom-[104px] sm:right-8 z-999 ${

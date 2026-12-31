@@ -1,7 +1,4 @@
-/**
- * GA4 event helper (gtag.js is injected by @next/third-parties GoogleAnalytics).
- * No-op when gtag isn't loaded yet (ad blockers, consent, SSR).
- */
+import { hasMarketingConsent } from "@/lib/consent";
 
 declare global {
   interface Window {
@@ -17,14 +14,39 @@ export type GAItem = {
   quantity: number;
 };
 
-import { hasMarketingConsent } from "@/lib/consent";
+// ConsentAnalytics loads one Google integration. Queue its configuration
+// before the first product view even if child effects run before the layout.
+export const gaId = process.env.NEXT_PUBLIC_DOSCAMIS_GA_ID;
+export const gtmId = process.env.NEXT_PUBLIC_DOSCAMIS_GTM_ID;
+let ready = false;
+
+export function prepareGoogleTracking() {
+  if (ready || !hasMarketingConsent() || (!gaId && !gtmId)) return;
+  const queue = window.dataLayer ??= [];
+  window.gtag ??= function () { queue.push(arguments); };
+  window.gtag("consent", "default", {
+    analytics_storage: "granted",
+    ad_storage: "granted",
+    ad_user_data: "granted",
+    ad_personalization: "granted",
+  });
+  if (gaId) {
+    window.gtag("js", new Date());
+    window.gtag("config", gaId);
+  }
+  ready = true;
+}
 
 export function trackGAEvent(eventName: string, params?: Record<string, unknown>): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
   if (!hasMarketingConsent()) return;
   try {
-    window.gtag("event", eventName, params ?? {});
+    prepareGoogleTracking();
+    if (gaId) window.gtag?.("event", eventName, params ?? {});
+    else if (gtmId) {
+      window.dataLayer?.push({ ecommerce: null });
+      window.dataLayer?.push({ event: eventName, ecommerce: params ?? {} });
+    }
   } catch {
-    // analytics must never break shopping
+    // Analytics must never break shopping.
   }
 }

@@ -7,16 +7,25 @@ import { createTranslator } from "use-intl/core";
 const base = "http://127.0.0.1:" + (process.argv[2] || "3000");
 const dictionary = (locale) =>
   JSON.parse(readFileSync(new URL("../src/i18n/messages/" + locale + ".json", import.meta.url), "utf8"));
+function messagePaths(obj, prefix = "") {
+  return Object.entries(obj).flatMap(([key, value]) => {
+    if (typeof value === "object") return messagePaths(value, prefix + key + ".");
+    assert.equal(typeof value, "string");
+    assert(value.trim(), prefix + key);
+    return [prefix + key];
+  }).sort();
+}
+
 const keys = new Set();
 for (const prefix of ["", "server.", "faq."]) {
-  const italian = Object.keys(dictionary(prefix + "it")).sort();
-  assert.deepEqual(italian, Object.keys(dictionary(prefix + "en")).sort(), prefix + "messages");
-  for (const key of italian) {
+  const spanish = messagePaths(dictionary(prefix + "es"));
+  assert.deepEqual(spanish, messagePaths(dictionary(prefix + "en")), prefix + "messages");
+  for (const key of spanish) {
     assert(!keys.has(key), "Duplicate message key " + key);
     keys.add(key);
   }
 }
-for (const locale of ["it", "en"]) {
+for (const locale of ["es", "en"]) {
   const t = createTranslator({
     locale,
     messages: dictionary(locale),
@@ -27,10 +36,14 @@ for (const locale of ["it", "en"]) {
     for (const key of ["cartToGo", "cartWonHelp", "cartEarned"]) t(key, { count, amount: "€29.99" });
     for (const key of ["nextShirtOffer"]) {
       const sentence = t.rich(key, values);
+      if (locale === "es") assert(sentence.includes(count === 1 ? "1 camiseta más" : "2 camisetas más"), sentence);
       if (locale === "en") assert(sentence.includes(count === 1 ? "1 more shirt " : "2 more shirts "), sentence);
     }
   }
 }
+
+console.log("Verified", keys.size, "Spanish and English dictionary keys and cart plurals.");
+if (process.argv.includes("--offline")) process.exit(0);
 
 async function read(path) {
   const response = await fetch(base + path, { redirect: "manual" });
@@ -54,14 +67,14 @@ xml("url").each((_, element) => {
       .toArray()
       .map((a) => [xml(a).attr("hreflang"), xml(a).attr("href")]),
   );
-  assert.equal(links.it, links["x-default"], path);
-  const italian = new URL(links.it);
-  assert.equal(links.en, italian.origin + "/en" + (italian.pathname === "/" ? "" : italian.pathname), path);
+  assert.equal(links.es, links["x-default"], path);
+  const spanish = new URL(links.es);
+  assert.equal(links.en, spanish.origin + "/en" + (spanish.pathname === "/" ? "" : spanish.pathname), path);
   entries.set(path, links);
 });
 for (const [path, links] of entries) {
   assert.deepEqual(entries.get(new URL(links.en).pathname), links, path);
-  assert.deepEqual(entries.get(new URL(links.it).pathname), links, path);
+  assert.deepEqual(entries.get(new URL(links.es).pathname), links, path);
 }
 
 const sample = ["products", "categories", "squadre"].map((section) =>
@@ -73,7 +86,7 @@ for (const path of [...pages, ...sample, "/cart", "/wishlist", "/my-account"]) {
   const englishPath = path === "/" ? "/en" : "/en" + path;
   for (const [lang, route] of [
     ["en", englishPath],
-    ["it", path],
+    ["es", path],
   ]) {
     const html = await read(route);
     const $ = load(html);
@@ -81,10 +94,22 @@ for (const path of [...pages, ...sample, "/cart", "/wishlist", "/my-account"]) {
       assert.doesNotMatch(html, /productVariants|productImages|yesWeShipWorldwideAndOfferFreeShippingEv/, route);
     }
     assert.equal($("html").attr("lang"), lang, route);
+    assert.doesNotMatch(html, /@2tskits[._]official|tiktok\.com\/@2tskits|instagram\.com\/2tskits/i, route);
+    for (const profile of ["https://www.instagram.com/doscamis", "https://www.tiktok.com/@doscamis"]) {
+      assert.equal($('footer a[href="' + profile + '"]').text().trim(), "@doscamis", route);
+    }
+    assert.equal($('footer a[href="https://wa.me/447594633540"]').length, 1, route);
+    assert.equal($('footer form[action="#"]').length, 0, route);
+    if (path === "/contact") {
+      assert.equal($('main a[href^="https://wa.me/447594633540?"]').text().trim(), "+44 7594 633540", route);
+    }
+    if (path === "/resi-e-rimborsi") {
+      assert.doesNotMatch($("main").text(), /\{handle\}/, route);
+    }
     const canonical = $('link[rel="canonical"]').attr("href");
     assert.equal(new URL(canonical).pathname, route, route);
     for (const [alternate, expected] of [
-      ["it", path],
+      ["es", path],
       ["en", englishPath],
       ["x-default", path],
     ]) {
@@ -96,6 +121,14 @@ for (const path of [...pages, ...sample, "/cart", "/wishlist", "/my-account"]) {
       const menu = $(section + " details").has("a[hreflang]");
       assert.equal(menu.find("a[hreflang]").attr("href"), target, route);
       assert.equal(menu.find('[aria-current="true"]').attr("lang"), lang, route);
+    }
+    if (lang === "es") {
+      assert.equal($('link[hreflang="it"]').length, 0, route);
+      const current = $("header details [aria-current=true]").first().clone();
+      current.find('[aria-hidden="true"]').remove();
+      assert.equal(current.text().trim(), "Español", route);
+      const text = $("main").clone().find("script,style,svg").remove().end().text();
+      assert.doesNotMatch(text, /\b(?:maglie|maglia|spedizione|carrello|aggiungi|bambino|taglia|contatti|rimborso|pagamenti)\b/i, route);
     }
     if (lang === "en") {
       assert.doesNotMatch(html, /(?:shipping|delivery) (?:to|in) Italy is free|free (?:shipping|delivery) (?:to|in) Italy/i, route);

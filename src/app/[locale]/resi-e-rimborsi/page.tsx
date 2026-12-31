@@ -4,7 +4,7 @@ import ResiRimborsiPage from "@/components/ResiRimborsi/ResiRimborsiPage";
 export const metadata = englishMetadata(
   "/resi-e-rimborsi",
   "Returns and refunds",
-  "Find out how to request a return and which items qualify for refunds.",
+  "Request a return within 14 days of delivery for non-personalised items. Find out who pays return postage and how to request a refund.",
 );
 
 export default function Page() {

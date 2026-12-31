@@ -41,7 +41,7 @@ export default function MobileMenu({ onClose, menuData, teams, help }: Props) {
       <nav aria-label={copy.navMain} className="min-h-full px-4 pb-6" onClickCapture={event => trackMenuSelection(event, "mobile")}>
         <div className="flex min-h-16 items-center justify-between gap-2" data-section="shop">
           <Link href="/shop" onClick={onClose} className="flex min-h-11 items-center gap-3">
-            <span className="text-lg font-extrabold tracking-tight">SHOP</span>
+            <span className="text-lg font-extrabold tracking-tight uppercase">{menuData[0].title}</span>
             <span className="text-sm font-medium text-slate">{copy.navAllShirts} →</span>
           </Link>
           <button type="button" className="grid h-11 w-11 place-items-center rounded-full bg-gray-2" aria-label={copy.closeMenu} onClick={onClose}>
@@ -52,7 +52,7 @@ export default function MobileMenu({ onClose, menuData, teams, help }: Props) {
           <div className="mb-3 grid grid-cols-2 gap-2" data-section="collections">
             {menuData.map(item => "path" in item && item.path !== "/shop" && (
               <Link key={item.path} href={item.path} prefetch={false} onClick={onClose}
-                className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold ${item.featured ? "border-2 border-[#b91c1c] bg-white text-ink" : "bg-gray-2 text-ink"}`}>
+                className={`flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-bold last:odd:col-span-2 ${item.featured ? "border-2 border-[#b91c1c] bg-white text-ink" : "bg-gray-2 text-ink"}`}>
                 {item.title}
               </Link>
             ))}

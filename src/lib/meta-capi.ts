@@ -1,7 +1,6 @@
 import { createHash } from "crypto";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
-const API_VERSION = "v21.0";
+const API_VERSION = "v25.0";
 
 /** Hidden Shopify checkout attributes that carry Meta IDs to the webhook. */
 export const META_CHECKOUT_ATTRIBUTES = {
@@ -28,16 +27,17 @@ export type MetaServerEvent = {
 };
 
 export async function sendMetaServerEvents(events: MetaServerEvent[]) {
-  const token = process.env.META_CONVERSIONS_API_TOKEN;
-  if (!META_PIXEL_ID || !token) throw new Error("Meta Conversions API is not configured.");
+  const pixelId = process.env.NEXT_PUBLIC_DOSCAMIS_META_PIXEL_ID;
+  const token = process.env.DOSCAMIS_META_CONVERSIONS_API_TOKEN;
+  if (!pixelId || !token) throw new Error("Meta Conversions API is not configured.");
 
-  const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${META_PIXEL_ID}/events`, {
+  const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${pixelId}/events`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       data: events,
       access_token: token,
-      ...(process.env.META_TEST_EVENT_CODE && { test_event_code: process.env.META_TEST_EVENT_CODE }),
+      ...(process.env.DOSCAMIS_META_TEST_EVENT_CODE && { test_event_code: process.env.DOSCAMIS_META_TEST_EVENT_CODE }),
     }),
   });
   const result = await response.json();

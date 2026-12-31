@@ -1,7 +1,8 @@
+import { catalogueSource } from "../i18n/catalogueSource";
 // Clubs recognised in product titles, for the crest shortcuts on the shop and collection pages.
 // Patterns run on the lower-cased title, first match wins: "Inter Milan" must not count as Milan,
 // and "Inter Miami" must not count as Inter.
-const CLUBS: { name: string; slug: string; pattern: RegExp; logo: string }[] = [
+const CLUBS: { name: string; slug: string; pattern: RegExp; logo?: string }[] = [
   { name: "Milan", slug: "milan", pattern: /\bmilan\b(?<!\binter milan)|^ac co branded edition beige 24\/25$/, logo: "/images/clubs/milan.webp" },
   { name: "Inter Miami", slug: "inter-miami", pattern: /\binter miami\b|^miami (home|away)\b/, logo: "/images/clubs/inter-miami.webp" },
   { name: "Inter", slug: "inter", pattern: /\binter\b/, logo: "/images/clubs/inter.avif" },
@@ -31,8 +32,8 @@ const CLUBS: { name: string; slug: string; pattern: RegExp; logo: string }[] = [
   { name: "Brescia", slug: "brescia", pattern: /\bbrescia\b/, logo: "/images/clubs/brescia.webp" },
   { name: "Real Madrid", slug: "real-madrid", pattern: /\breal madrid\b/, logo: "/images/clubs/real-madrid.webp" },
   { name: "Barcelona", slug: "barcellona", pattern: /\bbar[cç]ell?ona\b|\bbar[cç]a\b/, logo: "/images/clubs/barcelona.webp" },
-  { name: "Athletic Bilbao", slug: "athletic-bilbao", pattern: /\b(athletic|atl[eé]tico) bilbao\b/, logo: "/images/clubs/athletic-bilbao.webp" },
-  { name: "Atlético", slug: "atletico-madrid", pattern: /\batl[eé]tico\b/, logo: "/images/clubs/atletico.webp" },
+  { name: "Athletic Bilbao", slug: "athletic-bilbao", pattern: /\b(athletic club|athletic (de )?bilbao|atl[eé]tico bilbao)\b|^bilbao$/, logo: "/images/clubs/athletic-bilbao.webp" },
+  { name: "Atlético", slug: "atletico-madrid", pattern: /\b(atl[eé]tico|atleti)\b/, logo: "/images/clubs/atletico.webp" },
   { name: "PSG", slug: "psg", pattern: /\bpsg\b|\bparis saint|\bparis sg\b/, logo: "/images/clubs/psg.webp" },
   { name: "Arsenal", slug: "arsenal", pattern: /\barsenal\b/, logo: "/images/clubs/arsenal.webp" },
   { name: "Man United", slug: "manchester-united", pattern: /\bman(chester)? (utd|united)\b/, logo: "/images/clubs/man-united.webp" },
@@ -71,6 +72,9 @@ const CLUBS: { name: string; slug: string; pattern: RegExp; logo: string }[] = [
   { name: "West Ham", slug: "west-ham", pattern: /\bwest ham\b/, logo: "/images/clubs/west-ham.webp" },
   { name: "Wolverhampton", slug: "wolverhampton", pattern: /\b(wolverhampton|wolves)\b/, logo: "/images/clubs/wolverhampton.webp" },
   { name: "Real Sociedad", slug: "real-sociedad", pattern: /\breal sociedad\b/, logo: "/images/clubs/real-sociedad.webp" },
+  { name: "Villarreal", slug: "villarreal", pattern: /\bvillarreal\b/ },
+  { name: "Espanyol", slug: "espanyol", pattern: /\bespanyol\b|\brcd espa[nñ]ol\b/ },
+  { name: "Deportivo", slug: "deportivo-la-coruna", pattern: /\b(?:rc deportivo|deportivo (?:de )?(?:la |a )?coru[nñ]a|d[eé]por)\b|^deportivo$/ },
   { name: "Real Betis", slug: "real-betis", pattern: /\bbetis\b/, logo: "/images/clubs/real-betis.webp" },
   { name: "Celta Vigo", slug: "celta-vigo", pattern: /\bcelta (de )?vigo\b/, logo: "/images/clubs/celta-vigo.webp" },
   { name: "Valencia", slug: "valencia", pattern: /\bvalencia\b/, logo: "/images/clubs/valencia.webp" },
@@ -128,6 +132,6 @@ export const getClubBySlug = (slug: string) => CLUBS.find((club) => club.slug ==
 export const getClubLogo = (name: string) => CLUBS.find((club) => club.name === name)?.logo;
 
 export const getClub = (title: string) => {
-  const text = title.toLowerCase();
+  const text = catalogueSource(title).toLowerCase();
   return CLUBS.find((club) => club.pattern.test(text))?.name ?? null;
 };

@@ -2,8 +2,11 @@ import Image from "next/image";
 import packaging from "../../../../public/home/2tskits-packaging.png";
 import { Link } from "@/i18n/client";
 import { BLACK_FRIDAY_TIERS } from "@/lib/blackFriday";
+import { messages } from "@/i18n/messages";
 
-export default function BundleBanner() {
+export default function BundleBanner({ locale }: { locale: "es" | "en" }) {
+  const es = locale === "es";
+  const copy = messages[locale];
   return (
     <section
       aria-labelledby="bundle-title"
@@ -15,19 +18,20 @@ export default function BundleBanner() {
             id="bundle-title"
             className="text-[clamp(2.75rem,5vw,4.25rem)] font-black uppercase italic leading-[0.95] tracking-[-0.055em]"
           >
-            Buy more,
+            {es ? "Compra más," : "Buy more,"}
             <br />
-            <span className="text-[#73d5fc]">pay less.</span>
+            <span className="text-[#73d5fc]">{es ? "paga menos." : "pay less."}</span>
           </h2>
           <p className="mx-auto mt-4 max-w-[310px] text-base leading-relaxed sm:mx-0">
-            Mix teams, seasons and sizes. Your discount applies automatically in
-            the cart.
+            {es
+              ? "Combina equipos, temporadas y tallas. El descuento se aplica automáticamente en la cesta."
+              : "Mix teams, seasons and sizes. Your discount applies automatically in the cart."}
           </p>
           <Link
             href="/shop"
             className="mt-4 inline-flex items-center gap-3 border-b-2 border-[#73d5fc] py-2 font-bold hover:text-[#73d5fc]"
           >
-            Choose your shirts <span aria-hidden="true">→</span>
+            {copy.chooseShirts} <span aria-hidden="true">→</span>
           </Link>
         </div>
         <div className="relative mx-auto aspect-[1.35] w-full max-w-[290px] lg:max-w-[410px]">
@@ -39,7 +43,7 @@ export default function BundleBanner() {
           />
           <Image
             src={packaging}
-            alt="2TSKits shirt packaging"
+            alt={es ? "Embalaje de las camisetas" : "Shirt packaging"}
             sizes="(min-width: 1024px) 240px, 170px"
             className="absolute right-[2%] top-0 w-[56%] rotate-[17deg] drop-shadow-2xl"
           />
@@ -58,10 +62,10 @@ export default function BundleBanner() {
               </span>
               <div className="flex-1 px-4 py-3">
                 <p className="text-base font-extrabold sm:text-lg">
-                  Get {take}, pay for {pay}
+                  {es ? `Llévate ${take} y paga ${pay}` : `Get ${take}, pay for ${pay}`}
                 </p>
                 <p className="text-sm">
-                  {take - pay} {take - pay === 1 ? "shirt" : "shirts"} free
+                  {take - pay} {take - pay === 1 ? copy.freeShirt : copy.freeShirts}
                 </p>
               </div>
               <span

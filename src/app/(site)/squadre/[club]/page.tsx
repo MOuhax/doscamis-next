@@ -92,33 +92,33 @@ async function getTeamProducts(ids: string[]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { club: slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const team = await getTeam(slug);
 
-  if (!team) return { title: locale === "en" ? "Team not found | 2TSKits" : "Squadra non trovata | 2TSKits" };
+  if (!team) return { title: locale === "en" ? "Team not found | DosCamis" : "Equipo no encontrado | DosCamis" };
 
   const seo = locale === "en" ? collectionSeo(team.name, true) : getTeamSeo(team.club);
-  const italianUrl = `${SITE_URL}/squadre/${team.slug}`;
+  const baseUrl = `${SITE_URL}/squadre/${team.slug}`;
 
-  const canonicalUrl = languages(italianUrl)[locale];
+  const canonicalUrl = languages(baseUrl)[locale];
   return {
-    title: `${seo.title} | 2TSKits`,
+    title: `${seo.title} | DosCamis`,
     description: seo.description,
     alternates: {
       canonical: canonicalUrl,
-      languages: languages(italianUrl),
+      languages: languages(baseUrl),
     },
     openGraph: {
-      title: `${seo.title} | 2TSKits`,
+      title: `${seo.title} | DosCamis`,
       description: seo.description,
       url: canonicalUrl,
-      siteName: "2TSKits",
+      siteName: "DosCamis",
       type: "website",
-      locale: locale === "en" ? "en_GB" : "it_IT",
+      locale: locale === "en" ? "en_GB" : "es_ES",
     },
     twitter: {
       card: "summary_large_image",
-      title: `${seo.title} | 2TSKits`,
+      title: `${seo.title} | DosCamis`,
       description: seo.description,
     },
   };
@@ -126,7 +126,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TeamPage({ params }: Props) {
   const { club: slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const copy = messages[locale];
   const team = await getTeam(slug);
 

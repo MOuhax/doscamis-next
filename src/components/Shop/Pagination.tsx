@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "use-intl";
+
 type Props = {
   currentPage: number;
   totalPages: number;
@@ -11,6 +13,7 @@ export default function Pagination({
   totalPages,
   onPageChange,
 }: Props) {
+  const english = useLocale() === "en";
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     const showEllipsisStart = currentPage > 3;
@@ -55,7 +58,7 @@ export default function Pagination({
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         className="flex items-center justify-center w-10 h-10 transition-colors border rounded-lg border-gray-3 text-dark hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-        aria-label="Previous page"
+        aria-label={english ? "Previous page" : "Página anterior"}
       >
         <svg
           className="w-5 h-5"
@@ -95,7 +98,7 @@ export default function Pagination({
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         className="flex items-center justify-center w-10 h-10 transition-colors border rounded-lg border-gray-3 text-dark hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-        aria-label="Next page"
+        aria-label={english ? "Next page" : "Página siguiente"}
       >
         <svg
           className="w-5 h-5"

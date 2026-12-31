@@ -4,7 +4,7 @@ import { getPairKey, isKidsProduct } from "../utils/kids";
 import { getKitType } from "../utils/productFacets";
 import { getCurrentSeason, getShirtSeason } from "../utils/season";
 import { isSeasonShirt } from "../utils/seasonCollection";
-import { shopCollections } from "../utils/shopCollections";
+import { shopCollections, SPAIN_COLLECTION, SPAIN_TEAMS, SPAIN_TEAM } from "../utils/shopCollections";
 
 // Server-side only. Historical units from WooCommerce processing/completed orders
 // over €1. Keys are team, team/kit and exact product slug. No customer records.
@@ -61,11 +61,11 @@ export function designKey(item: Pick<Candidate, "title" | "slug" | "category">) 
   return (isKidsProduct(item) ? "kids:" : "adult:") + (getPairKey(item.title) ?? item.slug);
 }
 
-const alternate = /\b(crop|long sleeves?|manic(?:a|he) lung(?:a|he)|portiere|goalkeeper|gk|training|allenamento|pre.match)\b/i;
+const alternate = /\b(crop|corte corto|manga larga|portero|entrenamiento|calentamiento|long sleeves?|manic(?:a|he) lung(?:a|he)|portiere|goalkeeper|gk|training|allenamento|pre.match)\b/i;
 
 // Home, Away, Third, Fourth, then special editions and everything else.
 function kitOrder(title: string) {
-  if (/\b(fourth|quarta)\b/i.test(title)) return 3;
+  if (/\b(fourth|quarta|cuarta equipación)\b/i.test(title)) return 3;
   const index = ["home", "away", "third"].indexOf(getKitType(title) ?? "");
   return index < 0 ? 4 : index;
 }
@@ -135,7 +135,7 @@ export function newReleases<T extends Candidate>(items: T[], demand: Demand, now
 
 // Keep the leading six sales picks. Give two eligible new shirts a place on
 // the first page, and space out duplicate imports of the same design.
-export function rankCollection<T extends Candidate>(items: T[], demand: Demand, now = Date.now()) {
+export function rankCollection<T extends Candidate>(items: T[], demand: Demand, now = Date.now(), spanish = false) {
   const ranked = byDemand(items, demand, getCurrentSeason(new Date(now)));
   const seen = new Set<string>();
   const unique: T[] = [];
@@ -153,12 +153,45 @@ export function rankCollection<T extends Candidate>(items: T[], demand: Demand, 
   }
   const rest = unique.slice(6);
   const fresh = newReleases(rest, demand, now).slice(0, 2);
-  return [...unique.slice(0, 6), ...fresh, ...rest.filter(item => !fresh.includes(item)), ...duplicates, ...soldOut];
+  const ordered = [...unique.slice(0, 6), ...fresh, ...rest.filter(item => !fresh.includes(item))];
+  const featured = spanish ? spanishPicks(ordered, getCurrentSeason(new Date(now))) : new Set<T>();
+  return [...featured, ...ordered.filter(item => !featured.has(item)), ...duplicates, ...soldOut];
+}
+
+// Choose from the actual in-stock designs. Prefer the latest plain home shirt
+// per team, then away and third kits. Sales still break ties and order the rest.
+function spanishPicks<T extends Candidate>(items: T[], season: number) {
+  const choices = new Map<string, { item: T; year: number; kit: number }[]>();
+  for (const item of items) {
+    const team = getFilterTeam(item.title, item.slug);
+    if (!team || !SPAIN_TEAMS.includes(team) || alternate.test(item.title)) continue;
+    const kit = kitOrder(item.title);
+    const year = getShirtSeason(item.title);
+    if (kit > 2 || !year || year > season) continue;
+    const key = team === SPAIN_TEAM && isKidsProduct(item) ? "Spain kids" : team;
+    if (!choices.has(key)) choices.set(key, []);
+    choices.get(key)!.push({ item, year, kit });
+  }
+  const teams = [...SPAIN_TEAMS];
+  teams.splice(teams.indexOf(SPAIN_TEAM) + 1, 0, "Spain kids");
+  const groups = teams.flatMap(team => {
+    const group = choices.get(team);
+    if (!group) return [];
+    group.sort((a, b) => b.year - a.year || a.kit - b.kit || a.item.title.length - b.item.title.length);
+    return [group.filter((entry, index) => entry.year === group[0].year &&
+      (index === 0 || entry.kit !== group[index - 1].kit))];
+  });
+  // Show the current season first, then the best available shirt from other
+  // Spanish clubs. Keep space for current away kits in the first twelve.
+  const first = groups.map(group => group[0]).sort((a, b) => b.year - a.year);
+  const more = groups.flatMap(group => group.slice(1).filter(entry => entry.year === season))
+    .sort((a, b) => a.kit - b.kit);
+  return new Set([...first.slice(0, 8), ...more, ...first.slice(8)].slice(0, 12).map(entry => entry.item));
 }
 
 // A shop pill should open the same selection as its dedicated page. Use
 // offsets into the existing cards instead of sending another product list.
-export function shopCollectionOrder<T extends Candidate>(ranked: T[], demand: Demand, now = Date.now()) {
+export function shopCollectionOrder<T extends Candidate>(ranked: T[], demand: Demand, now = Date.now(), spanish = false) {
   const positions = new Map(ranked.map((item, index) => [item, index]));
   const groups = new Map<string, T[]>();
   function include(key: string, item: T) {
@@ -166,12 +199,10 @@ export function shopCollectionOrder<T extends Candidate>(ranked: T[], demand: De
     groups.get(key)!.push(item);
   }
   for (const item of ranked) {
-    // Kids already have their own independent ranking at the end of the shop.
-    if (isKidsProduct(item)) continue;
     for (const slug of shopCollections(item.title, item.slug, item.category?.slug)) include(slug, item);
   }
   return Object.fromEntries([...groups].map(([slug, items]) => [
-    slug, rankCollection(items, demand, now).map(item => positions.get(item)!),
+    slug, rankCollection(items, demand, now, spanish || slug === SPAIN_COLLECTION).map(item => positions.get(item)!),
   ]));
 }
 

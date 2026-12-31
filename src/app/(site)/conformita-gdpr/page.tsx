@@ -3,22 +3,24 @@ import type { Metadata } from "next";
 import GdprPage from "@/components/Gdpr/GdprPage";
 import { SITE_URL } from "@/lib/constants";
 
+const title = "Cumplimiento del RGPD | DosCamis";
+const description =
+  "Descubre qué datos personales recoge DosCamis, cómo los utiliza y protege, con quién los comparte y qué derechos te reconoce el RGPD.";
+
 export const metadata: Metadata = {
-  title: "Conformità GDPR | 2TSKits",
-  description:
-    "Come 2TSKits protegge i tuoi dati personali: dati raccolti, finalità, sicurezza, condivisione e i tuoi diritti secondo il GDPR (Reg. UE 2016/679).",
+  title,
+  description,
   alternates: {
     canonical: `${SITE_URL}/conformita-gdpr`,
     languages: languages(`${SITE_URL}/conformita-gdpr`),
   },
   openGraph: {
-    title: "Conformità GDPR | 2TSKits",
-    description:
-      "Trasparenza sui tuoi dati: raccolta, utilizzo, protezione e diritti.",
+    title,
+    description,
     url: `${SITE_URL}/conformita-gdpr`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 

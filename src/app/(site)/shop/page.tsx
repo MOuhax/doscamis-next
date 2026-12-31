@@ -14,32 +14,32 @@ import { HIDE_FROM_LISTINGS_TAG } from "@/lib/listingVisibility";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Maglie da Calcio: Tutte le Squadre e Nazionali | 2TSKits",
+  title: "Camisetas de fútbol de clubes y selecciones | DosCamis",
   description:
-    "Tutte le maglie da calcio di 2TSKits: Serie A, Premier League, nazionali, retro, tute e completini bambino. Prezzi accessibili e spedizione gratuita in Italia.",
+    "Descubre camisetas de LaLiga, la Premier League y tus selecciones favoritas, modelos retro, chándales y equipaciones infantiles. Envío y personalización gratis.",
   alternates: {
     canonical: `${SITE_URL}/shop`,
     languages: languages(`${SITE_URL}/shop`),
   },
   openGraph: {
-    title: "Maglie da Calcio: Tutte le Squadre e Nazionali | 2TSKits",
-    description: "Oltre 1000 maglie da calcio disponibili. Trova la maglia della tua squadra del cuore.",
+    title: "Camisetas de fútbol de clubes y selecciones | DosCamis",
+    description: "Encuentra la camiseta de tu club o selección por temporada, talla y tipo de equipación.",
     url: `${SITE_URL}/shop`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maglie da Calcio | 2TSKits",
-    description: "Sfoglia tutte le maglie da calcio disponibili su 2TSKits.",
+    title: "Camisetas de fútbol | DosCamis",
+    description: "Explora todas las camisetas de fútbol disponibles en DosCamis.",
   },
 };
 
 // Filters in the query string (?category=, ?squadra=, ?sort=) are applied in the browser,
 // so the page stays cacheable instead of rendering on every request
 export default async function ShopPage({ params }: { params: Promise<{ locale?: string }> }) {
-  const locale = (await params).locale === "en" ? "en" : "it";
+  const locale = (await params).locale === "en" ? "en" : "es";
   const copy = messages[locale];
   const [rawProducts, categories, demand] = await Promise.all([
     prisma.product.findMany({
@@ -88,9 +88,10 @@ export default async function ShopPage({ params }: { params: Promise<{ locale?: 
     }),
     getDemand(),
   ]);
+  const now = Date.now();
   const ranked = [
-    ...rankCollection(rawProducts.filter(product => !isKidsProduct(product)), demand),
-    ...rankCollection(rawProducts.filter(isKidsProduct), demand),
+    ...rankCollection(rawProducts.filter(product => !isKidsProduct(product)), demand, now, locale === "es"),
+    ...rankCollection(rawProducts.filter(isKidsProduct), demand, now, locale === "es"),
   ];
   const products = shopCards(ranked.map(({ _count, ...product }) => ({
     ...product,
@@ -99,7 +100,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale?: 
     discountedPrice: product.discountedPrice?.toNumber() ?? null,
   })));
 
-  const collectionOrder = shopCollectionOrder(ranked, demand);
+  const collectionOrder = shopCollectionOrder(ranked, demand, now, locale === "es");
 
   return (
     <section className="py-3 font-product lg:py-8">

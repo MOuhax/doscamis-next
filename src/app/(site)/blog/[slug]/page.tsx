@@ -28,12 +28,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!post) {
     return {
-      title: "Articolo non trovato | 2TSKits",
+      title: "Artículo no encontrado | DosCamis",
     };
   }
 
   return {
-    title: `${post.title} | 2TSKits`,
+    title: `${post.title} | DosCamis`,
     description: post.description,
     alternates: {
       canonical: `${SITE_URL}/blog/${post.slug}`,
@@ -42,12 +42,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: post.title,
       description: post.description,
       url: `${SITE_URL}/blog/${post.slug}`,
-      siteName: "2TSKits",
+      siteName: "DosCamis",
       type: "article",
-      locale: "it_IT",
+      locale: "es_ES",
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      authors: ["2TSKits"],
+      authors: ["DosCamis"],
       tags: post.tags,
     },
     twitter: {
@@ -59,11 +59,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const categoryLabels: Record<BlogPost["category"], string> = {
-  guide: "Guide",
-  news: "News",
-  team: "Squadre",
-  comparison: "Confronti",
-  seasonal: "Stagione",
+  guide: "Guías",
+  news: "Novedades",
+  team: "Equipos",
+  comparison: "Comparativas",
+  seasonal: "Temporada",
 };
 
 const categoryColors: Record<BlogPost["category"], string> = {
@@ -75,7 +75,7 @@ const categoryColors: Record<BlogPost["category"], string> = {
 };
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("it-IT", {
+  return new Date(dateString).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -90,7 +90,7 @@ function TableOfContents({ content }: { content: string }) {
   return (
     <nav className="mb-8 rounded-lg border border-gray-200 bg-gray-50 p-6">
       <h2 className="mb-4 font-display text-lg font-bold text-ink">
-        In questo articolo
+        En este artículo
       </h2>
       <ul className="space-y-2">
         {headings.map((heading, index) => {
@@ -251,7 +251,7 @@ function RelatedPosts({ posts }: { posts: BlogPost[] }) {
   return (
     <section className="mt-12 border-t border-gray-200 pt-12">
       <h2 className="mb-6 font-display text-2xl font-bold text-ink">
-        Articoli Correlati
+        Artículos relacionados
       </h2>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
@@ -299,11 +299,11 @@ export default async function BlogPostPage({ params }: PageProps) {
       <article className="bg-white py-12 lg:py-20">
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-8">
           {/* Breadcrumb */}
-          <nav className="mb-8" aria-label="Breadcrumb">
+          <nav className="mb-8" aria-label="Ruta de navegación">
             <ol className="flex items-center gap-2 text-sm text-slate">
               <li>
                 <Link href="/" className="hover:text-coral">
-                  Home
+                  Inicio
                 </Link>
               </li>
               <li>/</li>
@@ -331,7 +331,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {formatDate(post.publishedAt)}
               </time>
               <span className="text-sm text-slate">
-                · {post.readingTime} min di lettura
+                · {post.readingTime} min de lectura
               </span>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
@@ -375,16 +375,16 @@ export default async function BlogPostPage({ params }: PageProps) {
           {/* CTA */}
           <div className="mt-12 rounded-lg bg-gradient-to-r from-charcoal to-ink p-8 text-center text-white">
             <h2 className="mb-3 font-display text-2xl font-bold">
-              Trova la Tua Maglia Perfetta
+              Encuentra tu camiseta ideal
             </h2>
             <p className="mb-6 text-gray-300">
-              Oltre 1000 maglie da calcio disponibili. Spedizione gratuita in Italia.
+              Elige entre más de 1000 camisetas de fútbol.
             </p>
             <Link
               href="/shop"
               className="inline-flex items-center justify-center bg-coral px-8 py-4 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-coral-dark"
             >
-              Vai allo Shop
+              Ir a la tienda
             </Link>
           </div>
 

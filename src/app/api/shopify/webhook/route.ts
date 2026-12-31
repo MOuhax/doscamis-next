@@ -1,6 +1,8 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { syncProcessingOrderToAirtable } from "@/lib/airtable";
+import { canSendPurchase, withLocalReceipt } from "@/lib/checkoutConsent.server";
+import { SITE_URL } from "@/lib/constants";
 import { buildHashedUserData, META_CHECKOUT_ATTRIBUTES, sendMetaServerEvents } from "@/lib/meta-capi";
 import { prisma } from "@/lib/prismaDB";
 import { envFlag, verifyShopifyWebhook } from "@/lib/shopify";
@@ -95,7 +97,9 @@ type PaidOrder = Prisma.OrderGetPayload<{ include: { items: true } }>;
 // Server-side Purchase for Meta. Event ID matches the Shopify custom pixel
 // (purchase_<woo_order_id>) so Meta counts browser + server as one sale.
 async function sendMetaPurchase(order: PaidOrder, payload: ShopifyOrder) {
-  if (!envFlag("META_CAPI_PURCHASE_ENABLED", true)) return;
+  if (!envFlag("META_CAPI_PURCHASE_ENABLED", true)
+    || !canSendPurchase(order.shopifyPayload)
+    || getLocalOrderId(payload) !== order.id) return;
   try {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const paidSeconds = order.paidAt ? Math.floor(order.paidAt.getTime() / 1000) : nowSeconds;
@@ -105,7 +109,7 @@ async function sendMetaPurchase(order: PaidOrder, payload: ShopifyOrder) {
       event_name: "Purchase",
       event_time: Math.min(paidSeconds, nowSeconds),
       event_id: `purchase_${order.id}`,
-      event_source_url: order.shopifyOrderStatusUrl || order.landingPage || undefined,
+      event_source_url: SITE_URL + "/checkout",
       action_source: "website",
       user_data: {
         ...buildHashedUserData({
@@ -246,7 +250,7 @@ export async function POST(request: NextRequest) {
     shopifyCheckoutToken: clean(payload.checkout_token, 255) || null,
     shopifyOrderToken: clean(payload.token, 255) || null,
     shopifyPaymentGateways: payload.payment_gateway_names?.map((name) => clean(name, 80)).filter(Boolean).join(", ") || null,
-    shopifyPayload: payload as Prisma.InputJsonValue,
+    shopifyPayload: withLocalReceipt(payload, order.shopifyPayload) as Prisma.InputJsonValue,
     totalMatched,
   };
 

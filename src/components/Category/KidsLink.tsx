@@ -4,7 +4,7 @@ import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
 
 // Kids kits are left out of the team grids, so parents get a way to them. `club` opens the
 // kids collection already filtered to that team.
-export default function KidsLink({ club, locale = "it" }: { club: string; locale?: Locale }) {
+export default function KidsLink({ club, locale = "es" }: { club: string; locale?: Locale }) {
   const copy = messages[locale];
   return (
     <p className="mt-4 text-sm text-slate">

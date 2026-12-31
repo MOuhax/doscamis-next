@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "use-intl";
 import { usePathname } from "next/navigation";
 import { unprefixedPath } from "@/i18n/routes";
 import { useLanguageTransfer } from "@/i18n/transfer";
@@ -16,7 +17,7 @@ import { KIT_TYPES, getKitType, getSeasonBucket } from "@/utils/productFacets";
 import { formatSeason } from "@/utils/season";
 import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { SEASON_COLLECTION } from "@/utils/seasonCollection";
-import { shopCollections } from "@/utils/shopCollections";
+import { shopCollections, SPANISH_COLLECTION_ORDER, SPAIN_COLLECTION, spainPriority } from "@/utils/shopCollections";
 
 type Category = { title: string; slug: string };
 
@@ -28,7 +29,7 @@ type Props = {
 
 const PRODUCTS_PER_LOAD = 12;
 
-// Collections lead with what Italian shoppers come for; the rest follow by size
+// Featured collections come first. The rest follow by size.
 const COLLECTION_ORDER = [
   "serie-a",
   "retro",
@@ -45,6 +46,7 @@ const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 type Filters = {
   category: string;
+  audience: "" | "adult" | "kids";
   club: string | null;
   seasons: string[];
   kitTypes: string[];
@@ -62,6 +64,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
   const path = unprefixedPath(usePathname());
   const copy = useCopy();
   const catalogue = useCatalogue();
+  const locale = useLocale();
   const SORT_OPTIONS = [
     { value: "popular", label: copy.mostPopular, byPrice: false },
     { value: "newest", label: copy.newest, byPrice: false },
@@ -71,6 +74,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
 
   const [filters, setFilters] = useState<Filters>({
     category: "",
+    audience: "",
     club: null,
     seasons: [],
     kitTypes: [],
@@ -79,6 +83,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
   const [sortBy, setSortBy] = useState("popular");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PRODUCTS_PER_LOAD);
+  const spain = path === `/categories/${SPAIN_COLLECTION}` || filters.category === SPAIN_COLLECTION;
 
   // Title-derived facets, computed once per product
   const facetsById = useMemo(
@@ -103,16 +108,18 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     (product: Product, skip?: FilterKey) => {
       const f = facetsById.get(product.id)!;
       return (
-        // Kids products only show in their own collection: adult shoppers link to them from the product page
+        // Mixed collections can show adult and junior designs side by side.
         (fixedCollection || skip === "category" ||
           (filters.category ? f.collections.includes(filters.category) : product.categorySlug !== KIDS_CATEGORY_SLUG)) &&
+        (!spain || skip === "category" || skip === "audience" || !filters.audience ||
+          (product.categorySlug === KIDS_CATEGORY_SLUG) === (filters.audience === "kids")) &&
         (skip === "club" || !filters.club || f.club === filters.club) &&
         (skip === "seasons" || !filters.seasons.length || filters.seasons.includes(f.season)) &&
         (skip === "kitTypes" || !filters.kitTypes.length || (f.kitType !== null && filters.kitTypes.includes(f.kitType))) &&
         (skip === "sizes" || !filters.sizes.length || f.sizes.some((size) => filters.sizes.includes(size)))
       );
     },
-    [facetsById, filters, fixedCollection]
+    [facetsById, filters, fixedCollection, spain]
   );
 
   const orderedProducts = useMemo(() => {
@@ -149,11 +156,12 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     if (!categories) return [];
     const counts = countBy("category", (product) => facetsById.get(product.id)!.collections);
     const rank = (slug: string) => {
-      const index = COLLECTION_ORDER.indexOf(slug);
-      return index === -1 ? COLLECTION_ORDER.length : index;
+      const order: readonly string[] = locale === "es" ? SPANISH_COLLECTION_ORDER : COLLECTION_ORDER;
+      const index = order.indexOf(slug);
+      return index === -1 ? order.length : index;
     };
     const cards = categories
-      .filter(category => category.slug !== SEASON_COLLECTION)
+      .filter(category => category.slug !== SEASON_COLLECTION && category.slug !== SPAIN_COLLECTION)
       .map((category) => {
         return {
           slug: category.slug,
@@ -167,6 +175,8 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
         (card) =>
           card.slug === filters.category || (card.size >= MIN_COLLECTION_SIZE && card.count > 0)
       )
+      .concat(counts.get(SPAIN_COLLECTION) || filters.category === SPAIN_COLLECTION
+        ? [{ slug: SPAIN_COLLECTION, title: copy.navSpain, count: counts.get(SPAIN_COLLECTION) ?? 0, size: 0 }] : [])
       .sort((a, b) => rank(a.slug) - rank(b.slug) || b.size - a.size)
       .map(({ size: _size, ...card }) => card);
     const count = counts.get(SEASON_COLLECTION) ?? 0;
@@ -174,13 +184,24 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
       cards.unshift({ slug: SEASON_COLLECTION, title: copy.seasonCollection, count });
     }
     return cards;
-  }, [categories, countBy, filters.category, collectionSizes, catalogue, facetsById, copy.seasonCollection]);
+  }, [categories, countBy, filters.category, collectionSizes, catalogue, facetsById, copy.seasonCollection, copy.navSpain, locale]);
 
   const clubs = useMemo(() => {
     const counts = countBy("club", (product) => facetsById.get(product.id)!.club);
-    // First appearance in the sales-ranked grid, independent of catalogue size.
-    return Array.from(counts, ([name, count]) => ({ name, count }));
-  }, [countBy, facetsById]);
+    const teams = Array.from(counts, ([name, count]) => ({ name, count }));
+    return locale === "es" ? teams.sort((a, b) => spainPriority(a.name) - spainPriority(b.name)) : teams;
+  }, [countBy, facetsById, locale]);
+  const audiences = useMemo(() => {
+    if (!spain) return [];
+    const counts = countBy("audience", product => product.categorySlug === KIDS_CATEGORY_SLUG ? "kids" : "adult");
+    const adults = counts.get("adult") ?? 0;
+    const kids = counts.get("kids") ?? 0;
+    return [
+      { value: "", label: copy.allAlt, count: adults + kids },
+      { value: "adult", label: locale === "es" ? "Adultos" : "Adults", count: adults },
+      { value: "kids", label: copy.kids, count: kids },
+    ] as const;
+  }, [spain, countBy, copy, locale]);
   const clubTotal = useMemo(
     () => initialProducts.filter((product) => matches(product, "club")).length,
     [initialProducts, matches]
@@ -221,7 +242,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
         const ai = SIZE_ORDER.indexOf(a);
         const bi = SIZE_ORDER.indexOf(b);
         if (ai !== -1 || bi !== -1) return ai === -1 ? 1 : bi === -1 ? -1 : ai - bi;
-        return a.localeCompare(b, "it", { numeric: true });
+        return a.localeCompare(b, locale, { numeric: true });
       })
       .map((value) => ({ value, label: kidsLabels[value] ?? catalogue(value), count: sizeCounts.get(value) ?? 0 }));
 
@@ -230,7 +251,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
       { key: "kitTypes" as const, title: copy.shirtType, options: kitTypes },
       { key: "seasons" as const, title: copy.season, options: seasons },
     ].filter(facet => facet.options.length > 1);
-  }, [countBy, facetsById, catalogue, copy]);
+  }, [countBy, facetsById, catalogue, copy, locale]);
 
   const hasPriceRange = useMemo(
     () => new Set(initialProducts.map(getPrice)).size > 1,
@@ -271,7 +292,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const slug = params.get("category");
-    const category = !fixedCollection && (slug === SEASON_COLLECTION || categories?.some(c => c.slug === slug))
+    const category = !fixedCollection && (slug === SEASON_COLLECTION || slug === SPAIN_COLLECTION || categories?.some(c => c.slug === slug))
       ? slug : null;
     const sort = params.get("sort");
     const requested = params.get("squadra")?.toLowerCase();
@@ -290,7 +311,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
       if (!location.hash && window.scrollY) window.scrollTo({ top: 0, behavior: "instant" });
       // A menu link can change only the query on an already mounted grid.
       // "Tutte le nazionali", for example, should clear the previous country.
-      setFilters({ category: category ?? "", club: club ?? null, seasons: [], kitTypes: [], sizes: [] });
+      setFilters({ category: category ?? "", audience: "", club: club ?? null, seasons: [], kitTypes: [], sizes: [] });
       setVisibleCount(PRODUCTS_PER_LOAD);
       const validSort = sort === "popular" || sort === "newest" ||
         (hasPriceRange && (sort === "price-low" || sort === "price-high"));
@@ -313,7 +334,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     if (!draft.filters) return;
     const { seasons, sizes, kitTypes } = draft.filters;
     if ([seasons, sizes, kitTypes].every(list => Array.isArray(list) && list.every(v => typeof v === "string"))) {
-      setFilters(current => ({ ...current, seasons, sizes, kitTypes }));
+      setFilters(current => ({ ...current, seasons, sizes, kitTypes, audience: draft.filters.audience ?? "" }));
     }
     if (sortOptions.some(option => option.value === draft.sortBy)) setSortBy(draft.sortBy);
     if (Number.isInteger(draft.visibleCount) && draft.visibleCount > 0) {
@@ -354,7 +375,7 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
     setVisibleCount((prev) => Math.min(prev + PRODUCTS_PER_LOAD, filteredProducts.length));
 
   const update = (next: Partial<Filters>) => {
-    setFilters((current) => ({ ...current, ...next }));
+    setFilters((current) => ({ ...current, ...next, audience: next.category !== undefined ? "" : next.audience ?? current.audience }));
     setVisibleCount(PRODUCTS_PER_LOAD);
   };
 
@@ -401,6 +422,19 @@ export default function ShopContent({ initialProducts, categories, collectionOrd
           onChange={(category) => update({ category })}
         />
       </section>}
+
+      {spain && (
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={copy.navSpain}>
+          {audiences.map(({ value, label, count }) => (
+            <button key={value} type="button" aria-pressed={filters.audience === value}
+              disabled={!count && !!value}
+              onClick={() => update({ audience: value })}
+              className="rounded-full border border-gray-3 px-4 py-2 text-sm font-semibold text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white disabled:opacity-40">
+              {label} <span className="ml-1 opacity-75">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {clubs.length > 1 && (
         <section aria-label={copy.teams} className="lg:mb-6">

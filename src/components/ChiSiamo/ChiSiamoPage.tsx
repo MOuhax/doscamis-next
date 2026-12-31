@@ -1,28 +1,23 @@
+import { SUPPORT_EMAIL, SITE_URL, INSTAGRAM_URL, TIKTOK_URL } from "@/lib/constants";
+import { localPath } from "@/i18n/routes";
 import { messages, type Locale } from "@/i18n/messages";
-import Image from "next/image";
+import ReturnsBanner from "../Common/ReturnsBanner";
 import { Link } from "@/i18n/client";
 
-export default function ChiSiamoPage({ locale = "it" }: { locale?: Locale }) {
+export default function ChiSiamoPage({ locale = "es" }: { locale?: Locale }) {
   const copy = messages[locale];
-  const stats = [
-    { value: copy.label5Years, label: copy.ofExperience },
-    { value: "+5000", label: copy.happyCustomersAlt },
-    { value: copy.excellent, label: copy.positiveReviewsOnTrustpilot },
-    { value: "3×2", label: copy.currentOfferAndFreePersonalisation },
-  ];
-
   const reasons = [
     {
-      title: copy.experience,
-      text: copy.withOverFiveYearsInTheBusinessWeKnowWhat,
+      title: copy.collections,
+      text: copy.chooseATeamToBrowseThisSeasonSHomeAwayAn,
     },
     {
       title: copy.quality,
       text: copy.weChooseHighQualityMaterialsForLastingCo,
     },
     {
-      title: copy.positiveReviews,
-      text: copy.thousandsOfHappyCustomersHaveLeftPositiv,
+      title: copy.contactUs,
+      text: copy.getInTouchForHelpWithSizingOrdersDeliver,
     },
   ];
 
@@ -51,26 +46,10 @@ export default function ChiSiamoPage({ locale = "it" }: { locale?: Locale }) {
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
             {copy.whoAreWe}
           </h1>
-          <p className="mt-4 font-display text-xl font-bold uppercase tracking-[-0.02em] text-black">
-            {copy.weVeBeenDressingFootballFansForOverFiveY}
-          </p>
           <p className="mt-4 text-base leading-7 text-[#555]">
             {copy.at2TSKitsWeCarefullySelectAWideRangeOfSh}
           </p>
         </header>
-
-        <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-[#dedede] bg-[#dedede] lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="bg-white px-6 py-7">
-              <dd className="font-display text-2xl font-extrabold tracking-[-0.02em] text-black sm:text-3xl">
-                {stat.value}
-              </dd>
-              <dt className="mt-1 text-sm leading-6 text-[#555]">
-                {stat.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
 
         <section
           aria-labelledby="storia-title"
@@ -86,9 +65,6 @@ export default function ChiSiamoPage({ locale = "it" }: { locale?: Locale }) {
             <div className="mt-5 space-y-4 text-base leading-7 text-[#333]">
               <p>
                 {copy.label2TSKitsStartedWithALoveOfFootballForOver}
-              </p>
-              <p>
-                {copy.ourCustomersHaveHelpedUsGrowByRecommendi}
               </p>
             </div>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -106,16 +82,7 @@ export default function ChiSiamoPage({ locale = "it" }: { locale?: Locale }) {
               </Link>
             </div>
           </div>
-          <div className="relative min-h-[320px] overflow-hidden bg-[#f5f5f5] lg:min-h-[440px]">
-            <Image
-              src={locale === "en" ? "/instagram/footer1.webp" : "/2tskits delivery.webp"}
-              alt={locale === "en" ? copy.photoReviewFromA2TSKitsCustomer : copy.label2TSKitsParcelReadyForShipping}
-              fill
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
-              priority={false}
-            />
-          </div>
+          <ReturnsBanner copy={copy} />
         </section>
 
         <section aria-labelledby="perche-title" className="mt-16 sm:mt-20">
@@ -164,71 +131,21 @@ export default function ChiSiamoPage({ locale = "it" }: { locale?: Locale }) {
           </ol>
         </section>
 
-        <section
-          aria-labelledby="recensioni-title"
-          className="mt-16 border border-[#dedede] bg-[#fafafa] p-6 sm:mt-20 sm:p-10"
-        >
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">
-            {copy.whatCustomersSay}
-          </p>
-          <h2
-            id="recensioni-title"
-            className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl"
-          >
-            {copy.excellentOnTrustpilot}
-          </h2>
-          <div
-            className="mt-3 flex items-center gap-1"
-            aria-label={copy.label5StarsOnTrustpilotAlt}
-          >
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span
-                key={star}
-                className="flex h-7 w-7 items-center justify-center bg-[#00b67a] text-base text-white"
-              >
-                ★
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-sm leading-6 text-[#555]">
-            {copy.basedOn547ReviewsCustomersPraiseOurQuali}
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/shop"
-              className="inline-flex min-h-12 items-center justify-center bg-black px-7 text-sm font-bold uppercase tracking-[0.16em] text-white transition hover:bg-coral"
-            >
-              {copy.get3PayFor2}
-            </Link>
-            <Link
-              href="https://www.instagram.com/2tskits.official"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center border border-black px-7 text-sm font-bold uppercase tracking-[0.16em] text-black transition hover:bg-black hover:text-white"
-            >
-              {copy.followUsOnInstagram}
-            </Link>
-          </div>
-        </section>
-
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "2TSKits",
-              url: "https://2tskitsofficial.store/chi-siamo",
-              sameAs: [
-                "https://www.instagram.com/2tskits.official",
-                "https://www.tiktok.com/@2tskits_official",
-              ],
+              name: "DosCamis",
+              url: SITE_URL + localPath("/chi-siamo", locale),
+              sameAs: [INSTAGRAM_URL, TIKTOK_URL],
               contactPoint: [
                 {
                   "@type": "ContactPoint",
                   contactType: "customer service",
-                  email: "contact@2tskitsofficial.store",
-                  availableLanguage: ["Italian"],
+                  email: SUPPORT_EMAIL,
+                  availableLanguage: ["Spanish", "English"],
                 },
               ],
             }),

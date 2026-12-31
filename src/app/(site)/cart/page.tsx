@@ -6,8 +6,8 @@ import CartPage from "@/components/Cart/CartPage";
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL + "/cart", languages: languages(SITE_URL + "/cart") },
 
-  title: "Cart",
-  description: "Review the products in your shopping cart.",
+  title: "Cesta | DosCamis",
+  description: "Revisa los productos de tu cesta.",
 };
 
 export default function Page() {

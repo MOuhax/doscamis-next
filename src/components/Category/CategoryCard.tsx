@@ -8,6 +8,7 @@ const backgrounds: Record<FeaturedCategory["slug"], string> = {
   retro: "#f3dcc8",
   "completini-bambino": "#cedff9",
   "la-liga": "#e1daf6",
+  espana: "#ffe2c0",
   "premier-league": "#f6d6d8",
   nazionali: "#cce6f4",
   "special-edition": "#d0ebe5",
@@ -19,6 +20,7 @@ export default function CategoryCard({ category, locale }: { category: FeaturedC
   const { slug, count, image } = category;
   const titles = {
     ...copy.homeCollections,
+    espana: copy.navSpain,
     "premier-league": "Premier League",
     "2tskits-x-stussy": "2TSKits x Stüssy",
   };

@@ -1,16 +1,17 @@
 "use client";
 
 export { IntlProvider } from "use-intl";
-import { englishTitle } from "./catalogue";
+import { englishTitle, spanishTitle } from "./catalogue";
 import NextLink from "next/link";
 import { useLocale, useMessages } from "use-intl";
 import { localPath, locales, type Locale } from "./routes";
-import type messages from "./messages/it.json";
+import type messages from "./messages/es.json";
 
 const originalTitle = (title: string) => title;
 
 export function useCatalogue() {
-  return useLocale() === "en" ? englishTitle : originalTitle;
+  const locale = useLocale();
+  return locale === "es" ? spanishTitle : locale === "en" ? englishTitle : originalTitle;
 }
 
 export function useCopy() {

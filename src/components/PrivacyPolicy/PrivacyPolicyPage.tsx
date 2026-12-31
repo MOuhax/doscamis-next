@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, INSTAGRAM_URL, TIKTOK_URL, SOCIAL_HANDLE, WHATSAPP_URL } from "@/lib/constants";
 import { messages, type Locale } from "@/i18n/messages";
 import { Link } from "@/i18n/client";
 
@@ -36,7 +37,7 @@ function Section({
   );
 }
 
-export default function PrivacyPolicyPage({ locale = "it" }: { locale?: Locale }) {
+export default function PrivacyPolicyPage({ locale = "es" }: { locale?: Locale }) {
   const copy = messages[locale];
   const toc = [
     { id: "modifiche", label: copy.policyChanges },
@@ -62,18 +63,18 @@ export default function PrivacyPolicyPage({ locale = "it" }: { locale?: Locale }
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="max-w-2xl border-b border-black pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#666]">
-            Privacy
+            {locale === "en" ? "Privacy" : "Privacidad"}
           </p>
           <h1 className="mt-3 font-display text-4xl font-extrabold uppercase tracking-[-0.04em] text-black sm:text-5xl">
-            Privacy Policy
+            {locale === "en" ? "Privacy policy" : "Política de privacidad"}
           </h1>
           <p className="mt-4 inline-flex items-center border border-[#dedede] bg-[#fafafa] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#555]">
             {copy.lastUpdated7January2025}
           </p>
           <p className="mt-4 text-base leading-7 text-[#555]">
             {copy.thisPrivacyPolicyDescribesHow}{" "}
-            <strong>2tskits</strong> {copy.theSiteWeUsOrOurCollectsUsesAndDiscloses}{" "}
-            <strong>2tskits.store</strong> {copy.theSiteOrOtherwiseContactUsAboutTheSiteC}
+            <strong>DosCamis</strong> {copy.theSiteWeUsOrOurCollectsUsesAndDiscloses}{" "}
+            <strong>doscamis.com</strong> {copy.theSiteOrOtherwiseContactUsAboutTheSiteC}
           </p>
           <p className="mt-3 text-base leading-7 text-[#555]">
             {copy.pleaseReadThisPrivacyPolicyCarefully}
@@ -418,14 +419,14 @@ export default function PrivacyPolicyPage({ locale = "it" }: { locale?: Locale }
             <p>
               {copy.forQuestionsAboutOurPrivacyPracticesOrTh}{" "}
               <a
-                href="mailto:contact@2tskitsofficial.store"
+                href={`mailto:${SUPPORT_EMAIL}`}
                 className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                contact@2tskitsofficial.store
+                {SUPPORT_EMAIL}
               </a>{" "}
               {copy.orContactUsOnWhatsAppAt}{" "}
               <a
-                href="https://wa.me/447594633540"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
@@ -434,21 +435,21 @@ export default function PrivacyPolicyPage({ locale = "it" }: { locale?: Locale }
               </a>
               {copy.onInstagram}{" "}
               <a
-                href="https://www.instagram.com/2tskits.official"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                @2tskits.official
+                {SOCIAL_HANDLE}
               </a>{" "}
               {copy.orOnTikTok}{" "}
               <a
-                href="https://www.tiktok.com/@2tskits_official"
+                href={TIKTOK_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                @2tskits_official
+                {SOCIAL_HANDLE}
               </a>
               .
             </p>

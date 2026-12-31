@@ -1,35 +1,23 @@
-import { englishOffer } from "@/i18n/catalogue";
-import { SITE_URL } from "@/lib/constants";
+import { englishOffer, spanishOffer } from "@/i18n/catalogue";
+import { SITE_URL, SITE_LOGO_URL, INSTAGRAM_URL, TIKTOK_URL } from "@/lib/constants";
 
 export default function OrganizationSchema({ english = false }: { english?: boolean }) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: "2TSKits",
+    name: "DosCamis",
     url: SITE_URL,
-    logo: {
-      "@type": "ImageObject",
-      url: `${SITE_URL}/2tskits-logo.avif`,
-      width: 512,
-      height: 512,
-    },
-    description: english ? `Affordable club and national team football shirts. ${englishOffer}` :
-      "Maglie da calcio delle migliori squadre e nazionali, di qualità e a prezzi accessibili, con spedizione gratuita in Italia.",
-    foundingDate: "2023",
-    sameAs: [
-      "https://www.instagram.com/2tskits.official/",
-      "https://www.tiktok.com/@2tskits",
-    ],
+    logo: SITE_LOGO_URL,
+    sameAs: [INSTAGRAM_URL, TIKTOK_URL],
+    description: english
+      ? `Affordable club and national team football shirts. ${englishOffer}`
+      : `Camisetas de fútbol de clubes y selecciones a buen precio. ${spanishOffer}`,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
-      availableLanguage: ["Italian", "English"],
+      availableLanguage: ["Spanish", "English"],
       url: `${SITE_URL}${english ? "/en" : ""}/contact`,
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "IT",
     },
   };
 
@@ -38,12 +26,12 @@ export default function OrganizationSchema({ english = false }: { english?: bool
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
-    name: "2TSKits",
-    description: english ? "Affordable football shirts" : "Maglie da calcio di qualità a prezzi accessibili",
+    name: "DosCamis",
+    description: english ? "Affordable football shirts" : "Camisetas de fútbol a buen precio",
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
-    inLanguage: english ? "en-GB" : "it-IT",
+    inLanguage: english ? "en-GB" : "es-ES",
     potentialAction: {
       "@type": "SearchAction",
       target: {

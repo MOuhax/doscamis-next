@@ -52,7 +52,7 @@ const Hero = async () => {
           <TrustBadge
             icon={<RefreshIcon />}
             title="Easy Returns"
-            subtitle="30 day return policy"
+            subtitle="14 days for non-personalised items"
           />
           <TrustBadge
             icon={<HeadphonesIcon />}

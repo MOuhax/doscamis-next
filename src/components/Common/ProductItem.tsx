@@ -62,7 +62,7 @@ const ProductItem = ({ item, fallbackImage, listing, priority = false }: Props) 
             src={fallback || productImage}
             priority={priority}
             onError={fallbackImage && !fallback ? () => setFailedImage(productImage) : undefined}
-            alt={title || "product-image"}
+            alt={title || copy.product}
             fill
             sizes="(max-width: 639px) 45vw, (max-width: 1023px) 28vw, 22vw"
             className={`object-contain ${fallback?.startsWith("/images/clubs/") ? "p-[22%]" : "p-2"} transition-all duration-300 ${
@@ -127,7 +127,7 @@ const ProductItem = ({ item, fallbackImage, listing, priority = false }: Props) 
             </span>
           )}
         </div>
-        {listing && item.quantity > 0 && !/giacca|pantaloncin|training short|tracksuit|tuta|windbreaker/i.test(item.title) && (
+        {listing && item.quantity > 0 && !/giacca|pantaloncin|training short|tracksuit|tuta|windbreaker|chaqueta|cortavientos|pantalón corto|chándal/i.test(item.title) && (
           <p className="mt-0.5 text-[11px] leading-4 text-slate">{copy.freeShirtPrinting}</p>
         )}
       </div>

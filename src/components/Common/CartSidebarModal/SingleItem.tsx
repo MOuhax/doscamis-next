@@ -104,7 +104,7 @@ const SingleItem = ({ item }: any) => {
 
         {item.patches?.length > 0 && (
           <p className="mt-0.5 text-xs text-slate line-clamp-1">
-            Patch: {item.patches.map((patch: { label: string }) => catalogue(patch.label)).join(", ")}
+            {locale === "es" ? "Parches" : "Patch"}: {item.patches.map((patch: { label: string }) => catalogue(patch.label)).join(", ")}
           </p>
         )}
 

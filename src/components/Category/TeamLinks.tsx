@@ -1,5 +1,5 @@
 import { messages, type Locale } from "@/i18n/messages";
-import { englishTitle } from "@/i18n/catalogue";
+import { englishTitle, spanishTitle } from "@/i18n/catalogue";
 import Image from "next/image";
 import { Link } from "@/i18n/client";
 import { getClubLogo } from "@/utils/clubs";
@@ -11,7 +11,7 @@ type Props = {
 
 // Crawlable links to the team pages. The club rail above product grids only filters
 // in the browser, so search engines need these plain links to find /squadre/<slug>.
-export default function TeamLinks({ title, teams, locale = "it" }: Props & { locale?: Locale }) {
+export default function TeamLinks({ title, teams, locale = "es" }: Props & { locale?: Locale }) {
   const copy = messages[locale];
   if (teams.length === 0) return null;
 
@@ -21,6 +21,7 @@ export default function TeamLinks({ title, teams, locale = "it" }: Props & { loc
       <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {teams.map((team) => {
           const logo = getClubLogo(team.club);
+          const name = locale === "en" ? englishTitle(team.name) : spanishTitle(team.name);
           return (
             <li key={team.slug}>
               <Link
@@ -32,12 +33,12 @@ export default function TeamLinks({ title, teams, locale = "it" }: Props & { loc
                     <Image src={logo} alt="" width={32} height={32} className="h-8 w-8 object-contain" />
                   ) : (
                     <span className="text-xs font-bold uppercase tracking-wide text-slate">
-                      {team.name.slice(0, 3)}
+                      {name.slice(0, 3)}
                     </span>
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">{locale === "en" ? englishTitle(team.name) + " shirts" : copy.shirt + " " + team.name}</span>
+                  <span className="block truncate text-sm font-semibold text-ink">{locale === "en" ? name + " shirts" : "Camisetas " + name}</span>
                   <span className="block text-xs text-slate">
                     {team.count} {team.count === 1 ? copy.productAlt : copy.productsAlt}
                   </span>

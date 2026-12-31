@@ -6,7 +6,9 @@ import algoliasearch, { type SearchIndex } from "algoliasearch";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AlgoliaProductRecord } from "@/lib/algolia";
-import { rankHits, readRemovedWords } from "@/utils/searchRank";
+import { dosCamisIndex } from "@/lib/searchIndexes";
+import { rankHits, readRemovedWords, searchRequest } from "@/utils/searchRank";
+import { KIDS_CATEGORY_SLUG } from "@/utils/kids";
 import { trackGAEvent } from "@/lib/ga";
 import { captureEvent } from "@/lib/posthog";
 import { CloseIcon, SearchIcon } from "./icons";
@@ -31,7 +33,8 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const copy = useCopy();
   const formatPrice = usePrice();
   const catalogue = useCatalogue();
-  const english = useLocale() === "en";
+  const locale = useLocale();
+  const english = locale === "en";
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<AlgoliaProductRecord[]>([]);
@@ -49,7 +52,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const index = useMemo<SearchIndex | null>(() => {
     const appId = process.env.NEXT_PUBLIC_ALGOLIA_PROJECT_ID;
     const searchKey = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY;
-    const indexName = (english && process.env.NEXT_PUBLIC_ALGOLIA_INDEX_EN) || process.env.NEXT_PUBLIC_ALGOLIA_INDEX;
+    const indexName = dosCamisIndex(english ? "en" : "es");
     if (!appId || !searchKey || !indexName) return null;
     return algoliasearch(appId, searchKey).initIndex(indexName);
   }, [english]);
@@ -92,31 +95,34 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
     const timer = window.setTimeout(async () => {
       try {
+        const { term, leagueKids } = searchRequest(normalizedQuery, !english);
         const response = await index.search<AlgoliaProductRecord>(
-          normalizedQuery,
+          term,
           {
             // Enough to hold every shirt of a big club, so the ranking below can pick from all of them
-            hitsPerPage: MAX_HITS,
+            hitsPerPage: leagueKids ? 1000 : MAX_HITS,
+            ...(leagueKids && { filters: `categorySlug:${KIDS_CATEGORY_SLUG}` }),
             attributesToHighlight: ["title"],
             attributesToSnippet: [],
             attributesToRetrieve: [
               "objectID",
               "title",
               "slug",
-              "shortDescription",
               "category",
               "price",
               "discountedPrice",
               "quantity",
+              "kids",
+              "season",
               "image",
             ],
           },
         );
         if (!cancelled) {
           const { kept, unrelated } = readRemovedWords(response.queryAfterRemoval);
-          // "maglia gambia" falls back to "maglia": say we don't have it rather than list every shirt
-          const results = unrelated ? 0 : response.nbHits;
-          setHits(unrelated ? [] : rankHits(normalizedQuery, response.hits));
+          const matches = unrelated ? [] : rankHits(normalizedQuery, response.hits, !english);
+          const results = unrelated || leagueKids ? matches.length : response.nbHits;
+          setHits(matches);
           setTotal(results);
           setKeptWords(results ? kept : null);
           setExpanded(false);
@@ -134,7 +140,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [index, isOpen, query, copy]);
+  }, [index, isOpen, query, copy, english]);
 
   // GA4's site-search report reads view_search_results + search_term. A separate event marks the
   // searches with nothing to show, which is the list of shirts worth stocking.
@@ -208,15 +214,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           <div className="min-w-0 flex-1">
             {hit.category && (
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-5">
-                {catalogue(hit.category)}
+                {hit.category}
               </p>
             )}
             <h2 className="truncate text-sm font-bold text-ink transition group-hover:text-coral-dark sm:text-base">
-              {catalogue(hit.title)}
+              {hit.title}
             </h2>
-            <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">
-              {!english && hit.shortDescription}
-            </p>
+            {locale === "it" && hit.shortDescription && (
+              <p className="mt-1 line-clamp-1 text-xs text-slate sm:text-sm">{hit.shortDescription}</p>
+            )}
           </div>
           <div className="shrink-0 text-right">
             <p className="text-sm font-bold text-coral-dark">
@@ -312,7 +318,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   <h2 id="search-popular" className="px-2 pb-1 text-sm font-bold text-ink sm:px-3">
                     {copy.searchPopular}
                   </h2>
-                  <ul className="space-y-1">{popular.map(renderItem)}</ul>
+                  <ul className="space-y-1">{popular.map(item => renderItem({ ...item, title: catalogue(item.title) }))}</ul>
                 </section>
               )}
             </div>
@@ -342,7 +348,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         </div>
 
         <div className="border-t border-gray-3 px-4 py-2 text-right text-[10px] font-semibold uppercase tracking-wider text-gray-5">
-          Search by Algolia
+          {locale === "es" ? "Búsqueda con Algolia" : "Search by Algolia"}
         </div>
       </div>
     </div>

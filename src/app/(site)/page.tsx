@@ -1,38 +1,40 @@
 import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import Home from "@/components/Home";
-import { SITE_URL } from "@/lib/constants";
+import { SITE_LOGO_URL, SITE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: { absolute: "2TSKits | Maglie da Calcio 2026/27, Serie A e Nazionali" },
+  title: { absolute: "DosCamis | Camisetas de fútbol 2026/27 de clubes y selecciones" },
   description:
-    "Maglie da calcio 2026/27 di Serie A, Premier League, nazionali e retro a prezzi accessibili. Spedizione gratuita in Italia, oltre 5000 clienti soddisfatti.",
+    "Encuentra camisetas de fútbol de la temporada 2026/27 de LaLiga, la Serie A, la Premier League y las selecciones nacionales. Descubre también la colección retro.",
   alternates: {
     canonical: SITE_URL,
     languages: languages(SITE_URL),
   },
   openGraph: {
-    title: "2TSKits | Maglie da Calcio 2026/27",
+    title: "DosCamis | Camisetas de fútbol 2026/27",
     description:
-      "La casa delle maglie fatta da tifosi. Kit calcio di qualità a prezzi onesti.",
+      "Camisetas de fútbol para aficionados como tú. Encuentra la equipación de tu equipo a buen precio.",
     url: SITE_URL,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
+    images: [{ url: SITE_LOGO_URL, alt: "DosCamis" }],
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "2TSKits | Maglie da Calcio 2026/27",
-    description: "Maglie da calcio di qualità con spedizione gratuita in Italia.",
+    card: "summary",
+    images: [SITE_LOGO_URL],
+    title: "DosCamis | Camisetas de fútbol 2026/27",
+    description: "Descubre las camisetas de fútbol de tus clubes y selecciones favoritos.",
   },
   keywords: [
-    "kit calcio",
-    "maglie calcio",
-    "maglie da calcio",
-    "maglie calcio 2026/27",
-    "abbigliamento calcio",
-    "maglie squadre calcio",
-    "2tskits",
+    "equipaciones de fútbol",
+    "camisetas retro",
+    "camisetas de fútbol",
+    "camisetas de fútbol 2026/27",
+    "ropa de fútbol",
+    "camisetas de equipos de fútbol",
+    "DosCamis",
   ],
 };
 
@@ -41,9 +43,9 @@ const homePageSchema = {
   "@type": "WebPage",
   "@id": `${SITE_URL}/#webpage`,
   url: SITE_URL,
-  name: "2TSKits | Maglie da Calcio 2026/27, Serie A e Nazionali",
+  name: "DosCamis | Camisetas de fútbol 2026/27 de clubes y selecciones",
   description:
-    "Maglie da calcio delle migliori squadre e nazionali a prezzi accessibili, con spedizione gratuita in Italia.",
+    "Camisetas de fútbol de clubes y selecciones a precios asequibles.",
   isPartOf: {
     "@id": `${SITE_URL}/#website`,
   },
@@ -52,9 +54,9 @@ const homePageSchema = {
   },
   primaryImageOfPage: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/2tskits-logo.avif`,
+    url: SITE_LOGO_URL,
   },
-  inLanguage: "it-IT",
+  inLanguage: "es-ES",
 };
 
 export default async function HomePage() {
@@ -65,7 +67,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homePageSchema) }}
       />
-      <Home />
+      <Home locale="es" />
     </>
   );
 }

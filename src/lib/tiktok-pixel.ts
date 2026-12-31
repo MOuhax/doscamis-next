@@ -1,15 +1,15 @@
 /**
  * TikTok Pixel + Events API.
- * Mirrors the Meta Pixel setup: runs for every visitor, PageView on each
+ * Mirrors the Meta Pixel setup: runs after consent, PageView on each
  * route change, ViewContent / AddToCart / Lead fired alongside Meta events.
  * Each event also goes to /api/tiktok-events with the same event_id so
  * TikTok deduplicates the browser and server copies.
  */
 
-// Pixel ID is public (it ships in page source), so fall back to the real ID
-// if the env var is missing at build time.
-export const TIKTOK_PIXEL_ID =
-  process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID || "DCINSKJC77U9NA0NGTQG";
+import { hasMarketingConsent } from "@/lib/consent";
+
+export const TIKTOK_PIXEL_ID = process.env.NEXT_PUBLIC_DOSCAMIS_TIKTOK_PIXEL_ID;
+const canTrack = () => Boolean(TIKTOK_PIXEL_ID && hasMarketingConsent());
 
 type Ttq = {
   page: () => void;
@@ -65,7 +65,7 @@ type ContentParams = {
  * Idempotent. Adapted from the official snippet.
  */
 export function loadTikTokPixel(): void {
-  if (typeof window === "undefined" || !TIKTOK_PIXEL_ID) return;
+  if (!TIKTOK_PIXEL_ID || !canTrack()) return;
   if (window.ttq) return;
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -120,6 +120,7 @@ function sendServerEvent(
   properties: Record<string, unknown>,
   email?: string
 ): void {
+  if (!canTrack()) return;
   fetch("/api/tiktok-events", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -141,6 +142,7 @@ function sendServerEvent(
 }
 
 export function trackTikTokPageView(): void {
+  if (!canTrack()) return;
   loadTikTokPixel();
   window.ttq?.page();
 }
@@ -151,6 +153,7 @@ export function trackTikTokEvent(
   params: ContentParams,
   eventId: string
 ): void {
+  if (!canTrack()) return;
   loadTikTokPixel();
   // `value` is already the line total (unit price × quantity).
   const quantity = params.quantity ?? 1;
@@ -174,6 +177,7 @@ export function trackTikTokLead(
   params: { value: number; currency: string; email?: string },
   eventId: string
 ): void {
+  if (!canTrack()) return;
   loadTikTokPixel();
   const { email, ...properties } = params;
   // Pixel hashes the email before sending; the server hashes its copy too.

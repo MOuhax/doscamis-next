@@ -27,8 +27,8 @@ export default function CategorySchema({
   category,
   products,
   siteUrl,
-  locale = "it",
-  section = { name: locale === "en" ? "Categories" : "Categorie", path: "/categories" },
+  locale = "es",
+  section = { name: locale === "en" ? "Categories" : "Categorías", path: "/categories" },
 }: CategorySchemaProps) {
   const pageUrl = `${siteUrl}${section.path}/${category.slug}`;
 
@@ -39,7 +39,7 @@ export default function CategorySchema({
     name: category.title,
     description:
       category.description ||
-      `Scopri tutti i prodotti della collezione ${category.title} su 2TSKits.`,
+      (locale === "en" ? `Shop the ${category.title} collection at DosCamis.` : `Explora la colección «${category.title}» de DosCamis.`),
     url: pageUrl,
     isPartOf: {
       "@id": `${siteUrl}/#website`,
@@ -57,7 +57,7 @@ export default function CategorySchema({
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: locale === "en" ? category.title : `Prodotti ${category.title}`,
+    name: locale === "en" ? category.title : `Productos de la colección «${category.title}»`,
     numberOfItems: products.length,
     itemListElement: products.slice(0, 12).map((product, index) => ({
       "@type": "ListItem",
@@ -74,7 +74,7 @@ export default function CategorySchema({
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: locale === "en" ? "Home" : "Inicio",
         item: siteUrl,
       },
       {

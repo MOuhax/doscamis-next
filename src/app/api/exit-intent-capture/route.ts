@@ -17,6 +17,10 @@ type ExitIntentPayload = {
 };
 
 export async function POST(request: NextRequest) {
+  // The inherited recovery flow stores leads as orders in the shared database.
+  if (process.env.DOSCAMIS_ENABLE_EXIT_CAPTURE !== "true") {
+    return new NextResponse(null, { status: 404 });
+  }
   try {
     const body: ExitIntentPayload = await request.json();
     const { email, cartItems, cartTotal } = body;

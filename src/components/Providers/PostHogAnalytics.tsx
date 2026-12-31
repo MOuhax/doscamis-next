@@ -5,8 +5,8 @@ import type { PostHog } from "posthog-js";
 import { CONSENT_EVENT, hasMarketingConsent, type ConsentStatus } from "@/lib/consent";
 import { setAnalyticsClient } from "@/lib/posthog";
 
-const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const POSTHOG_UI_HOST = process.env.NEXT_PUBLIC_POSTHOG_UI_HOST || "https://us.posthog.com";
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_DOSCAMIS_POSTHOG_KEY;
+const POSTHOG_UI_HOST = process.env.NEXT_PUBLIC_DOSCAMIS_POSTHOG_UI_HOST || "https://us.posthog.com";
 
 // Local development traffic must not pollute production analytics: this
 // machine, plus LAN addresses used to open the dev server from a phone
@@ -17,7 +17,7 @@ const PRIVATE_HOST =
 const isLocalHost = (hostname: string) => LOCAL_HOSTS.has(hostname) || PRIVATE_HOST.test(hostname);
 
 /**
- * PostHog product analytics + session replay, loaded only after the visitor
+ * PostHog product analytics, loaded only after the visitor
  * accepts cookies (same gate as GA). Traffic goes through the /ingest proxy
  * in next.config.js so ad blockers and the CSP don't drop it.
  */
@@ -41,15 +41,13 @@ export default function PostHogAnalytics() {
         ui_host: POSTHOG_UI_HOST,
         defaults: "2025-05-24",
         person_profiles: "identified_only",
-        autocapture: true,
+        autocapture: false,
         capture_pageview: "history_change",
         capture_pageleave: true,
         capture_exceptions: true,
-        enable_heatmaps: true,
+        enable_heatmaps: false,
         capture_dead_clicks: true,
-        session_recording: {
-          maskAllInputs: true,
-        },
+        disable_session_recording: true,
       });
       client = posthog;
       setAnalyticsClient(posthog);

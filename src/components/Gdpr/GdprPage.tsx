@@ -1,7 +1,8 @@
+import { SUPPORT_EMAIL } from "@/lib/constants";
 import { messages, type Locale } from "@/i18n/messages";
 import { Link } from "@/i18n/client";
 
-export default function GdprPage({ locale = "it" }: { locale?: Locale }) {
+export default function GdprPage({ locale = "es" }: { locale?: Locale }) {
   const copy = messages[locale];
   return (
     <main className="bg-white pb-16 pt-14 text-black sm:pb-24 sm:pt-20">
@@ -155,12 +156,12 @@ export default function GdprPage({ locale = "it" }: { locale?: Locale }) {
             </p>
             <ul className="mt-4 space-y-2 text-base leading-7 text-[#333]">
               <li>
-                <strong>Email:</strong>{" "}
+                <strong>{locale === "en" ? "Email" : "Correo electrónico"}</strong>{" "}
                 <a
-                  href="mailto:contact@2tskitsofficial.store"
+                  href={`mailto:${SUPPORT_EMAIL}`}
                   className="font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"
                 >
-                  contact@2tskitsofficial.store
+                  {SUPPORT_EMAIL}
                 </a>
               </li>
               <li>
@@ -174,7 +175,7 @@ export default function GdprPage({ locale = "it" }: { locale?: Locale }) {
                 href="/privacy-policy"
                 className="font-semibold text-black underline decoration-1 underline-offset-4 hover:text-coral"
               >
-                Privacy Policy
+                {locale === "en" ? "Privacy policy" : "Política de privacidad"}
               </Link>
               .
             </p>

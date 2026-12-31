@@ -9,6 +9,7 @@ export default function FloatingWhatsApp() {
   const copy = useCopy();
   return (
     <a
+      data-floating-shortcut
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"

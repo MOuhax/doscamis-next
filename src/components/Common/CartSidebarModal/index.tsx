@@ -122,7 +122,7 @@ const CartSidebarModal = () => {
               )}
               {discount > 0 && (
                 <div className="flex items-center justify-between font-semibold text-green">
-                  <dt>{copy.christmasDiscount}</dt>
+                  <dt>{copy.promotionDiscount}</dt>
                   <dd>−{formatPrice(discount)}</dd>
                 </div>
               )}
@@ -139,7 +139,7 @@ const CartSidebarModal = () => {
             disabled={!cartCount}
             className="flex items-center justify-center w-full min-h-[52px] px-6 text-sm font-semibold tracking-wider uppercase text-white transition-all duration-200 rounded-lg bg-coral hover:bg-coral-dark disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Checkout{cartCount > 0 && ` · ${formatPrice(totalPrice - discount)}`}
+            {locale === "es" ? copy.proceedToCheckout : "Checkout"}{cartCount > 0 && ` · ${formatPrice(totalPrice - discount)}`}
           </button>
           {cartCount > 0 && (
             <button

@@ -34,48 +34,46 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const product = await loadProduct(slug);
 
   if (!product?.id) {
-    return { title: locale === "en" ? "Product not found | 2TSKits" : "Prodotto non trovato | 2TSKits" };
+    return { title: locale === "en" ? "Product not found | DosCamis" : "Producto no encontrado | DosCamis" };
   }
 
-  const image = product.productImages?.[0]?.url
+  const imagePath = product.productImages?.[0]?.url
     || product.productVariants.find((variant) => variant.isDefault)?.image
     || product.productVariants[0]?.image;
+  const image = imagePath?.startsWith("/") ? new URL(imagePath, SITE_URL).href : imagePath;
 
   const currentPrice = product.discountedPrice ?? product.price;
   const categorySlug = product.category?.slug;
 
-  // Search title leads with the Italian product word ("Maglia Lecce Home 2026/27");
-  // the visible product name stays as entered in the admin
-  const seoTitle = `${locale === "en" ? englishTitle(product.title) : getProductSeoTitle(product.title, categorySlug)} | 2TSKits`;
+  const name = locale === "en" ? englishTitle(product.title) : getProductSeoTitle(product.title, categorySlug);
+  const seoTitle = `${name} | DosCamis`;
+  const description = locale === "en"
+    ? productDescription(product.title)
+    : getProductSeoDescription(product.title, currentPrice, categorySlug, product.description);
 
-  // Always generate a proper description, even if shortDescription exists but is too short
-  const shortDesc = product.shortDescription?.trim() || "";
-  const description = locale === "en" ? productDescription(product.title) : shortDesc.length >= 80
-    ? shortDesc
-    : getProductSeoDescription(product.title, currentPrice, categorySlug);
+  const baseUrl = `${SITE_URL}/products/${slug}`;
 
-  const italianUrl = `${SITE_URL}/products/${slug}`;
-
-  const canonicalUrl = languages(italianUrl)[locale];
+  const canonicalUrl = languages(baseUrl)[locale];
   return {
+    metadataBase: new URL(SITE_URL),
     title: seoTitle,
     description,
     alternates: {
       canonical: canonicalUrl,
-      languages: languages(italianUrl),
+      languages: languages(baseUrl),
     },
     openGraph: {
       title: seoTitle,
       description,
       url: canonicalUrl,
-      siteName: "2TSKits",
-      images: image ? [{ url: image, alt: locale === "en" ? englishTitle(product.title) : product.title }] : [],
+      siteName: "DosCamis",
+      images: image ? [{ url: image, alt: name }] : [],
       type: "website", // Note: Next.js doesn't support og:type "product", but JSON-LD handles this
-      locale: locale === "en" ? "en_GB" : "it_IT",
+      locale: locale === "en" ? "en_GB" : "es_ES",
     },
     twitter: {
       card: "summary_large_image",
@@ -88,7 +86,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug, locale: language } = await params;
-  const locale = language === "en" ? "en" : "it";
+  const locale = language === "en" ? "en" : "es";
   const product = await loadProduct(slug);
 
   if (!product?.id || product.price === undefined) {

@@ -1,78 +1,94 @@
-import { faqMessages } from "@/i18n/messages";
+import { faqMessages, messages } from "@/i18n/messages";
 import { languages } from "@/i18n/routes";
 import type { Metadata } from "next";
 import FaqPage from "@/components/Faq/FaqPage";
-import { SITE_URL } from "@/lib/constants";
+import { SITE_URL, SOCIAL_HANDLE } from "@/lib/constants";
+
+const title = "Preguntas frecuentes | DosCamis";
+const description =
+  "Resuelve tus dudas sobre envíos, devoluciones en 14 días, camisetas personalizadas y formas de pago en DosCamis.";
 
 export const metadata: Metadata = {
-  title: "FAQ | Domande Frequenti | 2TSKits",
-  description:
-    "Domande frequenti 2TSKits: spedizione express gratuita, tempi di consegna, resi entro 14 giorni, metodi di pagamento e gestione ordini.",
+  title,
+  description,
   alternates: {
     canonical: `${SITE_URL}/faq`,
     languages: languages(`${SITE_URL}/faq`),
   },
   openGraph: {
-    title: "FAQ | Domande Frequenti | 2TSKits",
-    description:
-      "Spedizioni, resi e cambi, pagamenti e ordini: tutte le risposte.",
+    title,
+    description,
     url: `${SITE_URL}/faq`,
-    siteName: "2TSKits",
+    siteName: "DosCamis",
     type: "website",
-    locale: "it_IT",
+    locale: "es_ES",
   },
 };
 
+const faq = faqMessages.es;
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: [
     {
       "@type": "Question",
-      name: "Quali sono le opzioni di spedizione di 2TSKITS?",
+      name: faq.whatShippingOptionsDoes2TSKITSOffer,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Per un periodo limitato, spedizione express GRATUITA.",
+        text: "Envío exprés gratuito por tiempo limitado.",
       },
     },
     {
       "@type": "Question",
-      name: "Quanto tempo ci vorrà per ricevere il mio ordine?",
+      name: faq.howLongWillMyOrderTakeToArrive,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Spedizione Express: da 6 a 10 giorni lavorativi. Le maglie personalizzate richiedono 4-6 giorni aggiuntivi.",
+        text: "El envío exprés tarda entre 6 y 10 días laborables. Para las camisetas personalizadas, añade entre 4 y 6 días.",
       },
     },
     {
       "@type": "Question",
-      name: "Offrite spedizioni in tutto il mondo?",
+      name: faq.doYouShipWorldwide,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Sì, spediamo in tutto il mondo con spedizione gratuita (verificare le condizioni).",
+        text: faq.yesWeShipWorldwideAndOfferFreeShippingEv,
       },
     },
     {
       "@type": "Question",
-      name: "Come posso restituire il mio ordine?",
+      name: faq.howDoIReturnMyOrder,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Per richiedere un reso, scrivici su Instagram @2tskits.official oppure tramite il modulo di contatto, entro 14 giorni dalla ricezione.",
+        text: `Escríbenos a ${SOCIAL_HANDLE} en Instagram o usa el formulario de contacto en un plazo de 14 días desde que recibas el pedido.`,
       },
     },
     {
       "@type": "Question",
-      name: "Quali metodi di pagamento accettate?",
+      name: faq.howLongDoIHaveToReturnMyOrder,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Apple Pay, MasterCard, PayPal, VISA. Gli importi sono visualizzati in euro.",
+        text: [faq.youCanReturnYourOrderWithin14DaysOfRecei, messages.es.personalisedReturns, faq.weReserveTheRightToSendTheOrderBackToYou].join(" "),
       },
     },
     {
       "@type": "Question",
-      name: "Come posso annullare il mio ordine?",
+      name: faq.doIHaveToPayReturnPostage,
+      acceptedAnswer: { "@type": "Answer", text: faq.yesYouCoverTheCostOfReturnShipping },
+    },
+    {
+      "@type": "Question",
+      name: faq.whichPaymentMethodsDoYouAccept,
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Tramite il modulo di contatto, solo se l'ordine non è stato ancora elaborato e completato.",
+        text: "Aceptamos Apple Pay, Mastercard, PayPal y Visa. Los precios se muestran en euros.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: faq.howDoICancelMyOrder,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Solicita la cancelación a través del formulario de contacto antes de que terminemos de tramitar tu pedido.",
       },
     },
   ],
@@ -85,7 +101,7 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <FaqPage messages={faqMessages.it} />
+      <FaqPage messages={faq} />
     </>
   );
 }

@@ -1,6 +1,5 @@
-import { optionalCatalogueRead } from "@/lib/readCatalogue";
 import "./css/style.css";
-import { IntlProvider } from "@/i18n/client";
+import DocumentLanguage from "@/i18n/DocumentLanguage";
 import type { Locale } from "@/i18n/routes";
 import { clientMessages } from "@/i18n/messages";
 import { Metadata } from "next";
@@ -19,6 +18,17 @@ const dm_sans = localFont({
   display: "swap",
 });
 
+export const icons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+    { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },
+  ],
+  shortcut: "/favicon-48.png",
+  apple: "/apple-touch-icon.png",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const seoSettings = await getSeoSettings();
   const site_name = await getSiteName();
@@ -31,33 +41,21 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       images: seoSettings?.metaImage ? [seoSettings.metaImage] : [],
     },
-    icons: {
-      icon: [
-        { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
-        { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
-        { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/favicon-512.png", sizes: "512x512", type: "image/png" },
-      ],
-      shortcut: "/favicon-48.png",
-      apple: "/apple-touch-icon.png",
-    },
+    icons,
   };
 }
 
 export default async function Document({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  // Optional analytics settings should not block the storefront during a connection outage.
-  const seoSettings = await optionalCatalogueRead(getSeoSettings(), null);
-  const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-QNV4N075JR";
   return (
-    <html lang={locale}>
-      <body suppressHydrationWarning={true} className={dm_sans.variable}>
-        <IntlProvider locale={locale} messages={clientMessages[locale]} timeZone="Europe/Rome">
-          {children}
+    <DocumentLanguage locale={locale} messages={clientMessages[locale]} font={dm_sans.variable}>
+      {children}
+      {locale !== "it" && (
+        <>
           <CookieConsent />
-        </IntlProvider>
-        <ConsentAnalytics gaId={gaId} gtmId={seoSettings?.gtmId ?? undefined} />
-        <PostHogAnalytics />
-      </body>
-    </html>
+          <ConsentAnalytics />
+          <PostHogAnalytics />
+        </>
+      )}
+    </DocumentLanguage>
   );
 }

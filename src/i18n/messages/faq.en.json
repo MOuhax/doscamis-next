@@ -10,13 +10,13 @@
   "contactUsHere": "Contact us here",
   "howDoIReturnMyOrder": "How do I return my order?",
   "orUseOur": "or use our",
-  "contactForm": "contact form",
+  "contactForm": "contact page",
   "howLongDoIHaveToReturnMyOrder": "How long do I have to return my order?",
-  "youCanReturnYourOrderWithin14DaysOfRecei": "You can return your order within 14 days of receiving it.",
-  "weReserveTheRightToSendTheOrderBackToYou": "We reserve the right to send the order back to you if we receive it after the 15th day following delivery.",
+  "youCanReturnYourOrderWithin14DaysOfRecei": "For eligible items, you have 14 calendar days from receipt to tell us you wish to withdraw. You do not need to give a reason.",
+  "weReserveTheRightToSendTheOrderBackToYou": "After notifying us, you have a further 14 calendar days to send the items back. Keep your proof of postage.",
   "doIHaveToPayReturnPostage": "Do I have to pay return postage?",
-  "yesYouCoverTheCostOfReturnShipping": "Yes, you cover the cost of return shipping.",
-  "whatShippingOptionsDoes2TSKITSOffer": "What shipping options does 2TSKITS offer?",
+  "yesYouCoverTheCostOfReturnShipping": "If you change your mind, you cover return postage. If the item is faulty or incorrect, contact us to resolve it at no cost to you.",
+  "whatShippingOptionsDoes2TSKITSOffer": "What shipping options does DosCamis offer?",
   "fREEExpressShipping": "FREE express shipping",
   "howLongWillMyOrderTakeToArrive": "How long will my order take to arrive?",
   "weDeliverToYourHomeOrTheAddressYouProvidAlt": "We deliver to your home or the address you provide when ordering. We ship once payment clears. Here’s how long delivery takes.",
@@ -53,5 +53,5 @@
   "fAQCategories": "FAQ categories",
   "stillHaveQuestions": "Still have questions?",
   "getInTouchForHelpWithSizingOrdersDeliver": "Get in touch for help with sizing, orders, delivery or returns.",
-  "contactFormAlt": "Contact form"
+  "contactFormAlt": "Contact us"
 }
