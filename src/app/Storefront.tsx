@@ -1,4 +1,5 @@
 import { getMenuTeams } from "@/get-api-data/menu";
+import { connection } from "next/server";
 import Document from "./Document";
 import type { Locale } from "@/i18n/routes";
 import Footer from "@/components/Footer";
@@ -12,6 +13,8 @@ import Breadcrumb from "@/components/Common/Breadcrumb";
 import OrganizationSchema from "@/components/SEO/OrganizationSchema";
 
 export default async function Storefront({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+  // A Workers build can run without credentials. Read the catalogue at request time.
+  if (!process.env.DATABASE_URL) await connection();
   return (
     <Document locale={locale}>
       <OrganizationSchema english={locale === "en"} />

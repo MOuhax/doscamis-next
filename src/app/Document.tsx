@@ -3,6 +3,7 @@ import DocumentLanguage from "@/i18n/DocumentLanguage";
 import type { Locale } from "@/i18n/routes";
 import { clientMessages } from "@/i18n/messages";
 import { Metadata } from "next";
+import { connection } from "next/server";
 import { getSeoSettings, getSiteName } from "@/get-api-data/seo-setting";
 import localFont from "next/font/local";
 import ConsentAnalytics from "@/components/Providers/ConsentAnalytics";
@@ -30,6 +31,7 @@ export const icons: Metadata["icons"] = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (!process.env.DATABASE_URL) await connection();
   const seoSettings = await getSeoSettings();
   const site_name = await getSiteName();
   return {

@@ -65,6 +65,8 @@ const nextConfig = {
     ];
   },
   images: {
+    // Serve existing image URLs without a Cloudflare Images subscription.
+    unoptimized: process.env.DOSCAMIS_WORKERS_BUILD === "1",
     remotePatterns: [
       {
         protocol: "https",
@@ -160,6 +162,7 @@ const nextConfig = {
   // Required for PostHog's /ingest proxy (API paths end with a slash)
   skipTrailingSlashRedirect: true,
   experimental: {
+    ...(process.env.DOSCAMIS_WORKERS_BUILD === "1" ? { cpus: 2 } : {}),
     globalNotFound: true,
     serverActions: {
       bodySizeLimit: "3mb",

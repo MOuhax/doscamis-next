@@ -49,3 +49,10 @@ next-env.d.ts
 
 # WordPress customer export (personal data)
 wp_data/
+
+# Cloudflare Workers and local preview secrets
+/.wrangler/
+/.open-next/
+.dev.vars*
+.env.*
+!.env.example

@@ -1,5 +1,6 @@
 import { languages } from "@/i18n/routes";
 import { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prismaDB";
 import { SITE_URL } from "@/lib/constants";
 import { getAllBlogPosts } from "@/lib/blog";
@@ -15,6 +16,7 @@ export const revalidate = 3600;
 const STATIC_LASTMOD = new Date("2026-11-16");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!process.env.DATABASE_URL) await connection();
   // Fetch all active products
   const products = await prisma.product.findMany({
     where: { isActive: true },
