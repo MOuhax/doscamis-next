@@ -205,3 +205,4 @@ Need help? Feel free to reach out or open an issue on the [GitHub repository](ht
 Version 1.4.0 - Enhancements - [Mar 16, 2026]
 
 - upgrade dependencies, refactor Prisma configuration, apply consistent image styling
+# doscamis-next
